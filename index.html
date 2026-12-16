@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202612152346</title>
+<title>accomplish 版 202612161140</title>
 <style>
 :root{--bg:#11131f;--card:#1a1d2e;--card2:#242840;--line:#323859;--txt:#e9ecf8;--sub:#9aa3c7;--acc:#8e9cf8;--acc2:#3b82f6;--ok:#4cc9a0;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -138,7 +138,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202612152346</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202612161140</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
 <div class="banner" id="banner" style="display:none">この端末では保存できません(開いている間だけ有効)</div>
 <div class="daybar" id="daybar" style="display:none">
   <button class="btn ghost sm" id="dprev">‹</button>
@@ -186,6 +186,7 @@ input[type=checkbox]{width:22px;height:22px}
     <div class="sub" id="tm-pomo"></div>
   </div>
   <div class="card" id="kiancard" style="display:none;margin-top:10px"></div>
+  <div class="card" id="kpcard" style="display:none;margin-top:10px"></div>
   <button class="btn ghost" data-tab="flow" style="margin-top:10px">勉強の流れ</button>
   <div class="card" id="stagecard" style="margin-top:10px"></div>
   <div class="card" id="catcard" style="margin-top:10px"></div>
@@ -248,6 +249,7 @@ input[type=checkbox]{width:22px;height:22px}
 <section class="view" id="view-anal">
   <div class="seg" id="anrange"><button data-andays="7">7日</button><button data-andays="30">30日</button></div>
   <div id="an-kian-w" style="display:none"><h2>起案の進捗</h2><div class="card" id="an-kian"></div></div>
+  <div id="an-kp-w" style="display:none"><h2>過去問の進み</h2><div class="card" id="an-kp"></div></div>
   <h2>目標</h2>
   <div class="card" id="an-goal"></div>
   <h2>区分</h2>
@@ -334,6 +336,9 @@ input[type=checkbox]{width:22px;height:22px}
       <input type="file" id="imp-k" class="hid" accept=".csv,.txt,text/csv" multiple>
       <div id="imp-kp"></div>
       <div class="msg" id="imp-km"></div></div>
+    <div class="el"><div class="row"><b>過去問の進み</b><label class="btn sm ghost" for="imp-p" style="cursor:pointer">選ぶ</label></div>
+      <input type="file" id="imp-p" class="hid" accept=".csv,.txt,text/csv">
+      <div class="msg" id="imp-pm"></div></div>
     <div class="el"><div class="row"><b>B の日ごとの記録</b><label class="btn sm ghost" for="imp-b" style="cursor:pointer">選ぶ</label></div>
       <input type="file" id="imp-b" class="hid" accept=".json,application/json">
       <div class="msg" id="imp-bm"></div></div>
@@ -479,7 +484,7 @@ window.FlowUI = (function () {
 </script>
 <script>
 (function () {
-  var VER = "202612152346";
+  var VER = "202612161140";
   var KEY = "benkyo_data_v1";
   var S = null, memStore = null, storeOK = true, wipeArm = false, wipeTimer = null;
   var UNITS = ["分", "問", "枚", "本", "科目"];
@@ -527,6 +532,8 @@ window.FlowUI = (function () {
     var k0 = S.kg && typeof S.kg === "object" ? S.kg : {};
     S.kg = { el: typeof k0.el === "string" ? k0.el : "", mode: ["week", "month", "due"].indexOf(k0.mode) >= 0 ? k0.mode : "week", from: validDate(k0.from) ? k0.from : "", due: validDate(k0.due) ? k0.due : "", amt: nn(k0.amt) };
     S.flows = FlowUI.fix(S.flows);
+    var p0 = S.kp && typeof S.kp === "object" ? S.kp : {};
+    S.kp = { at: typeof p0.at === "string" ? p0.at : "", rows: (Array.isArray(p0.rows) ? p0.rows : []).filter(function (r) { return Array.isArray(r) && typeof r[0] === "string" && typeof r[1] === "string"; }).map(function (r) { return [r[0], r[1], r[2] ? 1 : 0, r[3] ? 1 : 0]; }) };
     var im0 = S.imp && typeof S.imp === "object" ? S.imp : {}, ik = im0.kian && typeof im0.kian === "object" ? im0.kian : {};
     S.imp = { logic: im0.logic && typeof im0.logic === "object" ? im0.logic : null, tanto: im0.tanto && typeof im0.tanto === "object" ? im0.tanto : null, kian: { at: typeof ik.at === "string" ? ik.at : "", files: ik.files && typeof ik.files === "object" && !Array.isArray(ik.files) ? ik.files : {} } };
     var bi0 = S.bimp && typeof S.bimp === "object" ? S.bimp : {}, bd = {};
@@ -803,7 +810,7 @@ window.FlowUI = (function () {
 
   function render(skipSet) {
     if (validDate(cur)) $("date").value = cur;
-    renderCal(); renderHome(); renderPlan(); renderStart(); renderAnal(); renderKian();
+    renderCal(); renderHome(); renderPlan(); renderStart(); renderAnal(); renderKian(); renderKp();
     if (FL && tab !== "flow") FL.render();
     if (!skipSet) renderSet(); else renderLinks();
   }
@@ -878,6 +885,11 @@ window.FlowUI = (function () {
       S.days[ds] = { mood: o === 0 ? 0 : 2 + v % 4, fat: o === 0 ? 0 : 1 + (v + 1) % 4, pomo: o === -5 ? 0 : o < 0 ? 3 + v % 4 : 2, plan: plan, act: act, fr: fr };
     }
     if (!S.stage.s1e && !S.stage.s1m) { S.stage.s1e = 30; S.stage.s1m = 10; }
+    if (!S.kp.rows.length) {
+      var kr = [];
+      KP_SUBJ.forEach(function (sb, i) { kpYears(sb).forEach(function (y, j) { kr.push([sb, y, j < 3 + (i % 5) ? 1 : 0, j < 2 + (i % 4) ? 1 : 0]); }); });
+      S.kp = { at: stamp(), rows: kr };
+    }
     if (!S.flows.length) S.flows.push({ id: "f1", name: "起案の流れ(見本)", boxes: [
       { id: "b1", text: "問題文を読む", br: [] },
       { id: "b2", text: "論点を書き出す", br: [{ c: "時間が足りない", t: "設問ごとに1行だけ書く" }] },
@@ -1207,6 +1219,64 @@ window.FlowUI = (function () {
     $("kg-from").value = k.from; $("kg-until").value = k.due;
   }
 
+  /* 過去問の進み(L が作る kian_progress_(版).csv を読む。目標セットの各科目10個に対して 起案済・関連論証編集済 の数) */
+  var KP_SUBJ = ["憲法", "行政法", "民法", "商法", "民訴法", "刑法", "刑訴法", "民事実務基礎", "刑事実務基礎", "労働法"];
+  function kpYears(s) {
+    if (s === "刑事実務基礎") return ["H24", "H25", "H26", "H27", "H28", "H29", "H30", "R1", "R2", "R3"];
+    if (s === "労働法") return ["R4", "R5", "R6", "水町1", "水町2", "水町3", "水町4", "水町5", "水町6", "水町7"];
+    return ["H27", "H28", "H29", "H30", "R1", "R2", "R3", "R4", "R5", "R6"];
+  }
+  function kpYear(v) {
+    var t = String(v == null ? "" : v).trim().replace(/[Ａ-Ｚａ-ｚ０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); }).replace(/\s+/g, ""), m;
+    if ((m = t.match(/^(?:令和|R)(\d+|元)$/i))) return "R" + (m[1] === "元" ? 1 : +m[1]);
+    if ((m = t.match(/^(?:平成|H)(\d+|元)$/i))) return "H" + (m[1] === "元" ? 1 : +m[1]);
+    if ((m = t.match(/^水町(\d+)$/))) return "水町" + (+m[1]);
+    return t;
+  }
+  function kpFlag(v) { return /^(1|○|〇|済|true|yes)$/i.test(String(v == null ? "" : v).trim()) ? 1 : 0; }
+  function kpParse(text) {
+    var rows = parseCSV(text), ci = { s: -1, y: -1, k: -1, r: -1 };
+    if (!rows.length) return { err: "データの行がありません" };
+    rows[0].forEach(function (c, i) {
+      c = String(c).replace(/\s/g, "");
+      if (ci.s < 0 && /科目/.test(c)) ci.s = i; else if (ci.y < 0 && /年度/.test(c)) ci.y = i;
+      else if (ci.r < 0 && /関連論証/.test(c)) ci.r = i; else if (ci.k < 0 && /起案/.test(c)) ci.k = i;
+    });
+    if (ci.s < 0 || ci.y < 0 || ci.k < 0 || ci.r < 0) return { err: "科目・年度・起案済・関連論証編集済の列がありません" };
+    var out = {}, n = 0;
+    rows.slice(1).forEach(function (r) {
+      var sb = String(r[ci.s] || "").replace(/\s/g, ""), y = kpYear(r[ci.y]);
+      if (KP_SUBJ.indexOf(sb) < 0 || kpYears(sb).indexOf(y) < 0) return;
+      out[sb + "|" + y] = [sb, y, kpFlag(r[ci.k]), kpFlag(r[ci.r])]; n++;
+    });
+    if (!n) return { err: "目標セットの行がありません" };
+    return { rows: Object.keys(out).map(function (k) { return out[k]; }) };
+  }
+  function kpCalc() {
+    var m = {}, tk = 0, tr = 0, tn = 0;
+    S.kp.rows.forEach(function (r) { m[r[0] + "|" + r[1]] = r; });
+    var subj = KP_SUBJ.map(function (s) {
+      var ys = kpYears(s), k = 0, r = 0;
+      ys.forEach(function (y) { var x = m[s + "|" + y]; if (x) { k += x[2]; r += x[3]; } });
+      tk += k; tr += r; tn += ys.length;
+      return { s: s, k: k, r: r, n: ys.length };
+    });
+    return { subj: subj, tk: tk, tr: tr, n: tn };
+  }
+  function kpHtml(title) {
+    if (!S.kp.rows.length) return "";
+    var c = kpCalc(), g = "grid-template-columns:7em 1fr 1fr";
+    function cell(v, n) { return "<div><b>" + v + "</b>/" + n + '<div class="pgb"><i class="' + (v >= n ? "ok" : "") + '" style="width:' + Math.round(v / n * 100) + '%"></i></div></div>'; }
+    var h = title ? '<div class="row"><b>過去問の進み</b><span class="sub">' + impStamp(S.kp.at) + "</span></div>" : "";
+    h += '<div class="gd" style="' + g + ';color:var(--sub);font-size:12px;border-top:0"><span></span><span>起案</span><span>関連論証</span></div>';
+    c.subj.forEach(function (x) { h += '<div class="gd" style="' + g + '"><span>' + esc(x.s) + "</span>" + cell(x.k, x.n) + cell(x.r, x.n) + "</div>"; });
+    return h + '<div class="gd" style="' + g + '"><b>全体</b>' + cell(c.tk, c.n) + cell(c.tr, c.n) + "</div>";
+  }
+  function renderKp() {
+    var h = kpHtml(true); $("kpcard").style.display = h ? "" : "none"; $("kpcard").innerHTML = h;
+    var h2 = kpHtml(false); $("an-kp-w").style.display = h2 ? "" : "none"; $("an-kp").innerHTML = h2;
+  }
+
   /* 他の道具からの取り込み(ロジックチャートの件数・短答の記録・起案チェック) */
   var impSt = { t: null, k: null };
   function impStamp(ts) { return ts && ts.length >= 12 ? (+ts.slice(4, 6)) + "/" + (+ts.slice(6, 8)) + " " + ts.slice(8, 10) + ":" + ts.slice(10, 12) : ""; }
@@ -1306,6 +1376,8 @@ window.FlowUI = (function () {
   function renderImp() {
     var g = S.imp.logic, t = S.imp.tanto, k = S.imp.kian;
     say("imp-lm", g ? impStamp(g.at) + " 編集 " + (g.e == null ? "—" : fmt(g.e)) + " 覚えかけ以上 " + (g.m == null ? "—" : fmt(g.m)) + (g.t == null ? "" : " 合計 " + fmt(g.t)) + (g.t2 == null && g.e2 == null && g.m2 == null ? "" : " / 2・3: 編集 " + (g.e2 == null ? "—" : fmt(g.e2)) + " 覚えかけ以上 " + (g.m2 == null ? "—" : fmt(g.m2)) + (g.t2 == null ? "" : " 合計 " + fmt(g.t2))) + (g.d ? " (件数の日 " + md(g.d) + ")" : "") : "", false);
+    var kc = S.kp.rows.length ? kpCalc() : null;
+    say("imp-pm", kc ? impStamp(S.kp.at) + " 起案 " + kc.tk + "/" + kc.n + " 関連論証 " + kc.tr + "/" + kc.n : "", false);
     var bs = bSrc();
     say("imp-bm", bs.src === "live" ? "端末内の B を読んでいます " + bs.n + "日" : bs.src === "file" ? "取り込んだ記録 " + impStamp(S.bimp.at) + " " + bs.n + "日" : bs.err ? bs.err + "。B の『他のアプリ用に保存』のファイルを選んでください" : "B の記録がありません。B の『他のアプリ用に保存』のファイルを選んでください", bs.src ? false : true);
     if (!impSt.t) say("imp-tm", t ? impStamp(t.at) + " " + t.mode + " " + t.days + "日 " + fmt(t.tot) : "", false);
@@ -1604,6 +1676,16 @@ window.FlowUI = (function () {
       var r = impLogic(txt);
       if (r.err) { say("imp-lm", r.err, true); return; }
       saveNow(); render(true); renderImp();
+    });
+  });
+  $("imp-p").addEventListener("change", function () {
+    var f = this.files && this.files[0], inp = this;
+    if (!f) return;
+    readText(f, function (txt) {
+      try { inp.value = ""; } catch (e) {}
+      var r = kpParse(txt);
+      if (r.err) { say("imp-pm", r.err, true); return; }
+      S.kp = { at: stamp(), rows: r.rows }; saveNow(); render(true); renderImp();
     });
   });
   $("imp-t").addEventListener("change", function () {
