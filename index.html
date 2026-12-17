@@ -101,15 +101,17 @@ nav.bot button.on{color:var(--acc);font-weight:700}
 .at{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:4px 6px;align-items:center;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}
 .at.h{font-size:11px;color:var(--sub);border-top:0;padding-top:0}
 .at b{font-weight:600}
-.pg{grid-column:1/-1;height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
-.pg i{display:block;height:100%;background:var(--acc)}
+.bar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
+.bar.gs{grid-column:1/-1}
+.bar.mt{margin-top:4px}
+.bar i{display:block;height:100%;background:var(--acc)}
 .tip{display:inline-block;background:#222a5c;color:#d7ddff;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;margin:4px 6px 0 0}
 label.chkl{display:flex;align-items:center;gap:8px;font-size:14px}
 input[type=checkbox]{width:22px;height:22px}
 .gd{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:4px 6px;align-items:center;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}
 .gd.h{font-size:11px;color:var(--sub);border-top:0;padding-top:0}
 .gd .ok{color:var(--ok)}.gd .mid{color:var(--warn)}.gd .bad{color:var(--bad)}
-.pg i.ok{background:var(--ok)}.pg i.mid{background:var(--warn)}.pg i.bad{background:var(--bad)}
+.bar i.ok{background:var(--ok)}.bar i.mid{background:var(--warn)}.bar i.bad{background:var(--bad)}
 .at .st{color:var(--warn);font-weight:700}.at .st2{color:var(--bad);font-weight:700}
 .sl{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
 .sl:first-child{border-top:0}
@@ -131,8 +133,6 @@ input[type=checkbox]{width:22px;height:22px}
 .stg.on{border-color:var(--acc)}
 .sn{display:grid;grid-template-columns:1fr 62px 14px 62px;gap:6px;align-items:center;margin-top:8px;font-size:13px}
 .sn input{padding:7px 6px;font-size:14px}
-.pgb{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin-top:4px}
-.pgb i{display:block;height:100%;background:var(--acc)}.pgb i.ok{background:var(--ok)}
 .el2{display:grid;grid-template-columns:1fr 112px;gap:6px;margin-top:6px}
 </style>
 </head>
@@ -141,14 +141,14 @@ input[type=checkbox]{width:22px;height:22px}
 <header class="top"><h1><span>accomplish<span class="ver">版 202612161140</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
 <div class="banner" id="banner" style="display:none">この端末では保存できません(開いている間だけ有効)</div>
 <div class="daybar" id="daybar" style="display:none">
-  <button class="btn ghost sm" id="dprev">‹</button>
+  <button class="btn sm ghost" id="dprev">‹</button>
   <input type="date" id="date">
-  <button class="btn ghost sm" id="dnext">›</button>
+  <button class="btn sm ghost" id="dnext">›</button>
 </div>
 <main>
 <section class="view on" id="view-home">
   <div class="card">
-    <div class="row"><button class="btn ghost sm" id="mprev">‹</button><b id="mtitle"></b><button class="btn ghost sm" id="mnext">›</button></div>
+    <div class="row"><button class="btn sm ghost" id="mprev">‹</button><b id="mtitle"></b><button class="btn sm ghost" id="mnext">›</button></div>
     <div class="seg" id="calmode" style="margin-top:8px"><button data-calmode="month">月</button><button data-calmode="week">週</button></div>
     <div class="cal" id="cal"></div>
   </div>
@@ -175,12 +175,12 @@ input[type=checkbox]{width:22px;height:22px}
     <div id="tm-run" style="display:none">
       <div class="sub" id="tm-lbl"></div>
       <div class="clock" id="tm-clock">25:00</div>
-      <button class="btn ghost sm" id="tm-stop" style="width:100%">中止</button>
+      <button class="btn sm ghost" id="tm-stop" style="width:100%">中止</button>
     </div>
     <div id="tm-done" style="display:none">
       <div class="sub" id="tm-dl"></div>
       <div class="addrow"><span></span><input type="number" id="tm-amt" inputmode="numeric" placeholder="量" aria-label="量"><span class="un" id="tm-un"></span><button class="btn sm" id="tm-add">足す</button></div>
-      <button class="btn ghost sm" id="tm-skip" style="width:100%;margin-top:8px">スキップ</button>
+      <button class="btn sm ghost" id="tm-skip" style="width:100%;margin-top:8px">スキップ</button>
     </div>
     <div class="msg" id="tm-msg"></div>
     <div class="sub" id="tm-pomo"></div>
@@ -207,7 +207,7 @@ input[type=checkbox]{width:22px;height:22px}
       <button class="btn sm" id="pl-add">足す</button>
     </div>
   </div>
-  <button class="btn ghost sm" id="tplbtn" data-tpl="check" style="width:100%;margin-bottom:6px">型から入れる</button>
+  <button class="btn sm ghost" id="tplbtn" data-tpl="check" style="width:100%;margin-bottom:6px">型から入れる</button>
   <div id="tplpre"></div>
   <h2>実績</h2>
   <div class="card">
@@ -280,7 +280,7 @@ input[type=checkbox]{width:22px;height:22px}
 </section>
 
 <section class="view" id="view-flow">
-  <button class="btn ghost sm" data-tab="home" style="margin-bottom:10px">‹ ホーム</button>
+  <button class="btn sm ghost" data-tab="home" style="margin-bottom:10px">‹ ホーム</button>
   <div id="flowbox"></div>
 </section>
 
@@ -288,8 +288,8 @@ input[type=checkbox]{width:22px;height:22px}
   <h2>要素</h2>
   <div class="card">
     <div id="ellist"></div>
-    <button class="btn ghost sm" id="addel" style="margin-top:10px;width:100%">要素を足す</button>
-    <button class="btn ghost sm" id="planels" style="margin-top:8px;width:100%">計画の要素を入れる</button>
+    <button class="btn sm ghost" id="addel" style="margin-top:10px;width:100%">要素を足す</button>
+    <button class="btn sm ghost" id="planels" style="margin-top:8px;width:100%">計画の要素を入れる</button>
   </div>
   <h2>週の型</h2>
   <div class="card">
@@ -353,8 +353,8 @@ input[type=checkbox]{width:22px;height:22px}
     <div class="msg" id="msg2"></div>
   </div>
   <div class="btns">
-    <button class="btn ghost sm" id="dummy">ダミーを入れる</button>
-    <button class="btn ghost sm bad" id="wipe">全部消す</button>
+    <button class="btn sm ghost" id="dummy">ダミーを入れる</button>
+    <button class="btn sm ghost bad" id="wipe">全部消す</button>
   </div>
 </section>
 </main>
@@ -427,7 +427,7 @@ window.FlowUI = (function () {
         if (!l.length) h += '<div class="empty">流れなし</div>';
         h += '<button class="btn" data-flx="newflow" style="margin-top:6px">流れを足す</button>';
       } else {
-        h += '<div class="fl-head"><button class="btn ghost sm" data-flx="back">‹ 一覧</button><div class="fl-hb">' + bt("コピー", "fcopy") + bt("消す", "fdel", "bad", "fdel") + "</div></div>";
+        h += '<div class="fl-head"><button class="btn sm ghost" data-flx="back">‹ 一覧</button><div class="fl-hb">' + bt("コピー", "fcopy") + bt("消す", "fdel", "bad", "fdel") + "</div></div>";
         h += '<input type="text" data-fl="name" value="' + esc(f.name) + '" placeholder="流れの名前" aria-label="流れの名前" style="margin-bottom:10px">';
         f.boxes.forEach(function (b, i) {
           if (i) h += '<div class="fl-ar">↓</div>';
@@ -775,7 +775,7 @@ window.FlowUI = (function () {
         if (k <= t && sumOf(d.act, e.id) > 0 && k > last) last = k;
       });
       var pc = p > 0 ? Math.min(100, Math.round(a / p * 100)) : 0;
-      h += '<div class="at"><b>' + esc(e.name) + "</b><span>" + fmt(p) + esc(e.unit) + "</span><span>" + fmt(a) + esc(e.unit) + "</span>" + lastCell(e, last, t) + (p > 0 ? '<div class="pg"><i style="width:' + pc + '%"></i></div>' : "") + "</div>";
+      h += '<div class="at"><b>' + esc(e.name) + "</b><span>" + fmt(p) + esc(e.unit) + "</span><span>" + fmt(a) + esc(e.unit) + "</span>" + lastCell(e, last, t) + (p > 0 ? '<div class="bar gs"><i style="width:' + pc + '%"></i></div>' : "") + "</div>";
     });
     $("an-tab").innerHTML = h;
     $("an-goal").innerHTML = goalRows(t) || '<div class="empty">目標なし</div>';
@@ -915,7 +915,7 @@ window.FlowUI = (function () {
         if (!g) return;
         any = true;
         var a = actIn(e.id, p[2][0], p[2][1]), r = a / g, c = r >= 1 ? "ok" : (r >= 0.5 ? "mid" : "bad"), df = a - g;
-        h += '<div class="gd"><b>' + esc(e.name) + " " + p[1] + "</b><span>" + fmt(g) + esc(e.unit) + "</span><span>" + fmt(a) + esc(e.unit) + '</span><span class="' + c + '">' + (df > 0 ? "+" : df < 0 ? "−" : "±") + fmt(Math.abs(df)) + esc(e.unit) + '</span><div class="pg"><i class="' + c + '" style="width:' + Math.min(100, Math.round(r * 100)) + '%"></i></div></div>';
+        h += '<div class="gd"><b>' + esc(e.name) + " " + p[1] + "</b><span>" + fmt(g) + esc(e.unit) + "</span><span>" + fmt(a) + esc(e.unit) + '</span><span class="' + c + '">' + (df > 0 ? "+" : df < 0 ? "−" : "±") + fmt(Math.abs(df)) + esc(e.unit) + '</span><div class="bar gs"><i class="' + c + '" style="width:' + Math.min(100, Math.round(r * 100)) + '%"></i></div></div>';
       });
     });
     return any ? '<div class="gd h"><span></span><span>目標</span><span>実績</span><span>差</span></div>' + h : "";
@@ -1204,7 +1204,7 @@ window.FlowUI = (function () {
     var lab = k.mode === "month" ? "今月" : (k.mode === "due" ? "期限 " + md(r[1]) : "今週"), c = a >= g ? "ok" : "";
     return '<div class="row"><b>' + esc(e.name) + " " + lab + '</b><span class="sub">目標 ' + fmt(g) + esc(e.unit) + "</span></div>" +
       '<div class="wsum" style="margin-top:8px"><div><b>' + fmt(a) + esc(e.unit) + "</b><span>終えた</span></div><div><b>" + fmt(left) + esc(e.unit) + "</b><span>あと</span></div><div><b>" + rate + "%</b><span>達成率</span></div></div>" +
-      '<div class="pgb"><i class="' + c + '" style="width:' + Math.min(100, rate) + '%"></i></div><div class="sub" style="margin-top:6px">' + esc(sub.join(" ・ ")) + "</div>";
+      '<div class="bar mt"><i class="' + c + '" style="width:' + Math.min(100, rate) + '%"></i></div><div class="sub" style="margin-top:6px">' + esc(sub.join(" ・ ")) + "</div>";
   }
   function renderKian() {
     var h = kianHtml(cur); $("kiancard").style.display = h ? "" : "none"; $("kiancard").innerHTML = h;
@@ -1266,7 +1266,7 @@ window.FlowUI = (function () {
   function kpHtml(title) {
     if (!S.kp.rows.length) return "";
     var c = kpCalc(), g = "grid-template-columns:7em 1fr 1fr";
-    function cell(v, n) { return "<div><b>" + v + "</b>/" + n + '<div class="pgb"><i class="' + (v >= n ? "ok" : "") + '" style="width:' + Math.round(v / n * 100) + '%"></i></div></div>'; }
+    function cell(v, n) { return "<div><b>" + v + "</b>/" + n + '<div class="bar mt"><i class="' + (v >= n ? "ok" : "") + '" style="width:' + Math.round(v / n * 100) + '%"></i></div></div>'; }
     var h = title ? '<div class="row"><b>過去問の進み</b><span class="sub">' + impStamp(S.kp.at) + "</span></div>" : "";
     h += '<div class="gd" style="' + g + ';color:var(--sub);font-size:12px;border-top:0"><span></span><span>起案</span><span>関連論証</span></div>';
     c.subj.forEach(function (x) { h += '<div class="gd" style="' + g + '"><span>' + esc(x.s) + "</span>" + cell(x.k, x.n) + cell(x.r, x.n) + "</div>"; });
@@ -1408,8 +1408,8 @@ window.FlowUI = (function () {
       var on = st.cur === x[0];
       h += '<div class="stg' + (on ? " on" : "") + '"><div class="row"><b>' + x[1] + '</b><button class="btn sm ghost" data-stgcur="' + x[0] + '">' + (on ? "いま" : "選ぶ") + "</button></div>";
       if (x[0] === 1) {
-        h += '<div class="sn"><span>重要度1の編集</span><input type="number" inputmode="numeric" data-stg="s1e" value="' + fmt(st.s1e) + '" aria-label="編集した枚数"><span>/</span><input type="number" inputmode="numeric" data-stg="s1eg" value="' + fmt(st.s1eg) + '" aria-label="編集の目標"></div><div class="pgb" id="sb-e"><i style="width:' + pct(st.s1e, st.s1eg) + '%"></i></div>' +
-          '<div class="sn"><span>覚えかけ以上</span><input type="number" inputmode="numeric" data-stg="s1m" value="' + fmt(st.s1m) + '" aria-label="覚えかけ以上の枚数"><span>/</span><input type="number" inputmode="numeric" data-stg="s1mg" value="' + fmt(st.s1mg) + '" aria-label="覚えかけ以上の目標"></div><div class="pgb" id="sb-m"><i style="width:' + pct(st.s1m, st.s1mg) + '%"></i></div>' +
+        h += '<div class="sn"><span>重要度1の編集</span><input type="number" inputmode="numeric" data-stg="s1e" value="' + fmt(st.s1e) + '" aria-label="編集した枚数"><span>/</span><input type="number" inputmode="numeric" data-stg="s1eg" value="' + fmt(st.s1eg) + '" aria-label="編集の目標"></div><div class="bar mt" id="sb-e"><i style="width:' + pct(st.s1e, st.s1eg) + '%"></i></div>' +
+          '<div class="sn"><span>覚えかけ以上</span><input type="number" inputmode="numeric" data-stg="s1m" value="' + fmt(st.s1m) + '" aria-label="覚えかけ以上の枚数"><span>/</span><input type="number" inputmode="numeric" data-stg="s1mg" value="' + fmt(st.s1mg) + '" aria-label="覚えかけ以上の目標"></div><div class="bar mt" id="sb-m"><i style="width:' + pct(st.s1m, st.s1mg) + '%"></i></div>' +
           (S.imp.logic ? '<div class="sub">取り込み ' + impStamp(S.imp.logic.at) + (S.imp.logic.d ? "(件数の日 " + md(S.imp.logic.d) + ")" : "") + "</div>" : "") +
           '<div class="next" id="smix" style="display:' + (st.s1m >= st.s1mg ? "" : "none") + '">短答の肢別を混ぜる</div>';
       }
