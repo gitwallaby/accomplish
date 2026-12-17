@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202612172341</title>
+<title>accomplish 版 202612180152</title>
 <style>
 :root{--bg:#11131f;--card:#1a1d2e;--card2:#242840;--line:#323859;--txt:#e9ecf8;--sub:#9aa3c7;--acc:#8e9cf8;--acc2:#3b82f6;--ok:#4cc9a0;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -119,9 +119,9 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202612172341</span></span><span class="hr"><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
-<div class="banner" id="banner" style="display:none">この端末では保存できません(開いている間だけ有効)</div>
-<div class="daybar" id="daybar" style="display:none">
+<header class="top"><h1><span>accomplish<span class="ver">版 202612180152</span></span><span class="hr"><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
+<div class="daybar u-hide" id="daybar">
   <button class="btn sm sub" id="dprev">‹</button>
   <input type="date" id="date">
   <button class="btn sm sub" id="dnext">›</button>
@@ -135,13 +135,13 @@ input[type=checkbox]{width:22px;height:22px}
     <div class="seg u-mt8" id="calmode"></div>
     <div class="cal" id="cal"></div>
   </div>
-  <div class="card" id="weeksum" style="display:none"></div>
+  <div class="card u-hide" id="weeksum"></div>
   <div class="hcards">
     <button class="hc" data-tab="plan" id="hc-plan"></button>
     <button class="hc" data-card="state" id="hc-state"></button>
     <button class="hc" data-tab="start" id="hc-start"></button>
   </div>
-  <div class="card u-mt10" id="statepanel" style="display:none">
+  <div class="card u-mt10 u-hide" id="statepanel">
     <label class="f">モチベ</label>
     <div class="seg" id="moodseg"></div>
     <label class="f">精神的疲労</label>
@@ -153,12 +153,12 @@ input[type=checkbox]{width:22px;height:22px}
       <select id="tm-el" class="u-mt8" aria-label="要素"></select>
       <div class="btns"><button class="btn sm" id="tm-start" data-ico="play">開始</button><button class="btn sm sub" id="tm-brk" data-ico="pause">5分休む</button></div>
     </div>
-    <div id="tm-run" style="display:none">
+    <div id="tm-run" class="u-hide">
       <div class="sub" id="tm-lbl"></div>
       <div class="clock" id="tm-clock">25:00</div>
       <button class="btn sm sub u-w100" id="tm-stop" data-ico="stop">中止</button>
     </div>
-    <div id="tm-done" style="display:none">
+    <div id="tm-done" class="u-hide">
       <div class="sub" id="tm-dl"></div>
       <div id="row-tm"></div>
       <button class="btn sm sub u-w100 u-mt8" id="tm-skip" data-ico="skip">スキップ</button>
@@ -166,11 +166,11 @@ input[type=checkbox]{width:22px;height:22px}
     <div class="msg" id="tm-msg"></div>
     <div class="sub" id="tm-pomo"></div>
   </div>
-  <div class="card u-mt10" id="progcard" style="display:none"></div>
+  <div class="card u-mt10 u-hide" id="progcard"></div>
   <button class="btn sub u-mt10" data-tab="flow" data-ico="flow">勉強の流れ</button>
   <div class="card u-mt10" id="stagecard"></div>
   <div class="card u-mt10" id="catcard"></div>
-  <div class="card u-mt10" id="stalecard" style="display:none"></div>
+  <div class="card u-mt10 u-hide" id="stalecard"></div>
 </section>
 
 <section class="view" id="view-plan">
@@ -234,7 +234,7 @@ input[type=checkbox]{width:22px;height:22px}
     <label class="chkl"><input type="checkbox" id="aifirst">最初の1手の文章を入れる</label>
     <button class="btn u-mt8" id="aicopy" data-ico="ai">AI に渡す</button>
     <div class="msg" id="aimsg"></div>
-    <textarea id="aitxt" readonly style="display:none"></textarea>
+    <textarea id="aitxt" class="u-hide" readonly></textarea>
   </div>
 </section>
 
@@ -283,7 +283,7 @@ input[type=checkbox]{width:22px;height:22px}
     <select id="kg-el" aria-label="要素"></select>
     <div class="seg u-mt8" id="kg-mode"></div>
     <div class="addrow g-add3"><span></span><input type="number" id="kg-amt" inputmode="numeric" placeholder="本数" aria-label="目標の数"><span class="un" id="kg-un"></span></div>
-    <div id="kg-due" style="display:none">
+    <div id="kg-due" class="u-hide">
       <label class="f" for="kg-from">開始日</label><input type="date" id="kg-from">
       <label class="f" for="kg-until">期限</label><input type="date" id="kg-until">
     </div>
@@ -301,7 +301,7 @@ input[type=checkbox]{width:22px;height:22px}
 </main>
 </div>
 <button class="fab" id="fab" aria-label="追加">+</button>
-<div class="fabmenu" id="fabmenu" style="display:none">
+<div class="fabmenu u-hide" id="fabmenu">
   <button data-fab="act">実績を入れる</button>
   <button data-fab="state">状態を入れる</button>
   <button data-fab="start">着手チェック</button>
@@ -313,18 +313,22 @@ input[type=checkbox]{width:22px;height:22px}
   <button data-tab="flow" data-ico="flow"><span>流れ</span></button>
   <button data-tab="anal" data-ico="chart"><span>分析</span></button>
 </nav>
-<!-- part:Ui v202612172341 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
+<!-- part:Ui v202612180152 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
 <style>
 /* Ui の見た目: 余白と幅の共通クラス。インラインの style を手書きせずにこれを付ける。inline style と同じ強さにするため !important */
 .u-mt4{margin-top:4px!important}.u-mt6{margin-top:6px!important}.u-mt8{margin-top:8px!important}.u-mt10{margin-top:10px!important}
 .u-mb6{margin-bottom:6px!important}.u-mb10{margin-bottom:10px!important}
 .u-w100{width:100%!important}
+/* 最初は隠す・出し入れする要素の共通クラス(Ui.show で付け外し)。inline の display と同じ強さにするため !important */
+.u-hide{display:none!important}
 </style>
 <script>
 /* Ui: 全部品とアプリ本体が使う、ごく小さな共通の道具。
    Ui.esc(文) = HTML 用に記号を置き換える / Ui.note(HTML, 上の余白px) = 補足の1行 / Ui.empty(文) = 「なし」の表示
    Ui.opt(値, 表示, 選択) = option 1つ(値が null なら value を付けない) / Ui.opts([[値,表示]…], 選択する値) = option の並び
-   Ui.card(中身, 追加クラス) = カード */
+   Ui.card(中身, 追加クラス) = カード
+   Ui.show(要素, 表示するか) = 表示/非表示の切り替え(class u-hide の付け外し。style の display は使わない)
+   Ui.row(左, 右) = 左に太字・右にボタンなどの行 / Ui.sub(HTML) = 補足の文字(span) / Ui.el(中身) = 区切りの枠 / Ui.btns(中身) = ボタンの横並び */
 window.Ui = (function () {
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function note(h, mt) { return '<div class="sub' + (mt ? " u-mt" + mt : "") + '">' + h + "</div>"; }
@@ -332,11 +336,16 @@ window.Ui = (function () {
   function opt(v, label, sel) { return "<option" + (v == null ? "" : ' value="' + esc(v) + '"') + (sel ? " selected" : "") + ">" + esc(label) + "</option>"; }
   function opts(list, selVal) { return list.map(function (x) { return opt(x[0], x[1], selVal !== undefined && String(x[0]) === String(selVal)); }).join(""); }
   function card(h, cls) { return '<div class="card' + (cls ? " " + cls : "") + '">' + h + "</div>"; }
-  return { esc: esc, note: note, empty: empty, opt: opt, opts: opts, card: card };
+  function show(el, on) { el.classList.toggle("u-hide", !on); }
+  function row(left, right) { return '<div class="row"><b>' + left + "</b>" + (right || "") + "</div>"; }
+  function sub(h) { return '<span class="sub">' + h + "</span>"; }
+  function el(h) { return '<div class="el">' + h + "</div>"; }
+  function btns(h) { return '<div class="btns">' + h + "</div>"; }
+  return { esc: esc, note: note, empty: empty, opt: opt, opts: opts, card: card, show: show, row: row, sub: sub, el: el, btns: btns };
 })();
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202612172341 needs:Ui -->
+<!-- part:Btn v202612180152 needs:Ui -->
 <style>
 /* Btn の見た目: ボタンは3種類(主=塗りつぶし・副=枠だけ・注意=赤い枠)×2つの大きさ(普通・小) */
 .btn{background:var(--acc);color:#0b0d24;border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;width:100%;display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
@@ -411,7 +420,7 @@ window.Btn = (function () {
 })();
 </script>
 <!-- /part:Btn -->
-<!-- part:Prog v202612172341 needs:Ui -->
+<!-- part:Prog v202612180152 needs:Ui -->
 <style>
 /* Prog の見た目: 進み具合の棒と、棒つきの表の行(.at=分析の行・.gd=目標などの行)。列の幅は .g-… を足して変える */
 .bar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
@@ -448,7 +457,7 @@ window.Prog = (function () {
 })();
 </script>
 <!-- /part:Prog -->
-<!-- part:FilePick v202612172341 needs:Ui,Btn,(本体の CSS: .el .row .msg) -->
+<!-- part:FilePick v202612180152 needs:Ui,Btn,(本体の CSS: .el .row .msg) -->
 <style>
 /* FilePick の見た目: 隠した file 入力(「選ぶ」ボタンの label から開く) */
 .hid{display:none}
@@ -459,8 +468,8 @@ window.Prog = (function () {
    FilePick.bind(id, function(files){…}) = 選んだファイルを文字として全部読み、files=[{name, text}] を渡す(渡す前に欄は空に戻す) */
 window.FilePick = (function () {
   function block(o) {
-    return '<div class="el"><div class="row"><b>' + o.title + "</b>" + Btn.html("選ぶ", { kind: "sub", size: "sm", tag: "label", attr: 'for="' + o.id + '"' }) + "</div>" + (o.before || "") +
-      '<input type="file" id="' + o.id + '" class="hid" accept="' + o.accept + '"' + (o.multiple ? " multiple" : "") + ">" + (o.after || "") + '<div class="msg" id="' + o.msg + '"></div></div>';
+    return Ui.el(Ui.row(o.title, Btn.html("選ぶ", { kind: "sub", size: "sm", tag: "label", attr: 'for="' + o.id + '"' })) + (o.before || "") +
+      '<input type="file" id="' + o.id + '" class="hid" accept="' + o.accept + '"' + (o.multiple ? " multiple" : "") + ">" + (o.after || "") + '<div class="msg" id="' + o.msg + '"></div>');
   }
   function bind(id, fn) {
     var inp = document.getElementById(id);
@@ -479,7 +488,7 @@ window.FilePick = (function () {
 })();
 </script>
 <!-- /part:FilePick -->
-<!-- part:Row v202612172341 needs:Ui,Btn,Prog -->
+<!-- part:Row v202612180152 needs:Ui,Btn,Prog -->
 <style>
 /* Row の見た目: 左に文・右にボタンの行(.rw)と、入力の行(.addrow) */
 .rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
@@ -494,6 +503,7 @@ window.FilePick = (function () {
 <script>
 /* Row: 表の行と入力の行の部品。
    Row.rw({html, acts, cls}) = 左に文・右にボタンの行(予定・実績・チェック・型の一覧) / Row.kv(a, b) = 「項目 … 値」の行(Prog の .gd を使う)
+   Row.okno(OKの文字, OKの属性, やめるの文字, やめるの属性) = 「適用(主)+やめる(副)」のボタン2つの横並び
    Row.add({first, amt, un, btn, ph, aria}) = 「選ぶ欄・数字の欄・単位・足すボタン」の入力行(first は先頭の欄の HTML。無ければ空) / Row.mount(要素の id, HTML) = 置き場の要素をその HTML に置き換える */
 window.Row = (function () {
   function rw(o) { return '<div class="rw' + (o.cls ? " " + o.cls : "") + '"><span>' + o.html + '</span><span class="rg">' + (o.acts || "") + "</span></div>"; }
@@ -501,12 +511,13 @@ window.Row = (function () {
   function add(o) {
     return '<div class="addrow">' + (o.first || "<span></span>") + '<input type="number" id="' + o.amt + '" inputmode="numeric" placeholder="' + (o.ph || "量") + '"' + (o.aria ? ' aria-label="' + o.aria + '"' : "") + '><span class="un" id="' + o.un + '"></span>' + o.btn + "</div>";
   }
+  function okno(ok, okAttr, no, noAttr) { return Ui.btns(Btn.html(ok, { size: "sm", attr: okAttr }) + Btn.html(no, { kind: "sub", size: "sm", attr: noAttr })); }
   function mount(id, html) { var el = document.getElementById(id); el.insertAdjacentHTML("beforebegin", html); el.parentNode.removeChild(el); }
-  return { rw: rw, kv: kv, add: add, mount: mount };
+  return { rw: rw, kv: kv, add: add, okno: okno, mount: mount };
 })();
 </script>
 <!-- /part:Row -->
-<!-- part:Seg v202612172341 needs:Ui,Btn -->
+<!-- part:Seg v202612180152 needs:Ui,Btn -->
 <style>
 /* Seg の見た目: 横に並べて1つ選ぶボタン(選んだものに class "on") */
 .seg{display:flex;gap:6px}
@@ -531,7 +542,7 @@ window.Seg = (function () {
 })();
 </script>
 <!-- /part:Seg -->
-<!-- part:FlowUI v202612172341 needs:Ui,Btn -->
+<!-- part:FlowUI v202612180152 needs:Ui,Btn -->
 <style>
 /* FlowUI の見た目(部品の一部。他のアプリにそのまま移せる) */
 .fl-item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;transition:border-color .2s ease,transform .12s ease}
@@ -644,7 +655,7 @@ window.FlowUI = (function () {
 <!-- /part:FlowUI -->
 <script>
 (function () {
-  var VER = "202612172341";
+  var VER = "202612180152";
   var KEY = "benkyo_data_v1";
   var S = null, memStore = null, storeOK = true;
   var UNITS = ["分", "問", "枚", "本", "科目"];
@@ -725,7 +736,7 @@ window.FlowUI = (function () {
   function saveNow() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true; }
     catch (e) { storeOK = false; memStore = S; }
-    $("banner").style.display = storeOK ? "none" : "";
+    Ui.show($("banner"), !storeOK);
   }
 
   S = load(); fixS();
@@ -819,7 +830,7 @@ window.FlowUI = (function () {
   }
   function renderWeek() {
     var box = $("weeksum");
-    if (calMode !== "week") { box.style.display = "none"; return; }
+    if (calMode !== "week") { Ui.show(box, false); return; }
     var wd = weekDates(viewAnchor), planned = 0, done = 0, actDays = 0, frs = 0;
     wd.forEach(function (ds) {
       var d = S.days[ds];
@@ -831,7 +842,7 @@ window.FlowUI = (function () {
       var d = S.days[ds], f = d ? d.fat : 0, c = moodState(ds);
       return '<div class="fb"><i class="' + (c === "c-in" ? "" : c) + '" style="height:' + (f ? f * 12 + 6 : 4) + 'px"></i><span>' + WD[wdOf(ds)] + "</span></div>";
     }).join("");
-    box.style.display = "";
+    Ui.show(box, true);
     box.innerHTML = '<div class="wsum"><div><b>' + done + "/" + planned + "</b><span>予定の達成</span></div><div><b>" + actDays + "/7</b><span>実績の日</span></div><div><b>" + frs + "</b><span>着手チェック</span></div></div>" +
       Ui.note("精神的疲労", 8) + '<div class="fbars">' + bars + "</div>";
   }
@@ -843,7 +854,7 @@ window.FlowUI = (function () {
     $("hc-state").innerHTML = '<span class="ct">状態</span><b>モチベ ' + (d && d.mood ? d.mood : "-") + '</b><span class="cs">' + (hb && (hb.m || hb.p) ? "B 精神" + (hb.m || "-") + " 肉体" + (hb.p || "-") : "疲労 " + (d && d.fat ? d.fat : "-")) + "</span>";
     var lastTip = nf ? (d.fr[nf - 1].tips || [])[0] || "" : "";
     $("hc-start").innerHTML = '<span class="ct">着手</span><b>' + nf + '回</b><span class="cs">' + esc(lastTip) + "</span>";
-    $("statepanel").style.display = stateOpen ? "" : "none";
+    Ui.show($("statepanel"), stateOpen);
     Seg.set("moodseg", "mood", d ? d.mood : 0);
     Seg.set("fatseg", "fat", d ? d.fat : 0);
     $("nextmove").textContent = nextMove();
@@ -853,7 +864,7 @@ window.FlowUI = (function () {
       var c = x.d == null || x.d >= 2 * staleOf(x.e) ? "st2" : "st";
       sh += '<div class="sl"><span>' + esc(x.e.name) + '</span><b class="' + c + '">' + (x.d == null ? "未実施" : x.d + "日") + "</b></div>";
     });
-    $("stalecard").style.display = sh ? "" : "none"; $("stalecard").innerHTML = sh;
+    Ui.show($("stalecard"), !!sh); $("stalecard").innerHTML = sh;
     $("catcard").innerHTML = catCard([cur, cur], weekRange(cur), "この日", "この週");
     renderStage(); renderTimer(true);
   }
@@ -968,9 +979,9 @@ window.FlowUI = (function () {
     tab = t;
     ["home", "plan", "start", "anal", "flow", "data", "set"].forEach(function (v) { $("view-" + v).className = "view" + (v === t ? " on" : ""); });
     Array.prototype.forEach.call(document.querySelectorAll("nav.bot button"), function (bt) { bt.className = bt.getAttribute("data-tab") === t ? "on" : ""; });
-    $("daybar").style.display = (t === "plan" || t === "start") ? "" : "none";
-    $("fab").style.display = t === "home" ? "" : "none";
-    $("fabmenu").style.display = "none";
+    Ui.show($("daybar"), t === "plan" || t === "start");
+    Ui.show($("fab"), t === "home");
+    Ui.show($("fabmenu"), false);
     if (t === "flow" && FL) FL.render();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
@@ -1157,9 +1168,9 @@ window.FlowUI = (function () {
   }
   function copyAI() {
     var txt = aiText();
-    function show() { var ta = $("aitxt"); ta.style.display = ""; ta.value = txt; say("aimsg", "コピーできませんでした。下の文を長押しでコピー", true); }
+    function show() { var ta = $("aitxt"); Ui.show(ta, true); ta.value = txt; say("aimsg", "コピーできませんでした。下の文を長押しでコピー", true); }
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function () { say("aimsg", "コピーしました", false); $("aitxt").style.display = "none"; }, show); }
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function () { say("aimsg", "コピーしました", false); Ui.show($("aitxt"), false); }, show); }
       else show();
     } catch (e) { show(); }
   }
@@ -1202,7 +1213,7 @@ window.FlowUI = (function () {
       if (guess >= 0) used[guess] = true;
       h += '<div class="mapr"><span>' + f[1] + '</span><select data-csvf="' + f[0] + '">' + Ui.opt("-1", "なし") + head.map(function (c, i) { return Ui.opt(i, String(c).trim() || "列" + (i + 1), i === guess); }).join("") + "</select></div>";
     });
-    h += '<div class="btns">' + Btn.html("確認", { size: "sm", attr: 'data-csv="check"' }) + Btn.html("やめる", { kind: "sub", size: "sm", attr: 'data-csv="cancel"' }) + '</div><div id="csvpre"></div>';
+    h += Row.okno("確認", 'data-csv="check"', "やめる", 'data-csv="cancel"') + '<div id="csvpre"></div>';
     $("csvmap").innerHTML = h;
   }
   function csvSel(k) { var s = document.querySelector('[data-csvf="' + k + '"]'); return s ? +s.value : -1; }
@@ -1351,7 +1362,7 @@ window.FlowUI = (function () {
     if (t > r[1]) sub.push("期間は終わっています");
     else if (t >= r[0] && left > 0) { var dl = between(t, r[1]); sub.push("残り " + dl + "日(1日 " + fmt(left / (dl + 1)) + e.unit + ")"); }
     var lab = k.mode === "month" ? "今月" : (k.mode === "due" ? "期限 " + md(r[1]) : "今週"), c = a >= g ? "ok" : "";
-    return '<div class="row"><b>' + esc(e.name) + " " + lab + '</b><span class="sub">目標 ' + fmt(g) + esc(e.unit) + "</span></div>" +
+    return Ui.row(esc(e.name) + " " + lab, Ui.sub("目標 " + fmt(g) + esc(e.unit))) +
       '<div class="wsum u-mt8"><div><b>' + fmt(a) + esc(e.unit) + "</b><span>終えた</span></div><div><b>" + fmt(left) + esc(e.unit) + "</b><span>あと</span></div><div><b>" + rate + "%</b><span>達成率</span></div></div>" +
       '' + Prog.bar(Math.min(100, rate), { mt: 1, tone: c }) + Ui.note(esc(sub.join(" ・ ")), 6);
   }
@@ -1365,20 +1376,20 @@ window.FlowUI = (function () {
   }
   function renderProg() {
     var hk = kianHtml(cur), hp = kpHtml(true), box = $("progcard");
-    if (!hk && !hp) { box.style.display = "none"; box.innerHTML = ""; return; }
+    if (!hk && !hp) { Ui.show(box, false); box.innerHTML = ""; return; }
     var sm = [], ks = kianSum(cur);
     if (ks) sm.push(ks);
     if (S.kp.rows.length) { var c = kpCalc(); sm.push("過去問 起案 " + c.tk + "/" + c.n + " 論証 " + c.tr + "/" + c.n); }
-    box.style.display = "";
-    box.innerHTML = '<div class="row"><b>進み</b>' + Btn.html(progOpen ? "たたむ" : "ひらく", { kind: "sub", size: "sm", icon: progOpen ? "up" : "down", attr: 'data-prog="toggle"' }) + "</div>" + Ui.note(esc(sm.join(" ・ ")), 4) +
-      (progOpen ? (hk ? '<div class="el">' + hk + "</div>" : "") + (hp ? '<div class="el">' + hp + "</div>" : "") : "");
+    Ui.show(box, true);
+    box.innerHTML = Ui.row("進み", Btn.html(progOpen ? "たたむ" : "ひらく", { kind: "sub", size: "sm", icon: progOpen ? "up" : "down", attr: 'data-prog="toggle"' })) + Ui.note(esc(sm.join(" ・ ")), 4) +
+      (progOpen ? (hk ? Ui.el(hk) : "") + (hp ? Ui.el(hp) : "") : "");
   }
   function renderKg() {
     var e = kEl(), k = S.kg;
     $("kg-el").innerHTML = Ui.opts(elList(), e ? e.id : undefined);
     Seg.set("kg-mode", "kgmode", k.mode);
     $("kg-amt").value = e && kGoal(e) ? fmt(kGoal(e)) : ""; $("kg-un").textContent = e ? e.unit : "";
-    $("kg-due").style.display = k.mode === "due" ? "" : "none";
+    Ui.show($("kg-due"), k.mode === "due");
     $("kg-from").value = k.from; $("kg-until").value = k.due;
   }
 
@@ -1430,7 +1441,7 @@ window.FlowUI = (function () {
     if (!S.kp.rows.length) return "";
     var c = kpCalc();
     var cell = Prog.cell;
-    var h = title ? '<div class="row"><b>過去問の進み</b><span class="sub">' + impStamp(S.kp.at) + "</span></div>" : "";
+    var h = title ? Ui.row("過去問の進み", Ui.sub(impStamp(S.kp.at))) : "";
     h += Prog.row({ kind: "gd kh", cls: "g-kp", cells: ["<span></span>", "<span>起案</span>", "<span>関連論証</span>"] });
     c.subj.forEach(function (x) { h += Prog.row({ kind: "gd", cls: "g-kp", cells: ["<span>" + esc(x.s) + "</span>", cell(x.k, x.n), cell(x.r, x.n)] }); });
     return h + Prog.row({ kind: "gd", cls: "g-kp", cells: ["<b>全体</b>", cell(c.tk, c.n), cell(c.tr, c.n)] });
@@ -1545,7 +1556,7 @@ window.FlowUI = (function () {
     var pl = tantoPlan(impSt.t, $("imp-td").value);
     if (pl.err) { $("imp-tp").innerHTML = ""; say("imp-tm", pl.err, true); return; }
     say("imp-tm", "", false);
-    $("imp-tp").innerHTML = pl.dates.length ? Ui.card(Row.kv("入れる", pl.dates.length + " 日") + Row.kv("合計", fmt(pl.tot) + esc(TEL[pl.mode][1])) + Row.kv("置き換え", pl.ow.length + " 日"), "u-mt8") + '<div class="btns">' + Btn.html("適用", { size: "sm", attr: 'data-imp="tok"' }) + Btn.html("やめる", { kind: "sub", size: "sm", attr: 'data-imp="tno"' }) + '</div>' : "";
+    $("imp-tp").innerHTML = pl.dates.length ? Ui.card(Row.kv("入れる", pl.dates.length + " 日") + Row.kv("合計", fmt(pl.tot) + esc(TEL[pl.mode][1])) + Row.kv("置き換え", pl.ow.length + " 日"), "u-mt8") + Row.okno("適用", 'data-imp="tok"', "やめる", 'data-imp="tno"') : "";
     if (!pl.dates.length) say("imp-tm", "取り込める日がありません", true);
   }
   function impKianPre() {
@@ -1553,7 +1564,7 @@ window.FlowUI = (function () {
     var dflt = validDate($("imp-kd").value) ? $("imp-kd").value : dstr(new Date());
     var items = impSt.k.map(function (x) { return kianParse(x.name, x.text, dflt); }), pl = kianPlan(items);
     impSt.kpl = pl; say("imp-km", "", false);
-    $("imp-kp").innerHTML = Ui.card(Row.kv("入れる", pl.nw.length + " 本") + Row.kv("取り込みずみ", pl.had.length + " 本") + Row.kv("記入なし", pl.skip + " 本"), "u-mt8") + (pl.nw.length ? '<div class="btns">' + Btn.html("適用", { size: "sm", attr: 'data-imp="kok"' }) + Btn.html("やめる", { kind: "sub", size: "sm", attr: 'data-imp="kno"' }) + '</div>' : '<div class="btns">' + Btn.html("閉じる", { kind: "sub", size: "sm", attr: 'data-imp="kno"' }) + '</div>');
+    $("imp-kp").innerHTML = Ui.card(Row.kv("入れる", pl.nw.length + " 本") + Row.kv("取り込みずみ", pl.had.length + " 本") + Row.kv("記入なし", pl.skip + " 本"), "u-mt8") + (pl.nw.length ? Row.okno("適用", 'data-imp="kok"', "やめる", 'data-imp="kno"') : Ui.btns(Btn.html("閉じる", { kind: "sub", size: "sm", attr: 'data-imp="kno"' })));
   }
 
   /* 段階カード */
@@ -1563,12 +1574,12 @@ window.FlowUI = (function () {
     var st = S.stage, h = "";
     STG.forEach(function (x) {
       var on = st.cur === x[0];
-      h += '<div class="stg' + (on ? " on" : "") + '"><div class="row"><b>' + x[1] + '</b>' + Btn.html(on ? "いま" : "選ぶ", { kind: "sub", size: "sm", attr: 'data-stgcur="' + x[0] + '"' }) + "</div>";
+      h += '<div class="stg' + (on ? " on" : "") + '">' + Ui.row(x[1], Btn.html(on ? "いま" : "選ぶ", { kind: "sub", size: "sm", attr: 'data-stgcur="' + x[0] + '"' }));
       if (x[0] === 1) {
         h += '<div class="sn"><span>重要度1の編集</span><input type="number" inputmode="numeric" data-stg="s1e" value="' + fmt(st.s1e) + '" aria-label="編集した枚数"><span>/</span><input type="number" inputmode="numeric" data-stg="s1eg" value="' + fmt(st.s1eg) + '" aria-label="編集の目標"></div>' + Prog.bar(pct(st.s1e, st.s1eg), { mt: 1, id: "sb-e" }) + '' +
           '<div class="sn"><span>覚えかけ以上</span><input type="number" inputmode="numeric" data-stg="s1m" value="' + fmt(st.s1m) + '" aria-label="覚えかけ以上の枚数"><span>/</span><input type="number" inputmode="numeric" data-stg="s1mg" value="' + fmt(st.s1mg) + '" aria-label="覚えかけ以上の目標"></div>' + Prog.bar(pct(st.s1m, st.s1mg), { mt: 1, id: "sb-m" }) + '' +
           (S.imp.logic ? Ui.note("取り込み " + impStamp(S.imp.logic.at) + (S.imp.logic.d ? "(件数の日 " + md(S.imp.logic.d) + ")" : "")) : "") +
-          '<div class="next" id="smix" style="display:' + (st.s1m >= st.s1mg ? "" : "none") + '">短答の肢別を混ぜる</div>';
+          '<div class="next' + (st.s1m >= st.s1mg ? "" : " u-hide") + '" id="smix">短答の肢別を混ぜる</div>';
       }
       h += '<input type="text" data-stgcond="' + x[0] + '" value="' + esc(st.cond[x[0]]) + '" placeholder="次へ進む条件" class="u-mt8" aria-label="次へ進む条件"></div>';
     });
@@ -1578,7 +1589,7 @@ window.FlowUI = (function () {
     var st = S.stage, be = $("sb-e"), bm = $("sb-m");
     if (be) Prog.set(be, pct(st.s1e, st.s1eg), st.s1e >= st.s1eg);
     if (bm) Prog.set(bm, pct(st.s1m, st.s1mg), st.s1m >= st.s1mg);
-    if ($("smix")) $("smix").style.display = st.s1m >= st.s1mg ? "" : "none";
+    if ($("smix")) Ui.show($("smix"), st.s1m >= st.s1mg);
   }
 
   /* 週の型 */
@@ -1609,9 +1620,9 @@ window.FlowUI = (function () {
   }
   function renderTimer(force) {
     var t = S.timer, now = Date.now(), run = !!t && now < t.end, done = !!t && t.kind === "work" && now >= t.end;
-    $("tm-idle").style.display = t ? "none" : "";
-    $("tm-run").style.display = run ? "" : "none";
-    $("tm-done").style.display = done ? "" : "none";
+    Ui.show($("tm-idle"), !t);
+    Ui.show($("tm-run"), run);
+    Ui.show($("tm-done"), done);
     if (!t) {
       var list = S.els.filter(function (e) { return !e.cat || e.cat === tmCat; });
       var key = tmCat + "|" + list.map(function (e) { return e.id + e.name; }).join(",");
@@ -1730,7 +1741,7 @@ window.FlowUI = (function () {
         var d0 = S.days[ds]; if (d0 && d0.plan.length) tow++;
       });
       if (a === "check") {
-        $("tplpre").innerHTML = tn ? Ui.card(Row.kv("入れる", tn + " 日") + Row.kv("上書き", tow + " 日") + '<div class="btns">' + Btn.html("適用", { size: "sm", attr: 'data-tpl="apply"' }) + Btn.html("やめる", { kind: "sub", size: "sm", attr: 'data-tpl="cancel"' }) + '</div>') : '<div class="msg w">週の型が空です</div>';
+        $("tplpre").innerHTML = tn ? Ui.card(Row.kv("入れる", tn + " 日") + Row.kv("上書き", tow + " 日") + Row.okno("適用", 'data-tpl="apply"', "やめる", 'data-tpl="cancel"')) : '<div class="msg w">週の型が空です</div>';
         return;
       }
       if (a === "apply") {
@@ -1757,7 +1768,7 @@ window.FlowUI = (function () {
     if ((a = b.getAttribute("data-time"))) { fx.time = +a; renderStart(); return; }
     if ((a = b.getAttribute("data-andays"))) { anDays = +a; renderAnal(); return; }
     if ((a = b.getAttribute("data-fab"))) {
-      $("fabmenu").style.display = "none";
+      Ui.show($("fabmenu"), false);
       if (a === "act") showTab("plan");
       else if (a === "start") showTab("start");
       else { stateOpen = true; renderHome(); }
@@ -1774,7 +1785,7 @@ window.FlowUI = (function () {
       saveNow(); render(); return;
     }
     switch (b.id) {
-      case "fab": $("fabmenu").style.display = $("fabmenu").style.display === "none" ? "" : "none"; break;
+      case "fab": Ui.show($("fabmenu"), $("fabmenu").classList.contains("u-hide")); break;
       case "dprev": gotoDay(shiftDay(cur, -1)); break;
       case "dnext": gotoDay(shiftDay(cur, 1)); break;
       case "mprev": case "mnext":
@@ -1886,7 +1897,7 @@ window.FlowUI = (function () {
   });
 
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
-  if (!storeOK) $("banner").style.display = "";
+  if (!storeOK) Ui.show($("banner"), true);
   FL = FlowUI.mount($("flowbox"), { get: function () { return S.flows; }, set: function (v) { S.flows = v; }, save: saveNow });
   showTab("home");
   render();
