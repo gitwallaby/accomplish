@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202612161140</title>
+<title>accomplish 版 202612171604</title>
 <style>
 :root{--bg:#11131f;--card:#1a1d2e;--card2:#242840;--line:#323859;--txt:#e9ecf8;--sub:#9aa3c7;--acc:#8e9cf8;--acc2:#3b82f6;--ok:#4cc9a0;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -146,7 +146,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202612161140</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202612171604</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
 <div class="banner" id="banner" style="display:none">この端末では保存できません(開いている間だけ有効)</div>
 <div class="daybar" id="daybar" style="display:none">
   <button class="btn sm sub" id="dprev">‹</button>
@@ -330,27 +330,7 @@ input[type=checkbox]{width:22px;height:22px}
     <div class="elr"><input type="text" id="lk-kian-i" data-link="kian" placeholder="https://"><span></span><a class="btn sm sub" id="lk-kian" target="_blank" rel="noopener">開く</a></div>
   </div>
   <h2>取り込み</h2>
-  <div class="card" id="impcard">
-    <div class="el"><div class="row"><b>ロジックチャートの件数</b><label class="btn sm sub" for="imp-l">選ぶ</label></div>
-      <input type="file" id="imp-l" class="hid" accept=".csv,.txt,text/csv">
-      <div class="msg" id="imp-lm"></div></div>
-    <div class="el"><div class="row"><b>短答の記録</b><label class="btn sm sub" for="imp-t">選ぶ</label></div>
-      <select id="imp-td" aria-label="足す先" style="margin-top:6px"><option value="肢別">短答 肢別(問の数)</option><option value="年度別">短答 年度別(科目の数)</option></select>
-      <input type="file" id="imp-t" class="hid" accept=".csv,.txt,text/csv">
-      <div id="imp-tp"></div>
-      <div class="msg" id="imp-tm"></div></div>
-    <div class="el"><div class="row"><b>起案の記録</b><label class="btn sm sub" for="imp-k">選ぶ</label></div>
-      <input type="date" id="imp-kd" aria-label="日付の列が無いときの日付" style="margin-top:6px">
-      <input type="file" id="imp-k" class="hid" accept=".csv,.txt,text/csv" multiple>
-      <div id="imp-kp"></div>
-      <div class="msg" id="imp-km"></div></div>
-    <div class="el"><div class="row"><b>過去問の進み</b><label class="btn sm sub" for="imp-p">選ぶ</label></div>
-      <input type="file" id="imp-p" class="hid" accept=".csv,.txt,text/csv">
-      <div class="msg" id="imp-pm"></div></div>
-    <div class="el"><div class="row"><b>B の日ごとの記録</b><label class="btn sm sub" for="imp-b">選ぶ</label></div>
-      <input type="file" id="imp-b" class="hid" accept=".json,application/json">
-      <div class="msg" id="imp-bm"></div></div>
-  </div>
+  <div class="card" id="impcard"></div>
   <h2>バックアップ</h2>
   <div class="card">
     <div class="btns">
@@ -444,6 +424,29 @@ window.Prog = (function () {
   }
   function cell(v, n) { return "<div><b>" + v + "</b>/" + n + bar(Math.round(v / n * 100), { mt: 1, tone: v >= n ? "ok" : "" }) + "</div>"; }
   return { bar: bar, set: set, row: row, cell: cell };
+})();
+/* FilePick: 「ファイルを選ぶ」部品(Btn が先に読み込まれていること)。
+   FilePick.block({id, title, accept, multiple, msg(メッセージ欄の id), before, after}) = 見出し+「選ぶ」ボタン+(before)+隠したファイル欄+(after)+メッセージ欄 のかたまりの文字列
+   FilePick.bind(id, function(files){…}) = 選んだファイルを文字として全部読み、files=[{name, text}] を渡す(渡す前に欄は空に戻す) */
+window.FilePick = (function () {
+  function block(o) {
+    return '<div class="el"><div class="row"><b>' + o.title + "</b>" + Btn.html("選ぶ", { kind: "sub", size: "sm", tag: "label", attr: 'for="' + o.id + '"' }) + "</div>" + (o.before || "") +
+      '<input type="file" id="' + o.id + '" class="hid" accept="' + o.accept + '"' + (o.multiple ? " multiple" : "") + ">" + (o.after || "") + '<div class="msg" id="' + o.msg + '"></div></div>';
+  }
+  function bind(id, fn) {
+    var inp = document.getElementById(id);
+    inp.addEventListener("change", function () {
+      var fs = Array.prototype.slice.call(inp.files || []);
+      if (!fs.length) return;
+      var out = [], left = fs.length;
+      fs.forEach(function (f, i) {
+        var r = new FileReader();
+        r.onload = function () { out[i] = { name: f.name, text: String(r.result) }; if (--left === 0) { try { inp.value = ""; } catch (e) {} fn(out); } };
+        r.readAsText(f);
+      });
+    });
+  }
+  return { block: block, bind: bind };
 })();
 </script>
 <script>
@@ -540,7 +543,7 @@ window.FlowUI = (function () {
 </script>
 <script>
 (function () {
-  var VER = "202612161140";
+  var VER = "202612171604";
   var KEY = "benkyo_data_v1";
   var S = null, memStore = null, storeOK = true;
   var UNITS = ["分", "問", "枚", "本", "科目"];
@@ -1342,7 +1345,6 @@ window.FlowUI = (function () {
     if (!e) { e = { id: newElId(), name: nm, unit: unit, stims: stims.slice(), stale: 0, cat: cat }; S.els.push(e); }
     return e;
   }
-  function readText(f, cb) { var r = new FileReader(); r.onload = function () { cb(String(r.result)); }; r.readAsText(f); }
   function hasNum(x) { return /\d/.test(String(x == null ? "" : x)); }
   function impLogic(text) {
     var rows = parseCSV(text), got = {}, di = -1, dt = "";
@@ -1540,6 +1542,13 @@ window.FlowUI = (function () {
   }
 
   /* 画面の部品を作る */
+  /* 取り込み欄(FilePick) */
+  $("impcard").innerHTML =
+    FilePick.block({ id: "imp-l", title: "ロジックチャートの件数", accept: ".csv,.txt,text/csv", msg: "imp-lm" }) +
+    FilePick.block({ id: "imp-t", title: "短答の記録", accept: ".csv,.txt,text/csv", msg: "imp-tm", before: '<select id="imp-td" aria-label="足す先" style="margin-top:6px"><option value="肢別">短答 肢別(問の数)</option><option value="年度別">短答 年度別(科目の数)</option></select>', after: '<div id="imp-tp"></div>' }) +
+    FilePick.block({ id: "imp-k", title: "起案の記録", accept: ".csv,.txt,text/csv", multiple: true, msg: "imp-km", before: '<input type="date" id="imp-kd" aria-label="日付の列が無いときの日付" style="margin-top:6px">', after: '<div id="imp-kp"></div>' }) +
+    FilePick.block({ id: "imp-p", title: "過去問の進み", accept: ".csv,.txt,text/csv", msg: "imp-pm" }) +
+    FilePick.block({ id: "imp-b", title: "B の日ごとの記録", accept: ".json,application/json", msg: "imp-bm" });
   $("pl-h").innerHTML = '<option value="">時刻</option>' + (function () { var o = ""; for (var q = 5; q <= 23; q++) o += '<option value="' + q + '">' + q + "時</option>"; return o; })();
   $("moodseg").innerHTML = segHtml("mood", 5);
   $("fatseg").innerHTML = segHtml("fat", 5);
@@ -1714,75 +1723,35 @@ window.FlowUI = (function () {
   $("ac-el").addEventListener("change", function () { stimOptions(); unitLabels(); });
   $("tp-el").addEventListener("change", function () { $("tp-un").textContent = elUnit($("tp-el").value); });
   $("date").addEventListener("change", function () { if (validDate(this.value)) gotoDay(this.value); });
-  $("impfile").addEventListener("change", function () {
-    var f = this.files && this.files[0], inp = this;
-    if (!f) return;
-    var r = new FileReader();
-    r.onload = function () { inp.value = ""; importBackup(r.result); };
-    r.readAsText(f);
+  FilePick.bind("impfile", function (fs) { importBackup(fs[0].text); });
+  FilePick.bind("imp-l", function (fs) {
+    var r = impLogic(fs[0].text);
+    if (r.err) { say("imp-lm", r.err, true); return; }
+    saveNow(); render(true); renderImp();
   });
-  $("imp-l").addEventListener("change", function () {
-    var f = this.files && this.files[0], inp = this;
-    if (!f) return;
-    readText(f, function (txt) {
-      try { inp.value = ""; } catch (e) {}
-      var r = impLogic(txt);
-      if (r.err) { say("imp-lm", r.err, true); return; }
-      saveNow(); render(true); renderImp();
-    });
+  FilePick.bind("imp-p", function (fs) {
+    var r = kpParse(fs[0].text);
+    if (r.err) { say("imp-pm", r.err, true); return; }
+    S.kp = { at: stamp(), rows: r.rows }; saveNow(); render(true); renderImp();
   });
-  $("imp-p").addEventListener("change", function () {
-    var f = this.files && this.files[0], inp = this;
-    if (!f) return;
-    readText(f, function (txt) {
-      try { inp.value = ""; } catch (e) {}
-      var r = kpParse(txt);
-      if (r.err) { say("imp-pm", r.err, true); return; }
-      S.kp = { at: stamp(), rows: r.rows }; saveNow(); render(true); renderImp();
-    });
-  });
-  $("imp-t").addEventListener("change", function () {
-    var f = this.files && this.files[0], inp = this;
-    if (!f) return;
-    readText(f, function (txt) { try { inp.value = ""; } catch (e) {} impSt.t = txt; impTantoPre(); });
-  });
+  FilePick.bind("imp-t", function (fs) { impSt.t = fs[0].text; impTantoPre(); });
   $("imp-td").addEventListener("change", impTantoPre);
-  $("imp-b").addEventListener("change", function () {
-    var f = this.files && this.files[0], inp = this;
-    if (!f) return;
-    readText(f, function (txt) {
-      try { inp.value = ""; } catch (e) {}
-      var o; try { o = JSON.parse(txt.replace(/^\ufeff/, "")); } catch (e) { o = null; }
-      if (!o || o.format !== B_KEY || !Array.isArray(o.days)) { say("imp-bm", "B の日ごとの記録のファイルではありません", true); return; }
-      var map = bTake(o.days);
-      if (!Object.keys(map).length) { say("imp-bm", "精神的・肉体的疲労の記録がありません", true); return; }
-      S.bimp = { at: stamp(), days: map }; saveNow(); render(true); renderImp();
-    });
+  FilePick.bind("imp-b", function (fs) {
+    var o; try { o = JSON.parse(fs[0].text.replace(/^\ufeff/, "")); } catch (e) { o = null; }
+    if (!o || o.format !== B_KEY || !Array.isArray(o.days)) { say("imp-bm", "B の日ごとの記録のファイルではありません", true); return; }
+    var map = bTake(o.days);
+    if (!Object.keys(map).length) { say("imp-bm", "精神的・肉体的疲労の記録がありません", true); return; }
+    S.bimp = { at: stamp(), days: map }; saveNow(); render(true); renderImp();
   });
-  $("imp-k").addEventListener("change", function () {
-    var fs = Array.prototype.slice.call(this.files || []), inp = this;
-    if (!fs.length) return;
-    var out = [], left = fs.length;
-    fs.forEach(function (f, i) {
-      readText(f, function (txt) {
-        out[i] = { name: f.name.replace(/\.[^.]*$/, ""), text: txt };
-        if (--left === 0) { try { inp.value = ""; } catch (e) {} impSt.k = out; impKianPre(); }
-      });
-    });
+  FilePick.bind("imp-k", function (fs) {
+    impSt.k = fs.map(function (f) { return { name: f.name.replace(/\.[^.]*$/, ""), text: f.text }; }); impKianPre();
   });
   $("imp-kd").addEventListener("change", impKianPre);
   $("imp-kd").value = dstr(new Date());
-  $("csvfile").addEventListener("change", function () {
-    var f = this.files && this.files[0], inp = this;
-    if (!f) return;
-    var r = new FileReader();
-    r.onload = function () {
-      var rows = parseCSV(r.result);
-      try { inp.value = ""; } catch (e) {}
-      if (rows.length < 2) { csvSt = null; $("csvmap").innerHTML = ""; say("csvmsg", "読み込める行がありません", true); return; }
-      csvSt = { rows: rows }; say("csvmsg", "", false); csvRenderMap();
-    };
-    r.readAsText(f);
+  FilePick.bind("csvfile", function (fs) {
+    var rows = parseCSV(fs[0].text);
+    if (rows.length < 2) { csvSt = null; $("csvmap").innerHTML = ""; say("csvmsg", "読み込める行がありません", true); return; }
+    csvSt = { rows: rows }; say("csvmsg", "", false); csvRenderMap();
   });
   document.addEventListener("change", function (ev) {
     var t = ev.target, a;
