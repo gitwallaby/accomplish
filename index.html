@@ -10,13 +10,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202612241812</title>
+<title>accomplish 版 202612241813</title>
 <style>
 :root{--bg:#11131f;--card:#1a1d2e;--card2:#242840;--line:#323859;--txt:#e9ecf8;--sub:#9aa3c7;--acc:#8e9cf8;--acc2:#3b82f6;--ok:#4cc9a0;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#000;color:var(--txt);font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
 #app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:150px}
-header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 16px 8px;border-bottom:1px solid var(--line)}
 header.top h1{font-size:18px;margin:0;display:flex;align-items:center;justify-content:space-between}
 header.top .ver{font-size:10px;color:var(--sub);font-weight:400;margin-left:8px}
 .banner{background:#3a2a12;color:#ffd9a0;font-size:11px;padding:5px 16px;line-height:1.4}
@@ -57,7 +57,7 @@ i.d.k-on{background:var(--acc);border-color:var(--acc)}
 @keyframes view-in{from{opacity:0;transform:translateY(4px)}}
 .fabmenu{animation:view-in .2s ease-out}
 .cd{transition:background .2s ease,border-color .2s ease,color .2s ease}
-nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);z-index:7;padding-bottom:env(safe-area-inset-bottom)}
+nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);z-index:7;padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 nav.bot button{background:none;border:0;padding:9px 2px 10px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .2s ease}
 nav.bot button.on{color:var(--acc);font-weight:700}
 nav.bot .ic{width:22px;height:22px}
@@ -83,8 +83,8 @@ nav.bot .ic{width:22px;height:22px}
 .fb i.c-mid{background:var(--warn)}
 .fb i.c-hi{background:var(--bad)}
 .fb span{font-size:10px;color:var(--sub)}
-.fab{position:fixed;right:max(16px,calc(50vw - 199px));bottom:calc(66px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:var(--acc);color:#0b0d24;border:0;font-size:30px;line-height:1;z-index:8;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-.fabmenu{position:fixed;right:max(16px,calc(50vw - 199px));bottom:calc(126px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.fab{position:fixed;right:max(16px,calc(50vw - 199px));bottom:calc(66px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));width:52px;height:52px;border-radius:50%;background:var(--acc);color:#0b0d24;border:0;font-size:30px;line-height:1;z-index:8;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.fabmenu{position:fixed;right:max(16px,calc(50vw - 199px));bottom:calc(126px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:8;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .fabmenu button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
 .addrow2{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
 .el{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
@@ -94,7 +94,7 @@ nav.bot .ic{width:22px;height:22px}
 label.chkl{display:flex;align-items:center;gap:8px;font-size:14px}
 input[type=checkbox]{width:22px;height:22px}
 .ck{display:flex;align-items:center;gap:10px;font-size:15px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(128px + env(safe-area-inset-bottom));max-width:380px;width:calc(100% - 40px);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;z-index:9}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(128px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));max-width:380px;width:calc(100% - 40px);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;z-index:9}
 .toast.w{color:var(--warn)}
 .ls{display:grid;grid-template-columns:6.5em 1fr 3.4em 3.4em;gap:6px;align-items:center;font-size:12px;padding:5px 0}
 .ls.h{color:var(--sub);font-size:11px;padding-bottom:0}
@@ -129,7 +129,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202612241812</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202612241813</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
 <div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
 <div class="daybar u-hide" id="daybar">
   <button class="btn sm sub" id="dprev">‹</button>
@@ -341,7 +341,7 @@ input[type=checkbox]{width:22px;height:22px}
   <button data-tab="anal" data-ico="chart"><span>分析</span></button>
 </nav>
 <div class="toast u-hide" id="toast"></div>
-<!-- part:Ui v202612241812 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
+<!-- part:Ui v202612241813 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
 <style>
 /* Ui の見た目: 余白と幅の共通クラス。インラインの style を手書きせずにこれを付ける。inline style と同じ強さにするため !important */
 .u-mt4{margin-top:4px!important}.u-mt6{margin-top:6px!important}.u-mt8{margin-top:8px!important}.u-mt10{margin-top:10px!important}
@@ -373,7 +373,7 @@ window.Ui = (function () {
 })();
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202612241812 needs:Ui -->
+<!-- part:Btn v202612241813 needs:Ui -->
 <style>
 /* Btn の見た目: ボタンは3種類(主=塗りつぶし・副=枠だけ・注意=赤い枠)×2つの大きさ(普通・小) */
 .btn{background:var(--acc);color:#0b0d24;border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;width:100%;display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
@@ -448,7 +448,7 @@ window.Btn = (function () {
 })();
 </script>
 <!-- /part:Btn -->
-<!-- part:Prog v202612241812 needs:Ui -->
+<!-- part:Prog v202612241813 needs:Ui -->
 <style>
 /* Prog の見た目: 進み具合の棒と、棒つきの表の行(.at=分析の行・.gd=目標などの行)。列の幅は .g-… を足して変える */
 .bar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
@@ -485,7 +485,7 @@ window.Prog = (function () {
 })();
 </script>
 <!-- /part:Prog -->
-<!-- part:FilePick v202612241812 needs:Ui,Btn,(本体の CSS: .el .row .msg) -->
+<!-- part:FilePick v202612241813 needs:Ui,Btn,(本体の CSS: .el .row .msg) -->
 <style>
 /* FilePick の見た目: 隠した file 入力(「選ぶ」ボタンの label から開く) */
 .hid{display:none}
@@ -516,7 +516,7 @@ window.FilePick = (function () {
 })();
 </script>
 <!-- /part:FilePick -->
-<!-- part:Row v202612241812 needs:Ui,Btn,Prog -->
+<!-- part:Row v202612241813 needs:Ui,Btn,Prog -->
 <style>
 /* Row の見た目: 左に文・右にボタンの行(.rw)と、入力の行(.addrow) */
 .rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
@@ -545,7 +545,7 @@ window.Row = (function () {
 })();
 </script>
 <!-- /part:Row -->
-<!-- part:Seg v202612241812 needs:Ui,Btn -->
+<!-- part:Seg v202612241813 needs:Ui,Btn -->
 <style>
 /* Seg の見た目: 横に並べて1つ選ぶボタン(選んだものに class "on") */
 .seg{display:flex;gap:6px}
@@ -570,7 +570,7 @@ window.Seg = (function () {
 })();
 </script>
 <!-- /part:Seg -->
-<!-- part:FlowUI v202612241812 needs:Ui,Btn -->
+<!-- part:FlowUI v202612241813 needs:Ui,Btn -->
 <style>
 /* FlowUI の見た目(部品の一部。他のアプリにそのまま移せる) */
 .fl-item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;transition:border-color .2s ease,transform .12s ease}
@@ -681,7 +681,7 @@ window.FlowUI = (function () {
 })();
 </script>
 <!-- /part:FlowUI -->
-<!-- part:GAuth v202612241812 needs:(なし) -->
+<!-- part:GAuth v202612241813 needs:(なし) -->
 <script>
 /* GAuth: Google の許可(トークン)を取る部品。ブラウザでは Google のログイン小窓(Google Identity Services)、
    アプリ(Android)では端末の許可画面(プラグイン AcAuth / BmAuth)を使う。秘密の値はページに書かない(クライアント ID は秘密ではない)。
@@ -754,7 +754,7 @@ window.GAuth = (function () {
 })();
 </script>
 <!-- /part:GAuth -->
-<!-- part:DriveSync v202612241812 needs:GAuth -->
+<!-- part:DriveSync v202612241813 needs:GAuth -->
 <script>
 /* DriveSync: 記録を Google ドライブの固定名ファイルと混ぜ合わせる部品(アプリを選ばない)。
    記録の形は { days: {日付: {欄: 値}}, そのほかの欄… , mt: {d: {"日付|欄": 直した時刻}, s: {欄: 直した時刻}} }。
@@ -882,7 +882,7 @@ window.DriveSync = (function () {
 })();
 </script>
 <!-- /part:DriveSync -->
-<!-- part:GCal v202612241812 needs:GAuth -->
+<!-- part:GCal v202612241813 needs:GAuth -->
 <script>
 /* GCal: Google カレンダーの読み取りと書き出しの部品(アプリを選ばない)。
    GCal.events("YYYY-MM-DD") = Promise<[{time:"HH:MM"(終日は ""), title}]>(メインのカレンダー。読むだけ)
@@ -938,7 +938,7 @@ window.GCal = (function () {
 <!-- /part:GCal -->
 <script>
 (function () {
-  var VER = "202612241812";
+  var VER = "202612241813";
   var KEY = "benkyo_data_v1";
   var S = null, memStore = null, storeOK = true;
   var UNITS = ["分", "問", "枚", "本", "科目"];
@@ -1277,12 +1277,18 @@ window.GCal = (function () {
   }
   function say(id, t, w) { var m = $(id); m.className = "msg" + (w ? " w" : ""); m.textContent = t; }
 
+  /* アプリの中では「ダウンロード」が働かないので、端末の保存の部品(AcFile)を使う */
   function download(name, text, mime) {
+    if (GAuth.native()) {
+      var f = window.Capacitor.Plugins && window.Capacitor.Plugins.AcFile;
+      return f ? f.save({ name: name, text: text, mime: mime }).then(function (r) { return r.where; }) : Promise.reject(new Error("保存の部品がありません"));
+    }
     var blob = new Blob([text], { type: mime });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    return Promise.resolve("");
   }
   function importBackup(text) {
     var d;
@@ -2262,7 +2268,9 @@ window.GCal = (function () {
       case "aicopy": copyAI(); break;
       case "addel":
         S.els.push({ id: newElId(), name: "新しい要素", unit: "分", stims: [], stale: 0, cat: "" }); saveNow(); render(); break;
-      case "bkup": download("accomplish_backup_" + stamp() + ".json", JSON.stringify(S), "application/json"); say("msg2", "バックアップを保存しました", false); break;
+      case "bkup":
+        download("accomplish_backup_" + stamp() + ".json", JSON.stringify(S), "application/json").then(function (where) { say("msg2", "バックアップを保存しました" + (where ? "(" + where + ")" : ""), false); }, function (e) { say("msg2", (e && e.message) || "保存できませんでした", true); });
+        break;
       case "dummy": putDummy(); saveNow(); render(); say("msg3", "ダミーを入れました", false); break;
       case "wipe": S = seed(); fixS(); DriveSync.stamps(S); snapPrev = DriveSync.snap(S, SYNC_KEYS); saveNow(); render(); say("msg3", "全部消しました", false); break;
       case "cloud": case "syncbtn": doSync(false); break;
@@ -2325,7 +2333,7 @@ window.GCal = (function () {
     if ((a = t.getAttribute("data-link")) != null) { S.links[a] = t.value.trim(); saveNow(); renderLinks(); }
   });
 
-  if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
+  if ("serviceWorker" in navigator && !GAuth.native()) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
   if (!storeOK) Ui.show($("banner"), true);
   FL = FlowUI.mount($("flowbox"), { get: function () { return S.flows; }, set: function (v) { S.flows = v; }, save: saveNow });
   initStamps();
