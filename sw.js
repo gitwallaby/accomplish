@@ -1,5 +1,5 @@
-// accomplish 版 202612180152 : 画面を一度開くと、電波がなくても開けるようにする(ダミー画面のみ)。ほかのアプリ(body_make・旧 画面の公開先)とは別の保管庫の名前を使う
-var CACHE = "accomplish-202612180152";
+// accomplish 版 202612241812 : 画面を一度開くと、電波がなくても開けるようにする(ダミー画面のみ)。ほかのアプリ(body_make・旧 画面の公開先)とは別の保管庫の名前を使う
+var CACHE = "accomplish-202612241812";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
@@ -12,7 +12,7 @@ self.addEventListener("activate", function (e) {
   self.clients.claim();
 });
 self.addEventListener("fetch", function (e) {
-  if (e.request.method !== "GET") return;
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request).then(function (r) {
       var copy = r.clone();
