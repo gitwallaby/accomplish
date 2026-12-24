@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202612241813</title>
+<title>accomplish 版 202612250204</title>
 <style>
 :root{--bg:#11131f;--card:#1a1d2e;--card2:#242840;--line:#323859;--txt:#e9ecf8;--sub:#9aa3c7;--acc:#8e9cf8;--acc2:#3b82f6;--ok:#4cc9a0;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -101,6 +101,9 @@ input[type=checkbox]{width:22px;height:22px}
 .ls span:nth-child(n+3){text-align:right}
 .sbar{display:flex;height:7px;border-radius:4px;background:var(--bg);overflow:hidden}
 .sbar i{display:block;height:100%}
+.lsdue{font-size:20px;font-weight:700;padding:4px 0 8px}
+.lsn{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;padding-top:4px}
+.lsn i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
 .ev{display:flex;gap:10px;font-size:13px;padding:5px 0}
 .ev span{color:var(--sub);min-width:3.2em}
 .sl{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
@@ -129,7 +132,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202612241813</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202612250204</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
 <div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
 <div class="daybar u-hide" id="daybar">
   <button class="btn sm sub" id="dprev">‹</button>
@@ -341,7 +344,7 @@ input[type=checkbox]{width:22px;height:22px}
   <button data-tab="anal" data-ico="chart"><span>分析</span></button>
 </nav>
 <div class="toast u-hide" id="toast"></div>
-<!-- part:Ui v202612241813 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
+<!-- part:Ui v202612250204 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
 <style>
 /* Ui の見た目: 余白と幅の共通クラス。インラインの style を手書きせずにこれを付ける。inline style と同じ強さにするため !important */
 .u-mt4{margin-top:4px!important}.u-mt6{margin-top:6px!important}.u-mt8{margin-top:8px!important}.u-mt10{margin-top:10px!important}
@@ -373,7 +376,7 @@ window.Ui = (function () {
 })();
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202612241813 needs:Ui -->
+<!-- part:Btn v202612250204 needs:Ui -->
 <style>
 /* Btn の見た目: ボタンは3種類(主=塗りつぶし・副=枠だけ・注意=赤い枠)×2つの大きさ(普通・小) */
 .btn{background:var(--acc);color:#0b0d24;border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;width:100%;display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
@@ -448,7 +451,7 @@ window.Btn = (function () {
 })();
 </script>
 <!-- /part:Btn -->
-<!-- part:Prog v202612241813 needs:Ui -->
+<!-- part:Prog v202612250204 needs:Ui -->
 <style>
 /* Prog の見た目: 進み具合の棒と、棒つきの表の行(.at=分析の行・.gd=目標などの行)。列の幅は .g-… を足して変える */
 .bar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
@@ -485,7 +488,7 @@ window.Prog = (function () {
 })();
 </script>
 <!-- /part:Prog -->
-<!-- part:FilePick v202612241813 needs:Ui,Btn,(本体の CSS: .el .row .msg) -->
+<!-- part:FilePick v202612250204 needs:Ui,Btn,(本体の CSS: .el .row .msg) -->
 <style>
 /* FilePick の見た目: 隠した file 入力(「選ぶ」ボタンの label から開く) */
 .hid{display:none}
@@ -516,7 +519,7 @@ window.FilePick = (function () {
 })();
 </script>
 <!-- /part:FilePick -->
-<!-- part:Row v202612241813 needs:Ui,Btn,Prog -->
+<!-- part:Row v202612250204 needs:Ui,Btn,Prog -->
 <style>
 /* Row の見た目: 左に文・右にボタンの行(.rw)と、入力の行(.addrow) */
 .rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
@@ -545,7 +548,7 @@ window.Row = (function () {
 })();
 </script>
 <!-- /part:Row -->
-<!-- part:Seg v202612241813 needs:Ui,Btn -->
+<!-- part:Seg v202612250204 needs:Ui,Btn -->
 <style>
 /* Seg の見た目: 横に並べて1つ選ぶボタン(選んだものに class "on") */
 .seg{display:flex;gap:6px}
@@ -570,7 +573,7 @@ window.Seg = (function () {
 })();
 </script>
 <!-- /part:Seg -->
-<!-- part:FlowUI v202612241813 needs:Ui,Btn -->
+<!-- part:FlowUI v202612250204 needs:Ui,Btn -->
 <style>
 /* FlowUI の見た目(部品の一部。他のアプリにそのまま移せる) */
 .fl-item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;transition:border-color .2s ease,transform .12s ease}
@@ -681,7 +684,7 @@ window.FlowUI = (function () {
 })();
 </script>
 <!-- /part:FlowUI -->
-<!-- part:GAuth v202612241813 needs:(なし) -->
+<!-- part:GAuth v202612250204 needs:(なし) -->
 <script>
 /* GAuth: Google の許可(トークン)を取る部品。ブラウザでは Google のログイン小窓(Google Identity Services)、
    アプリ(Android)では端末の許可画面(プラグイン AcAuth / BmAuth)を使う。秘密の値はページに書かない(クライアント ID は秘密ではない)。
@@ -754,7 +757,7 @@ window.GAuth = (function () {
 })();
 </script>
 <!-- /part:GAuth -->
-<!-- part:DriveSync v202612241813 needs:GAuth -->
+<!-- part:DriveSync v202612250204 needs:GAuth -->
 <script>
 /* DriveSync: 記録を Google ドライブの固定名ファイルと混ぜ合わせる部品(アプリを選ばない)。
    記録の形は { days: {日付: {欄: 値}}, そのほかの欄… , mt: {d: {"日付|欄": 直した時刻}, s: {欄: 直した時刻}} }。
@@ -882,7 +885,7 @@ window.DriveSync = (function () {
 })();
 </script>
 <!-- /part:DriveSync -->
-<!-- part:GCal v202612241813 needs:GAuth -->
+<!-- part:GCal v202612250204 needs:GAuth -->
 <script>
 /* GCal: Google カレンダーの読み取りと書き出しの部品(アプリを選ばない)。
    GCal.events("YYYY-MM-DD") = Promise<[{time:"HH:MM"(終日は ""), title}]>(メインのカレンダー。読むだけ)
@@ -938,7 +941,7 @@ window.GCal = (function () {
 <!-- /part:GCal -->
 <script>
 (function () {
-  var VER = "202612241813";
+  var VER = "202612250204";
   var KEY = "benkyo_data_v1";
   var S = null, memStore = null, storeOK = true;
   var UNITS = ["分", "問", "枚", "本", "科目"];
@@ -1668,11 +1671,11 @@ window.GCal = (function () {
     return e.name + " " + fmt(actIn(e.id, r[0], r[1])) + "/" + fmt(g) + e.unit;
   }
   function renderProg() {
-    var useCsv = !lsumHasKian(), hk = kianHtml(cur), hp = useCsv ? kpHtml(true) : "", box = $("progcard");
+    var hk = kianHtml(cur), hp = kpHtml(true), box = $("progcard");
     if (!hk && !hp) { Ui.show(box, false); box.innerHTML = ""; return; }
     var sm = [], ks = kianSum(cur);
     if (ks) sm.push(ks);
-    if (useCsv && S.kp.rows.length) { var c = kpCalc(); sm.push("過去問 起案 " + c.tk + "/" + c.n + " 論証 " + c.tr + "/" + c.n); }
+    var c = kpData(); if (c) { sm.push("過去問 起案 " + c.tk + "/" + c.n + " 論証 " + c.tr + "/" + c.n); }
     Ui.show(box, true);
     box.innerHTML = Ui.row("進み", Btn.html(progOpen ? "たたむ" : "ひらく", { kind: "sub", size: "sm", icon: progOpen ? "up" : "down", attr: 'data-prog="toggle"' })) + Ui.note(esc(sm.join(" ・ ")), 4) +
       (progOpen ? (hk ? Ui.el(hk) : "") + (hp ? Ui.el(hp) : "") : "");
@@ -1731,11 +1734,19 @@ window.GCal = (function () {
     });
     return { subj: subj, tk: tk, tr: tr, n: tn };
   }
+  /* 出す元を1つにする: ロジックチャートの要約が新しければそちら、なければ取り込んだ CSV */
+  function kpData() {
+    var o = lsumHasKian() ? lsum() : null, g = o && o["過去問の進み"];
+    var subj = ((g && g["科目別"]) || []).filter(function (x) { return x && +x["全体"] > 0; }).map(function (x) { return { s: x["科目"], k: +x["起案"] || 0, r: +x["論証"] || 0, n: +x["全体"] }; });
+    if (subj.length) return { subj: subj, tk: +g["起案"] || 0, tr: +g["論証"] || 0, n: +g["全体"] || 0, at: upd(o) };
+    if (!S.kp.rows.length) return null;
+    var c = kpCalc(); c.at = S.kp.at; return c;
+  }
   function kpHtml(title) {
-    if (!S.kp.rows.length) return "";
-    var c = kpCalc();
+    var c = kpData();
+    if (!c) return "";
     var cell = Prog.cell;
-    var h = title ? Ui.row("過去問の進み", Ui.sub(impStamp(S.kp.at))) : "";
+    var h = title ? Ui.row("過去問の進み", Ui.sub(impStamp(c.at))) : "";
     h += Prog.row({ kind: "gd kh", cls: "g-kp", cells: ["<span></span>", "<span>起案</span>", "<span>関連論証</span>"] });
     c.subj.forEach(function (x) { h += Prog.row({ kind: "gd", cls: "g-kp", cells: ["<span>" + esc(x.s) + "</span>", cell(x.k, x.n), cell(x.r, x.n)] }); });
     return h + Prog.row({ kind: "gd", cls: "g-kp", cells: ["<b>全体</b>", cell(c.tk, c.n), cell(c.tr, c.n)] });
@@ -2011,7 +2022,7 @@ window.GCal = (function () {
 
   /* ロジックチャートの勉強状況(L が書く要約。同じブラウザの分と、ドライブから取った分の新しい方) */
   var LS_SUBJ = ["憲法", "行政法", "民法", "商法", "民訴法", "刑法", "刑訴法", "労働法", "要件事実", "民事実務基礎", "刑事実務基礎"];
-  var LS_STATE = [["苦手", "--bad"], ["うろ覚え", "--warn"], ["覚えかけ", "--acc2"], ["自信あり", "--ok"]];
+  var LS_STATE = [["苦手", "--bad"], ["うろ覚え", "--warn"], ["覚えかけ", "--acc2"], ["自信あり", "--ok"], ["未習", "--line"]];
   function lsum() {
     var best = null;
     [LS_KEY, DS_KEY].forEach(function (k) {
@@ -2023,23 +2034,24 @@ window.GCal = (function () {
   function upd(o) { var d = new Date(o && o.updated); return isNaN(d) ? "" : d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + p2(d.getHours()) + p2(d.getMinutes()); }
   function lsumHasKian() { var o = lsum(); return !!(o && o["過去問の進み"] && upd(o) >= (S.kp.at || "")); }
   function renderLsum() {
-    var o = lsum(), box = $("lsumcard");
-    if (!o) { Ui.show(box, false); box.innerHTML = ""; return; }
-    var by = {}, kian = o["過去問の進み"] || null;
+    var o = lsum(), box = $("lsumcard"), all = o && o["全体"];
+    if (!all || !(+all["枚数"] > 0)) { Ui.show(box, false); box.innerHTML = ""; return; }
+    var by = {};
     function full(n) { return n === "民事実務" || n === "刑事実務" ? n + "基礎" : String(n || ""); }
-    function at(n) { n = full(n); return by[n] || (by[n] = {}); }
-    (o["科目別"] || []).forEach(function (x) { if (x && +x["枚数"] > 0) at(x["科目"]).c = x; });
-    ((kian && kian["科目別"]) || []).forEach(function (x) { if (x && +x["全体"] > 0) at(x["科目"]).k = x; });
+    (o["科目別"] || []).forEach(function (x) { if (x && +x["枚数"] > 0) by[full(x["科目"])] = x; });
     var names = Object.keys(by).sort(function (a, b) { var i = LS_SUBJ.indexOf(a), j = LS_SUBJ.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
-    var all = o["全体"] || {}, due = +all["復習の期限"];
-    var h = Ui.row(isFinite(due) ? "今日の復習 <b>" + due + "</b> 枚" : "勉強状況", Ui.sub(impStamp(upd(o))));
-    if (names.length) h += '<div class="ls h"><span></span><span></span><span>' + (kian ? "起案" : "") + "</span><span>" + (kian ? "論証" : "") + "</span></div>";
-    names.forEach(function (n) {
-      var c = by[n].c, k = by[n].k, bar = "";
-      if (c) LS_STATE.forEach(function (st) { var w = (+c[st[0]] || 0) / +c["枚数"] * 100; if (w > 0) bar += '<i style="width:' + w.toFixed(2) + "%;background:var(" + st[1] + ')" title="' + st[0] + " " + (+c[st[0]]) + '"></i>'; });
-      h += '<div class="ls"><span>' + esc(n) + "</span>" + (c ? '<div class="sbar">' + bar + "</div>" : "<span></span>") + "<span>" + (k ? (+k["起案"] || 0) + "/" + (+k["全体"]) : "") + "</span><span>" + (k ? (+k["論証"] || 0) + "/" + (+k["全体"]) : "") + "</span></div>";
-    });
-    if (kian && +kian["全体"] > 0) h += '<div class="ls"><b>過去問</b><span></span><span>' + (+kian["起案"] || 0) + "/" + (+kian["全体"]) + "</span><span>" + (+kian["論証"] || 0) + "/" + (+kian["全体"]) + "</span></div>";
+    function row(label, c) {
+      var bar = LS_STATE.map(function (st) { var v = +c[st[0]] || 0; return v > 0 ? '<i style="width:' + (v / +c["枚数"] * 100).toFixed(2) + "%;background:var(" + st[1] + ')"></i>' : ""; }).join("");
+      return '<div class="ls">' + label + '<div class="sbar">' + bar + "</div><span>" + (+c["復習の期限"] || 0) + "枚</span><span>" + (+c["枚数"]) + "枚</span></div>";
+    }
+    /* 復習の枚数は、ロジックチャートが要約を書いた日の数。今日でなければ日付で出す */
+    var day0 = String(o["日付"] || ""), when = !validDate(day0) || day0 === dstr(new Date()) ? "今日" : md(day0);
+    var h = Ui.row("ロジックチャート", Ui.sub(impStamp(upd(o))));
+    h += '<div class="lsdue">' + when + "の復習 " + (+all["復習の期限"] || 0) + "枚</div>";
+    h += '<div class="ls h"><span>科目</span><span>覚え具合</span><span>復習</span><span>全部</span></div>';
+    names.forEach(function (n) { h += row("<span>" + esc(n) + "</span>", by[n]); });
+    h += row("<b>全体</b>", all);
+    h += '<div class="lsn">' + LS_STATE.map(function (st) { return '<span><i style="background:var(' + st[1] + ')"></i>' + st[0] + " " + (+all[st[0]] || 0) + "枚</span>"; }).join("") + "</div>";
     box.innerHTML = h; Ui.show(box, true);
   }
 
