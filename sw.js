@@ -1,19 +1,24 @@
-// accomplish 版 202612251613 : 画面を一度開くと、電波がなくても開けるようにする(ダミー画面のみ)。ほかのアプリ(body_make・旧 画面の公開先)とは別の保管庫の名前を使う
-var CACHE = "accomplish-202612251613";
+// accomplish 版 202612251819 : 控えからすぐ開く(電波が無くても開ける)。新しい版は、このファイルが変わったときに裏で全部取り直す。古い入れ物の掃除は accomplish- で始まるものだけ(他のアプリの入れ物は消さない)
+var CACHE = "accomplish-202612251819";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+var OWN = FILES.map(function (f) { return new URL(f, self.location).pathname; });
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (f) { return new Request(f, { cache: "reload" }); })); }));
   self.skipWaiting();
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
     return Promise.all(ks.filter(function (k) { return k.indexOf("accomplish-") === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-  }));
-  self.clients.claim();
+  }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener("fetch", function (e) {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== self.location.origin) return;
-  e.respondWith(
+  var u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== self.location.origin) return;   // Google などへの通信は保存しない
+  if (OWN.indexOf(u.pathname) >= 0) {   // このアプリのファイル: 控えが先
+    e.respondWith(caches.open(CACHE).then(function (c) { return c.match(u.pathname); }).then(function (r) { return r || fetch(e.request); }));
+    return;
+  }
+  e.respondWith(   // それ以外(同じ住所のほかのページなど): 通信が先
     fetch(e.request).then(function (r) {
       var copy = r.clone();
       caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
