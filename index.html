@@ -139,7 +139,7 @@ window.Theme = (function () {
 /* /part:Theme */
 </script>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202612251819</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202612252228</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
 <div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
 <main>
 <section class="view on" id="view-home">
@@ -272,6 +272,10 @@ window.Theme = (function () {
 </section>
 
 <section class="view" id="view-set">
+  <div id="ntfset" class="u-hide">
+    <h2>通知</h2>
+    <div class="card" id="ntfbox"></div>
+  </div>
   <h2>画面の色</h2>
   <div class="card"><div class="seg" id="themeseg"></div></div>
   <h2>要素</h2>
@@ -1178,9 +1182,100 @@ window.GCal = (function () {
 })();
 </script>
 <!-- /part:GCal -->
+<!-- part:Notifier v202612252228 needs:(共通の色の変数 --line --sub --bad-t、押す高さ --tap) -->
+<style>
+.ntf-row{display:flex;align-items:center;gap:var(--s2);min-height:var(--tap)}
+.ntf-row label{flex:1;display:flex;align-items:center;gap:var(--s2);min-height:var(--tap)}
+.ntf-row input[type=time]{width:auto;flex:none}
+.ntf-err{color:var(--bad-t);font-size:var(--f1)}
+</style>
+<script>
+/* 朝・夜の知らせと時計の知らせ(アプリ版だけ。Capacitor の LocalNotifications)。設定は端末ごと(同期しない)。
+   init({ key(設定の保存名), base(通知の番号の先頭。base〜base+299 を使う), days(何日先まで入れるか), channel,
+          build(kind 'm'|'n', 'YYYY-MM-DD', 今日から何日目) -> {title, body} または null,
+          extra() -> [{at(ミリ秒), title, body, kind}]、open(kind) 通知を押したとき })
+   mount(要素) = 設定の2行 / refresh() = 少し待って入れ直す / flush() = すぐ入れ直す。中身が前と同じなら何もしない。
+   閉じていても鳴らすために日付ごとの予約にする(文面は、最後にアプリを開いたときの中身)。
+   「アラームとリマインダー」の設定画面は開かない(許可があるときだけ正確な時刻、無ければ少しずれる予約)。 */
+window.Notifier = (function () {
+  var DEF = { m: { on: true, t: "07:00" }, n: { on: true, t: "21:00" } }, NAME = { m: "朝の通知", n: "夜の通知" };
+  var o = null, box = null, sig = null, wait = null, chain = Promise.resolve(), asked = false;
+  function plugin() { var C = window.Capacitor; return (C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.LocalNotifications) || null; }
+  function fix(x, d) { return { on: x && x.on != null ? !!x.on : d.on, t: x && /^\d\d:\d\d$/.test(x.t) ? x.t : d.t }; }
+  function prefs() { var p = {}; try { p = JSON.parse(localStorage.getItem(o.key) || "{}") || {}; } catch (e) {} return { m: fix(p.m, DEF.m), n: fix(p.n, DEF.n) }; }
+  function set(kind, v) { var p = prefs(); Object.keys(v).forEach(function (k) { p[kind][k] = v[k]; }); try { localStorage.setItem(o.key, JSON.stringify(p)); } catch (e) {} asked = false; return flush(); }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function list(now) {
+    var p = prefs(), out = [];
+    ["m", "n"].forEach(function (k, j) {
+      if (!p[k].on) return;
+      var hm = p[k].t.split(":");
+      for (var i = 0; i < o.days; i++) {
+        var at = new Date(now); at.setDate(at.getDate() + i); at.setHours(+hm[0], +hm[1], 0, 0);
+        if (at.getTime() <= now + 2000) continue;   /* 過ぎた時刻を予約すると、すぐ鳴ってしまう */
+        var x = o.build(k, at.getFullYear() + "-" + p2(at.getMonth() + 1) + "-" + p2(at.getDate()), i);
+        if (x) out.push({ id: o.base + j * 100 + i, at: at.getTime(), title: x.title, body: x.body, kind: k });
+      }
+    });
+    (o.extra ? o.extra() : []).forEach(function (x, i) { if (x.at > now + 1000) out.push({ id: o.base + 200 + i, at: x.at, title: x.title, body: x.body, kind: x.kind }); });
+    return out;
+  }
+  function error(t) { if (box) { var m = box.querySelector(".ntf-err"); if (m) m.textContent = t; } }
+  function put(LN) {
+    var l = list(Date.now()), s = JSON.stringify(l);
+    if (s === sig) return null;
+    return LN.checkPermissions().then(function (p) {
+      if (p && /^prompt/.test(p.display) && l.length && !asked) { asked = true; return LN.requestPermissions(); }
+      return p;
+    }).then(function (p) {
+      if (!p || p.display !== "granted") { error(l.length ? "通知が許可されていません(スマホの設定で許可してください)" : ""); return null; }
+      error("");
+      var ex = LN.checkExactNotificationSetting ? LN.checkExactNotificationSetting().then(function (x) { return !!x && x.exact_alarm === "granted"; }, function () { return false; }) : Promise.resolve(false);
+      return ex.then(function (exact) {
+        return LN.getPending().then(function (r) {
+          var old = ((r && r.notifications) || []).filter(function (x) { return x.id >= o.base && x.id < o.base + 300; }).map(function (x) { return { id: x.id }; });
+          return old.length ? LN.cancel({ notifications: old }) : null;
+        }).then(function () {
+          return l.length ? LN.schedule({ notifications: l.map(function (x) {
+            return { id: x.id, title: x.title, body: x.body, channelId: o.channel.id, isExactNotification: exact, schedule: { at: new Date(x.at), allowWhileIdle: true }, extra: { notifier: x.kind } };
+          }) }) : null;
+        }).then(function () { sig = s; });
+      });
+    });
+  }
+  function flush() {
+    var LN = o && plugin(); if (wait) { clearTimeout(wait); wait = null; }
+    if (!LN) return chain;
+    chain = chain.then(function () { return put(LN); }).catch(function () { error("通知を設定できませんでした"); });
+    return chain;
+  }
+  function refresh() { if (o && plugin() && !wait) wait = setTimeout(flush, 1200); }
+  function mount(el) {
+    box = el; var p = prefs();
+    el.innerHTML = ["m", "n"].map(function (k) {
+      return '<div class="ntf-row"><label><input type="checkbox" data-ntf-on="' + k + '"' + (p[k].on ? " checked" : "") + ">" + NAME[k] + '</label><input type="time" data-ntf-t="' + k + '" value="' + p[k].t + '" aria-label="' + NAME[k] + 'の時刻"></div>';
+    }).join("") + '<div class="ntf-err"></div>';
+    el.onchange = function (ev) {
+      var t = ev.target, k;
+      if ((k = t.getAttribute("data-ntf-on"))) set(k, { on: t.checked });
+      else if ((k = t.getAttribute("data-ntf-t")) && t.value) set(k, { t: t.value });
+    };
+  }
+  function init(opt) {
+    o = opt; var LN = plugin(); if (!LN) return false;
+    if (LN.createChannel) LN.createChannel({ id: o.channel.id, name: o.channel.name, importance: 4 }).catch(function () {});
+    LN.addListener("localNotificationActionPerformed", function (ev) { var x = ev && ev.notification && ev.notification.extra; if (x && x.notifier) o.open(x.notifier); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) flush(); else refresh(); });
+    refresh();
+    return true;
+  }
+  return { init: init, mount: mount, refresh: refresh, flush: flush, prefs: prefs, set: set, native: function () { return !!plugin(); } };
+})();
+</script>
+<!-- /part:Notifier -->
 <script>
 (function () {
-  var VER = "202612251819";
+  var VER = "202612252228";
   var KEY = "benkyo_data_v1";
   var S = null, memStore = null, storeOK = true;
   var UNITS = ["分", "問", "枚", "本", "科目"];
@@ -1264,6 +1359,7 @@ window.GCal = (function () {
     try { localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true; }
     catch (e) { storeOK = false; memStore = S; }
     Ui.show($("banner"), !storeOK);
+    Notifier.refresh();
   }
 
   S = load(); fixS();
@@ -1440,6 +1536,7 @@ window.GCal = (function () {
     else if (tab === "data") { renderImp(); renderSync(); }
     else if (tab === "set") { if (!skipSet) renderSet(); else renderLinks(); }
     renderDock();
+    Notifier.refresh();
   }
   var NAV = { start: "home", flow: "home" };
   function showTab(t) {
@@ -2638,7 +2735,7 @@ window.GCal = (function () {
       if (t.kind === "break") { S.timer = null; saveNow(); notifyDone(); Toast.show("休み終わり"); ch = true; }
       else if (!t.counted) { t.counted = true; var dd = day(true, t.date); dd.pomo = (dd.pomo || 0) + 1; saveNow(); notifyDone(); Toast.show("25分たちました", { ok: true }); ch = true; }
     }
-    if (ch) render(true);
+    if (ch) { render(true); Notifier.flush(); }
     t = S.timer;
     $("nav-home").textContent = t ? (t.kind === "break" ? "休み " : "") + clockOf(t) : "今日";
     if (t && t.kind === "work") {
@@ -2726,6 +2823,38 @@ window.GCal = (function () {
     say("fx-msg", "", false);
     fx = { heavy: 0, conf: 0, time: -1 }; $("fx-first").value = "";
     if (start) startTask({ el: fe, tool: Task.toolOf(fe), amt: 0, done: 0, i: -1 }); else render(true);
+  }
+
+  /* ===== 朝・夜の知らせの文面(部品 Notifier)。数字は L・T の要約にあるものだけ。2日より先は古くなるので復習の数を出さない ===== */
+  function ntfBuild(kind, ds, ahead) {
+    var d = S.days[ds], rows = Task.planRows(d), a = [];
+    if (kind === "m") {
+      a.push(rows.length ? "予定 " + rows.length + "件" : "予定はまだありません");
+      var kian = [];
+      rows.forEach(function (r) { if (r.tool === "K" && !r.ok) kian.push(r.kp ? Task.kpText(r.kp) : fmt(r.amt - r.done) + elUnit(r.el)); });
+      if (!rows.length) { var inp = planInput(ds); if (inp.k && inp.fat < 5) kian = inp.kps.length ? inp.kps.slice(0, inp.fat >= 4 ? 1 : inp.k.want).map(Task.kpText) : [fmt(inp.k.want) + "本"]; }
+      if (kian.length) a.push("起案 " + kian.slice(0, 2).join("、") + (kian.length > 2 ? " ほか" : ""));
+      if (ahead <= 1) {
+        var l = Src.l(), t = Src.t();
+        if (l.due > 0) a.push("論証の復習 " + l.due + "枚");
+        if (t.weak > 0) a.push("短答の復習 " + t.weak + t.unit);
+      }
+      return { title: "今日の予定", body: a.join(" ・ ") };
+    }
+    var mins = d ? dayMin(d) : 0;
+    if (rows.length) {
+      var ok = rows.filter(function (r) { return r.ok; }).length, none = rows.filter(function (r) { return r.done <= 0; }).length, rt = dayRate(d);
+      a.push("予定 " + ok + "/" + rows.length + "件" + (rt == null ? "" : "(" + Math.round(rt * 100) + "%)"));
+      if (mins > 0) a.push(hm(mins));
+      if (none) a.push("未記録 " + none + "件");
+    } else if (mins > 0) a.push(hm(mins));
+    else a.push(d && d.act.length ? "実績 " + d.act.length + "件" : "記録はまだありません");
+    return { title: "今日の達成", body: a.join(" ・ ") };
+  }
+  /* 時計(25分・休み)の終わり。画面を見ているときは、鳴る前(4秒の間)に取り消される */
+  function ntfTimer() {
+    var t = S.timer; if (!t || (t.kind === "work" && t.counted)) return [];
+    return [{ at: t.end + 4000, kind: "timer", title: t.kind === "break" ? "休み終わり" : TM_MIN + "分たちました", body: t.kind === "break" ? "" : Task.name(t) }];
   }
 
   /* 画面の部品を作る */
@@ -2961,6 +3090,10 @@ window.GCal = (function () {
   showTab("home");
   tickTimer();
   autoSync();
+  /* 知らせ(アプリ版だけ)。押すと「今日」(記録の画面)を開く */
+  if (Notifier.init({ key: "accomplish_notify_v1", base: 7000, days: 14, channel: { id: "daily", name: "accomplish の通知" }, build: ntfBuild, extra: ntfTimer, open: function () { showTab("home"); } })) {
+    Notifier.mount($("ntfbox")); Ui.show($("ntfset"), true);
+  }
   setInterval(tickTimer, 1000);
   document.addEventListener("visibilitychange", function () { tickTimer(); if (!document.hidden) { Src.keep(); if (tab === "home") render(true); } });
 })();

@@ -39,4 +39,6 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 朝・夜の通知を決めた時刻に鳴らす(設定画面を開かずに使える)。予約と再起動後の入れ直しはプラグイン側が足す -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 </manifest>

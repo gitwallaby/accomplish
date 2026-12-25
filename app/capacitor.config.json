@@ -3,5 +3,5 @@
   "appName": "accomplish",
   "webDir": "www",
   "backgroundColor": "#11131f",
-  "plugins": { "SystemBars": { "style": "DARK" } }
+  "plugins": { "SystemBars": { "style": "DARK" }, "LocalNotifications": { "smallIcon": "ic_stat_ac", "iconColor": "#2f6fed" } }
 }
