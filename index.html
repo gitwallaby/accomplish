@@ -10,34 +10,34 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202612250204</title>
+<title>accomplish 版 202612251613</title>
 <style>
 :root{--bg:#11131f;--card:#1a1d2e;--card2:#242840;--line:#323859;--txt:#e9ecf8;--sub:#9aa3c7;--acc:#8e9cf8;--acc2:#3b82f6;--ok:#4cc9a0;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#000;color:var(--txt);font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
 #app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:150px}
-header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 16px 8px;border-bottom:1px solid var(--line)}
-header.top h1{font-size:18px;margin:0;display:flex;align-items:center;justify-content:space-between}
-header.top .ver{font-size:10px;color:var(--sub);font-weight:400;margin-left:8px}
-.banner{background:#3a2a12;color:#ffd9a0;font-size:11px;padding:5px 16px;line-height:1.4}
-main{padding:14px 16px}
-h2{font-size:15px;margin:20px 0 8px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(var(--s2) + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) var(--s3) var(--s2);border-bottom:1px solid var(--line)}
+header.top h1{font-size:var(--f3);margin:0;display:flex;align-items:center;justify-content:space-between}
+header.top .ver{font-size:var(--f1);color:var(--sub);font-weight:400;margin-left:var(--s2)}
+.banner{background:#3a2a12;color:#ffd9a0;font-size:var(--f1);padding:var(--s1) var(--s3);line-height:1.4}
+main{padding:var(--s3) var(--s3)}
+h2{font-size:var(--f2);margin:20px 0 var(--s2)}
 h2:first-child{margin-top:0}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.sub{color:var(--sub);font-size:12px;line-height:1.5}
-label.f{display:block;font-size:12px;color:var(--sub);margin:8px 0 3px}
-input[type=text],input[type=date],input[type=number],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 8px;font:inherit;font-size:15px}
-textarea{resize:vertical;min-height:60px;font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s2) var(--s3);margin-bottom:var(--s2)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.sub{color:var(--sub);font-size:var(--f1);line-height:1.5}
+label.f{display:block;font-size:var(--f1);color:var(--sub);margin:var(--s2) 0 3px}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:var(--r1);padding:var(--s2) var(--s2);font:inherit;font-size:var(--f2)}
+textarea{resize:vertical;min-height:60px;font-size:var(--f1)}
 button,a.btn{font:inherit;color:inherit;cursor:pointer}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.msg{font-size:12px;color:var(--ok);min-height:18px;margin-top:6px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.msg{font-size:var(--f1);color:var(--ok);min-height:18px;margin-top:var(--s1)}
 .msg.w{color:var(--warn)}
-.empty{color:var(--sub);font-size:13px;padding:6px 0}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}
-.cal .wh{font-size:11px;color:var(--sub);text-align:center;padding:2px 0}
-.cd{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 0 4px;min-height:46px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--txt)}
+.empty{color:var(--sub);font-size:var(--f2);padding:var(--s1) 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:var(--s2)}
+.cal .wh{font-size:var(--f1);color:var(--sub);text-align:center;padding:2px 0}
+.cd{background:var(--card2);border:1px solid var(--line);border-radius:var(--r1);padding:var(--s1) 0 var(--s1);min-height:46px;display:flex;flex-direction:column;align-items:center;gap:var(--s1);font-size:var(--f2);color:var(--txt)}
 .cd.blank{background:transparent;border:0}
 .cd.today .dn{color:var(--acc);font-weight:700}
 .cd.sel{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2) inset}
@@ -50,7 +50,7 @@ i.d.t-plan{border-color:var(--acc2)}
 i.d.c-ok{background:var(--ok);border-color:var(--ok)}
 i.d.c-mid{background:var(--warn);border-color:var(--warn)}
 i.d.c-hi{background:var(--bad);border-color:var(--bad)}
-i.d.c-in{background:#9ec5ff;border-color:#9ec5ff}
+i.d.c-in{background:var(--info);border-color:var(--info)}
 i.d.k-on{background:var(--acc);border-color:var(--acc)}
 .view{display:none}
 .view.on{display:block;animation:view-in .22s ease-out}
@@ -58,55 +58,47 @@ i.d.k-on{background:var(--acc);border-color:var(--acc)}
 .fabmenu{animation:view-in .2s ease-out}
 .cd{transition:background .2s ease,border-color .2s ease,color .2s ease}
 nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);z-index:7;padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
-nav.bot button{background:none;border:0;padding:9px 2px 10px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .2s ease}
+nav.bot button{background:none;border:0;padding:var(--s2) 2px var(--s2);font-size:var(--f1);color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .2s ease}
 nav.bot button.on{color:var(--acc);font-weight:700}
 nav.bot .ic{width:22px;height:22px}
-.hr{display:flex;gap:6px}
-.gear{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:10px;width:38px;height:34px;padding:0;display:flex;align-items:center;justify-content:center}
+.hr{display:flex;gap:var(--s1)}
+.gear{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:var(--r1);width:38px;height:34px;padding:0;display:flex;align-items:center;justify-content:center}
 .gear .ic{width:20px;height:20px}
-.danger{margin-top:64px;padding-top:16px;border-top:1px dashed var(--bad)}
-.daybar{display:flex;gap:6px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.danger{margin-top:64px;padding-top:var(--s3);border-top:1px dashed var(--bad)}
+.daybar{display:flex;gap:var(--s1);align-items:center;padding:var(--s2) var(--s3);border-bottom:1px solid var(--line)}
 .daybar input[type=date]{flex:1;width:auto}
-.hcards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.hc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;gap:4px;text-align:left;min-height:88px}
-.hc .ct{font-size:11px;color:var(--sub)}
-.hc b{font-size:13px;line-height:1.3}
-.hc .cs{font-size:12px;color:#9ec5ff}
-.next{margin-top:12px;background:#222a5c;color:#d7ddff;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700}
-.wsum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
-.wsum b{display:block;font-size:15px}
-.wsum span{font-size:11px;color:var(--sub)}
-.fbars{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;height:70px;margin-top:10px}
+.hcards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s2)}
+.hc{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s2) var(--s2);display:flex;flex-direction:column;gap:var(--s1);text-align:left;min-height:88px}
+.hc .ct{font-size:var(--f1);color:var(--sub)}
+.hc b{font-size:var(--f2);line-height:1.3}
+.hc .cs{font-size:var(--f1);color:var(--info)}
+.next{margin-top:var(--s2);background:var(--tint);color:var(--tint-txt);border-radius:var(--r2);padding:var(--s2) var(--s2);font-size:var(--f2);font-weight:700}
+.wsum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s2);text-align:center}
+.wsum b{display:block;font-size:var(--f2)}
+.wsum span{font-size:var(--f1);color:var(--sub)}
+.fbars{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--s1);align-items:end;height:70px;margin-top:var(--s2)}
 .fb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%}
 .fb i{display:block;width:70%;border-radius:3px;background:var(--line)}
 .fb i.c-ok{background:var(--ok)}
 .fb i.c-mid{background:var(--warn)}
 .fb i.c-hi{background:var(--bad)}
-.fb span{font-size:10px;color:var(--sub)}
-.fab{position:fixed;right:max(16px,calc(50vw - 199px));bottom:calc(66px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));width:52px;height:52px;border-radius:50%;background:var(--acc);color:#0b0d24;border:0;font-size:30px;line-height:1;z-index:8;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-.fabmenu{position:fixed;right:max(16px,calc(50vw - 199px));bottom:calc(126px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:8;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.fabmenu button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
-.addrow2{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
-.el{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.fb span{font-size:var(--f1);color:var(--sub)}
+.fab{position:fixed;right:max(16px,calc(50vw - 199px));bottom:calc(66px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));width:52px;height:52px;border-radius:50%;background:var(--acc);color:var(--on-acc);border:0;font-size:30px;line-height:1;z-index:8;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.fabmenu{position:fixed;right:max(16px,calc(50vw - 199px));bottom:calc(126px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));z-index:8;display:flex;flex-direction:column;gap:var(--s1);align-items:flex-end}
+.fabmenu button{background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s2) var(--s3);font-size:var(--f2)}
+.addrow2{display:grid;grid-template-columns:1fr;gap:var(--s1);margin-top:var(--s2)}
+.el{border-top:1px solid var(--line);padding-top:var(--s2);margin-top:var(--s2)}
 .el:first-child{border-top:0;margin-top:0;padding-top:0}
-.elr{display:grid;grid-template-columns:1fr 64px auto;gap:6px;align-items:center}
-.tip{display:inline-block;background:#222a5c;color:#d7ddff;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;margin:4px 6px 0 0}
-label.chkl{display:flex;align-items:center;gap:8px;font-size:14px}
+.elr{display:grid;grid-template-columns:1fr 72px auto;gap:var(--s1);align-items:center}
+.tip{display:inline-block;background:var(--tint);color:var(--tint-txt);border-radius:var(--r1);padding:var(--s1) var(--s2);font-size:var(--f2);font-weight:700;margin:var(--s1) var(--s1) 0 0}
+label.chkl{display:flex;align-items:center;gap:var(--s2);font-size:var(--f2)}
 input[type=checkbox]{width:22px;height:22px}
-.ck{display:flex;align-items:center;gap:10px;font-size:15px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(128px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));max-width:380px;width:calc(100% - 40px);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;text-align:center;z-index:9}
+.ck{display:flex;align-items:center;gap:var(--s2);font-size:var(--f2)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(128px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));max-width:380px;width:calc(100% - 40px);background:var(--card2);border:1px solid var(--line);border-radius:var(--r1);padding:var(--s2) var(--s2);font-size:var(--f2);text-align:center;z-index:9}
 .toast.w{color:var(--warn)}
-.ls{display:grid;grid-template-columns:6.5em 1fr 3.4em 3.4em;gap:6px;align-items:center;font-size:12px;padding:5px 0}
-.ls.h{color:var(--sub);font-size:11px;padding-bottom:0}
-.ls span:nth-child(n+3){text-align:right}
-.sbar{display:flex;height:7px;border-radius:4px;background:var(--bg);overflow:hidden}
-.sbar i{display:block;height:100%}
-.lsdue{font-size:20px;font-weight:700;padding:4px 0 8px}
-.lsn{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;padding-top:4px}
-.lsn i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
-.ev{display:flex;gap:10px;font-size:13px;padding:5px 0}
+.ev{display:flex;gap:var(--s2);font-size:var(--f2);padding:var(--s1) 0}
 .ev span{color:var(--sub);min-width:3.2em}
-.sl{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.sl{display:flex;justify-content:space-between;font-size:var(--f2);padding:var(--s1) 0;border-top:1px solid var(--line)}
 .sl:first-child{border-top:0}
 .sl .st{color:var(--warn);font-weight:700}.sl .st2{color:var(--bad);font-weight:700}
 .hm{display:grid;grid-template-columns:78px repeat(28,1fr);gap:2px;align-items:center;margin-top:8px}
@@ -114,25 +106,30 @@ input[type=checkbox]{width:22px;height:22px}
 .hm i{display:block;aspect-ratio:1;border-radius:2px;background:var(--card2)}
 .hm i.h1{background:#3b4380}.hm i.h2{background:#5560b8}.hm i.h3{background:#7380e8}.hm i.h4{background:#a8b3ff}
 .hm i.tdy{outline:1px solid var(--txt)}
-.mapr{display:grid;grid-template-columns:90px 1fr;gap:6px;align-items:center;margin-top:6px;font-size:13px}
-.el3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.mapr{display:grid;grid-template-columns:90px 1fr;gap:var(--s1);align-items:center;margin-top:var(--s1);font-size:var(--f2)}
+.el3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s1);margin-top:var(--s1)}
 .tb{display:grid;grid-template-columns:repeat(19,1fr);gap:2px;margin-bottom:8px}
 .tb i{display:block;height:22px;border-radius:3px;background:var(--card2);font-size:9px;color:var(--sub);font-style:normal;text-align:center;line-height:22px}
 .tb i.rest{background:#27304a}
 .tb i.dk{background:var(--acc);color:#0b0d24}.tb i.ac{background:var(--ok);color:#0b0d24}.tb i.wn{background:var(--warn);color:#0b0d24}
-.clock{font-size:46px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
-.stg{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.clock{font-size:46px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:var(--s1) 0}
+.stg{border:1px solid var(--line);border-radius:var(--r2);padding:var(--s2);margin-top:var(--s2)}
 .stg.on{border-color:var(--acc)}
-.sn{display:grid;grid-template-columns:1fr 62px 14px 62px;gap:6px;align-items:center;margin-top:8px;font-size:13px}
-.sn input{padding:7px 6px;font-size:14px}
-.el2{display:grid;grid-template-columns:1fr 112px;gap:6px;margin-top:6px}
+.sn{display:grid;grid-template-columns:1fr 62px 14px 62px;gap:var(--s1);align-items:center;margin-top:var(--s2);font-size:var(--f2)}
+.sn input{padding:var(--s2) var(--s1);font-size:var(--f2)}
+.el2{display:grid;grid-template-columns:1fr 112px;gap:var(--s1);margin-top:var(--s1)}
 @media (prefers-reduced-motion:reduce){.view.on,.fabmenu{animation:none}.cd,nav.bot button{transition:none}}
 .g-one{grid-template-columns:1fr}
+/* ホームの一番上: いまやること */
+.hero{background:var(--tint);border-color:var(--acc)}
+.hero .sub{color:var(--tint-txt)}
+.hn{text-wrap:balance;font-size:var(--f3);font-weight:700;color:var(--tint-txt);line-height:1.4;margin-top:var(--s1)}
+.hcards{margin-bottom:var(--s2)}
 </style>
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202612250204</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202612251613</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
 <div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
 <div class="daybar u-hide" id="daybar">
   <button class="btn sm sub" id="dprev">‹</button>
@@ -141,16 +138,11 @@ input[type=checkbox]{width:22px;height:22px}
 </div>
 <main>
 <section class="view on" id="view-home">
-  <h2 id="hday"></h2>
-  <div class="next" id="nextmove"></div>
-  <div class="card u-mt10 u-hide" id="gcal-home"></div>
-  <div class="card u-mt10 u-hide" id="lsumcard"></div>
-  <div class="card u-mt10">
-    <div class="row"><button class="btn sm sub" id="mprev">‹</button><b id="mtitle"></b><button class="btn sm sub" id="mnext">›</button></div>
-    <div class="seg u-mt8" id="calmode"></div>
-    <div class="cal" id="cal"></div>
+  <div class="card hero">
+    <div class="sub" id="hday"></div>
+    <div class="hn" id="nextmove"></div>
+    <div id="hplan"></div>
   </div>
-  <div class="card u-hide" id="weeksum"></div>
   <div class="hcards">
     <button class="hc" data-tab="plan" id="hc-plan"></button>
     <button class="hc" data-card="state" id="hc-state"></button>
@@ -162,6 +154,7 @@ input[type=checkbox]{width:22px;height:22px}
     <label class="f">精神的疲労</label>
     <div class="seg" id="fatseg"></div>
   </div>
+  <div class="card u-mt10 u-hide" id="gcal-home"></div>
   <div class="card u-mt10" id="timercard">
     <div id="tm-idle">
       <div class="seg" id="tm-cat"></div>
@@ -181,6 +174,14 @@ input[type=checkbox]{width:22px;height:22px}
     <div class="msg" id="tm-msg"></div>
     <div class="sub" id="tm-pomo"></div>
   </div>
+  <div class="card u-mt10 u-hide" id="lsumcard"></div>
+  <div class="card u-hide" id="tsumcard"></div>
+  <div class="card u-mt10">
+    <div class="row"><button class="btn sm sub" id="mprev">‹</button><b id="mtitle"></b><button class="btn sm sub" id="mnext">›</button></div>
+    <div class="seg u-mt8" id="calmode"></div>
+    <div class="cal" id="cal"></div>
+  </div>
+  <div class="card u-hide" id="weeksum"></div>
   <div class="card u-mt10 u-hide" id="progcard"></div>
   <button class="btn sub u-mt10" data-tab="flow" data-ico="flow">勉強の流れ</button>
   <div class="card u-mt10" id="stagecard"></div>
@@ -344,11 +345,13 @@ input[type=checkbox]{width:22px;height:22px}
   <button data-tab="anal" data-ico="chart"><span>分析</span></button>
 </nav>
 <div class="toast u-hide" id="toast"></div>
-<!-- part:Ui v202612250204 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
+<!-- part:Ui v202612251613 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
 <style>
+/* 共通の大きさと色。文字は3段階(--f1 小・--f2 本文・--f3 大)、余白は3段階(--s1・--s2・--s3)、角丸は2つ(--r1 押すもの・--r2 囲み) */
+:root{--f1:12px;--f2:14px;--f3:21px;--s1:6px;--s2:10px;--s3:16px;--r1:10px;--r2:14px;--tint:#222a5c;--tint-txt:#d7ddff;--info:#9ec5ff;--on-acc:#0b0d24;--bad-txt:#ffb3b3}
 /* Ui の見た目: 余白と幅の共通クラス。インラインの style を手書きせずにこれを付ける。inline style と同じ強さにするため !important */
-.u-mt4{margin-top:4px!important}.u-mt6{margin-top:6px!important}.u-mt8{margin-top:8px!important}.u-mt10{margin-top:10px!important}
-.u-mb6{margin-bottom:6px!important}.u-mb10{margin-bottom:10px!important}
+.u-mt4{margin-top:var(--s1)!important}.u-mt6{margin-top:var(--s1)!important}.u-mt8{margin-top:var(--s2)!important}.u-mt10{margin-top:var(--s2)!important}
+.u-mb6{margin-bottom:var(--s1)!important}.u-mb10{margin-bottom:var(--s2)!important}
 .u-w100{width:100%!important}
 /* 最初は隠す・出し入れする要素の共通クラス(Ui.show で付け外し)。inline の display と同じ強さにするため !important */
 .u-hide{display:none!important}
@@ -376,17 +379,19 @@ window.Ui = (function () {
 })();
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202612250204 needs:Ui -->
+<!-- part:Btn v202612251613 needs:Ui -->
 <style>
 /* Btn の見た目: ボタンは3種類(主=塗りつぶし・副=枠だけ・注意=赤い枠)×2つの大きさ(普通・小) */
-.btn{background:var(--acc);color:#0b0d24;border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;width:100%;display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
+.btn{background:var(--acc);color:var(--on-acc);border:0;border-radius:var(--r2);padding:var(--s2) var(--s3);font-weight:700;font-size:var(--f2);width:100%;display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
 .btn:active{transform:scale(.97)}
 .ic{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .btn .ic{vertical-align:-.2em;margin-right:.4em}
 .btn.sub{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:500}
-.btn.warn{background:transparent;border:1px solid var(--bad);color:#ffb3b3;font-weight:500;position:relative;overflow:hidden}
-.btn.sm{width:auto;padding:7px 12px;font-size:12px;border-radius:10px;display:inline-block}
+.btn.warn{background:transparent;border:1px solid var(--bad);color:var(--bad-txt);font-weight:500;position:relative;overflow:hidden}
+.btn.sm{width:auto;padding:var(--s1) var(--s2);font-size:var(--f1);border-radius:var(--r1);display:inline-block}
 .btns .btn.sm{width:100%}
+.btn.sm{white-space:nowrap;min-height:34px}
+.row>.btn.sm{flex-shrink:0}
 .btn.warn.arm{background:var(--bad);border-color:var(--bad);color:#fff}
 .btn.warn.arm::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.85);animation:btn-count 3s linear forwards}
 @keyframes btn-count{to{width:0}}
@@ -451,24 +456,25 @@ window.Btn = (function () {
 })();
 </script>
 <!-- /part:Btn -->
-<!-- part:Prog v202612250204 needs:Ui -->
+<!-- part:Prog v202612251613 needs:Ui -->
 <style>
 /* Prog の見た目: 進み具合の棒と、棒つきの表の行(.at=分析の行・.gd=目標などの行)。列の幅は .g-… を足して変える */
 .bar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
 .bar.gs{grid-column:1/-1}
-.bar.mt{margin-top:4px}
+.bar.mt{margin-top:var(--s1)}
 .bar i{display:block;height:100%;background:var(--acc);transition:width .3s ease,background .3s ease}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 .bar i.ok{background:var(--ok)}.bar i.mid{background:var(--warn)}.bar i.bad{background:var(--bad)}
-.at{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:4px 6px;align-items:center;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}
-.at.h{font-size:11px;color:var(--sub);border-top:0;padding-top:0}
+.at{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:var(--s1) var(--s1);align-items:center;font-size:var(--f2);padding:var(--s1) 0;border-top:1px solid var(--line)}
+.at.h{font-size:var(--f1);color:var(--sub);border-top:0;padding-top:0}
 .at b{font-weight:600}
 .at .st{color:var(--warn);font-weight:700}.at .st2{color:var(--bad);font-weight:700}
-.gd{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:4px 6px;align-items:center;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}
-.gd.h{font-size:11px;color:var(--sub);border-top:0;padding-top:0}
+.gd{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:var(--s1) var(--s1);align-items:center;font-size:var(--f2);padding:var(--s1) 0;border-top:1px solid var(--line)}
+.gd.h{font-size:var(--f1);color:var(--sub);border-top:0;padding-top:0}
 .gd .ok{color:var(--ok)}.gd .mid{color:var(--warn)}.gd .bad{color:var(--bad)}
 .g-cat{grid-template-columns:.9fr 1.2fr 1.2fr}.g-fat{grid-template-columns:1.2fr 1fr 1fr}.g-kp{grid-template-columns:7em 1fr 1fr}.g-kv{grid-template-columns:1fr auto}
-.kh{color:var(--sub);font-size:12px;border-top:0}
+.g-day{grid-template-columns:1fr auto}
+.kh{color:var(--sub);font-size:var(--f1);border-top:0}
 </style>
 <script>
 /* Prog: 進み具合の棒と、棒つきの行の部品。
@@ -488,7 +494,7 @@ window.Prog = (function () {
 })();
 </script>
 <!-- /part:Prog -->
-<!-- part:FilePick v202612250204 needs:Ui,Btn,(本体の CSS: .el .row .msg) -->
+<!-- part:FilePick v202612251613 needs:Ui,Btn,(本体の CSS: .el .row .msg) -->
 <style>
 /* FilePick の見た目: 隠した file 入力(「選ぶ」ボタンの label から開く) */
 .hid{display:none}
@@ -519,16 +525,18 @@ window.FilePick = (function () {
 })();
 </script>
 <!-- /part:FilePick -->
-<!-- part:Row v202612250204 needs:Ui,Btn,Prog -->
+<!-- part:Row v202612251613 needs:Ui,Btn,Prog -->
 <style>
 /* Row の見た目: 左に文・右にボタンの行(.rw)と、入力の行(.addrow) */
-.rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);padding:var(--s2) 0;border-top:1px solid var(--line);font-size:var(--f2)}
 .rw:first-child{border-top:0}
-.rw .rg{display:flex;gap:6px;flex-shrink:0}
-.rw .rs{font-size:12px;color:#9ec5ff}
-.rw.wn{background:rgba(245,165,36,.12);border-radius:8px}
-.addrow{display:grid;grid-template-columns:1fr 78px 22px auto;gap:6px;align-items:center;margin-top:8px}
-.addrow .un{font-size:13px;color:var(--sub)}
+.rw>span:first-child{flex:1;min-width:0}
+.rw .rs.ok{color:var(--ok)}
+.rw .rg{display:flex;gap:var(--s1);flex-shrink:0}
+.rw .rs{font-size:var(--f1);color:var(--info)}
+.rw.wn{background:rgba(245,165,36,.12);border-radius:var(--r1)}
+.addrow{display:grid;grid-template-columns:1fr 78px 22px auto;gap:var(--s1);align-items:center;margin-top:var(--s2)}
+.addrow .un{font-size:var(--f2);color:var(--sub)}
 .g-add3{grid-template-columns:1fr 78px 22px}
 </style>
 <script>
@@ -548,11 +556,11 @@ window.Row = (function () {
 })();
 </script>
 <!-- /part:Row -->
-<!-- part:Seg v202612250204 needs:Ui,Btn -->
+<!-- part:Seg v202612251613 needs:Ui,Btn -->
 <style>
 /* Seg の見た目: 横に並べて1つ選ぶボタン(選んだものに class "on") */
-.seg{display:flex;gap:6px}
-.seg button{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:14px;transition:background .2s ease,border-color .2s ease,color .2s ease}
+.seg{display:flex;gap:var(--s1)}
+.seg button{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:var(--r1);padding:var(--s2) var(--s1);font-size:var(--f2);transition:background .2s ease,border-color .2s ease,color .2s ease}
 .seg button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
 @media (prefers-reduced-motion:reduce){.seg button{transition:none}}
 </style>
@@ -573,23 +581,60 @@ window.Seg = (function () {
 })();
 </script>
 <!-- /part:Seg -->
-<!-- part:FlowUI v202612250204 needs:Ui,Btn -->
+<!-- part:SumCard v202612251613 needs:Ui -->
+<style>
+/* SumCard の見た目: 見出し+大きな数+「名前・棒・数」の行。数の欄が1つの表は .one */
+.sum-head{font-size:var(--f3);font-weight:700;padding:var(--s1) 0 var(--s2)}
+.ls{display:grid;grid-template-columns:6.5em 1fr 3.4em 3.4em;gap:var(--s1);align-items:center;font-size:var(--f1);padding:var(--s1) 0}
+.ls.one{grid-template-columns:6.5em 1fr 6.2em}
+.ls.h{color:var(--sub);padding-bottom:0}
+.ls span:nth-child(n+3){text-align:right}
+.sbar{display:flex;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.sbar i{display:block;height:100%}
+.sum-counts{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);font-size:var(--f1);padding-top:var(--s1)}
+.sum-counts i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:var(--s1)}
+</style>
+<script>
+/* SumCard: 勉強状況の囲みの部品。
+   SumCard.put(置き場の要素, データ) … データが null なら囲みごと隠す
+   データ = {title, at(右上の日時), head(大きな1行), cols:[列の見出し…], rows:[{label, strong, parts:[[割合(%), 色の変数名]…], cells:[数の文字…]}], counts:[{color, text}]}
+   cells が1つなら「名前・棒・数」、2つなら「名前・棒・数・数」 */
+window.SumCard = (function () {
+  function row(r) {
+    var bar = (r.parts || []).map(function (p) { return p[0] > 0 ? '<i style="width:' + (+p[0]).toFixed(2) + "%;background:var(" + p[1] + ')"></i>' : ""; }).join("");
+    var label = Ui.esc(r.label);
+    return '<div class="ls' + (r.cells.length === 1 ? " one" : "") + '">' + (r.strong ? "<b>" + label + "</b>" : "<span>" + label + "</span>") +
+      '<div class="sbar">' + bar + "</div>" + r.cells.map(function (c) { return "<span>" + Ui.esc(c) + "</span>"; }).join("") + "</div>";
+  }
+  function html(o) {
+    var one = o.rows.length && o.rows[0].cells.length === 1;
+    return Ui.row(Ui.esc(o.title), Ui.sub(Ui.esc(o.at || ""))) + '<div class="sum-head">' + Ui.esc(o.head) + "</div>" +
+      (o.cols ? '<div class="ls h' + (one ? " one" : "") + '">' + o.cols.map(function (c) { return "<span>" + Ui.esc(c) + "</span>"; }).join("") + "</div>" : "") +
+      o.rows.map(row).join("") +
+      (o.counts ? '<div class="sum-counts">' + o.counts.map(function (c) { return '<span><i style="background:var(' + c.color + ')"></i>' + Ui.esc(c.text) + "</span>"; }).join("") + "</div>" : "");
+  }
+  function put(el, o) { el.innerHTML = o ? html(o) : ""; Ui.show(el, !!o); }
+  return { html: html, put: put };
+})();
+</script>
+<!-- /part:SumCard -->
+<!-- part:FlowUI v202612251613 needs:Ui,Btn -->
 <style>
 /* FlowUI の見た目(部品の一部。他のアプリにそのまま移せる) */
-.fl-item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;transition:border-color .2s ease,transform .12s ease}
+.fl-item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s2) var(--s3);margin-bottom:var(--s2);display:flex;justify-content:space-between;align-items:center;gap:var(--s2);font-size:var(--f2);transition:border-color .2s ease,transform .12s ease}
 .fl-item:active{transform:scale(.98);border-color:var(--acc)}
 @media (prefers-reduced-motion:reduce){.fl-item{transition:none}.fl-item:active{transform:none}}
-.fl-item span{font-size:12px;color:var(--sub)}
-.fl-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.fl-head .fl-hb{display:flex;gap:6px}
-.fl-box{background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:10px}
-.fl-box textarea{min-height:44px;font-size:15px}
-.fl-ar{text-align:center;color:var(--acc);font-size:20px;line-height:26px}
-.fl-br{display:grid;grid-template-columns:auto 1fr auto;gap:5px;align-items:center;margin-top:8px;padding-left:10px;border-left:2px solid var(--warn);font-size:12px;color:var(--sub)}
-.fl-br input{padding:7px 6px;font-size:14px}
+.fl-item span{font-size:var(--f1);color:var(--sub)}
+.fl-head{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
+.fl-head .fl-hb{display:flex;gap:var(--s1)}
+.fl-box{background:var(--card);border:1px solid var(--acc);border-radius:var(--r2);padding:var(--s2)}
+.fl-box textarea{min-height:44px;font-size:var(--f2)}
+.fl-ar{text-align:center;color:var(--acc);font-size:var(--f3);line-height:26px}
+.fl-br{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s1);align-items:center;margin-top:var(--s2);padding-left:var(--s2);border-left:2px solid var(--warn);font-size:var(--f1);color:var(--sub)}
+.fl-br input{padding:var(--s2) var(--s1);font-size:var(--f2)}
 .fl-br button{grid-column:3;grid-row:1/3;align-self:stretch}
-.fl-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.fl-bar .btn.sm{padding:6px 10px;font-size:12px}
+.fl-bar{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s2)}
+.fl-bar .btn.sm{padding:var(--s1) var(--s2);font-size:var(--f1)}
 </style>
 <script>
 /* FlowUI(Ui と Btn の部品が先に読み込まれていること): 手順の箱を縦に並べて矢印でつなぐ部品。分岐(もし〜なら)・追加・削除・入れ替え・コピーができる。
@@ -684,7 +729,7 @@ window.FlowUI = (function () {
 })();
 </script>
 <!-- /part:FlowUI -->
-<!-- part:GAuth v202612250204 needs:(なし) -->
+<!-- part:GAuth v202612251613 needs:(なし) -->
 <script>
 /* GAuth: Google の許可(トークン)を取る部品。ブラウザでは Google のログイン小窓(Google Identity Services)、
    アプリ(Android)では端末の許可画面(プラグイン AcAuth / BmAuth)を使う。秘密の値はページに書かない(クライアント ID は秘密ではない)。
@@ -757,7 +802,7 @@ window.GAuth = (function () {
 })();
 </script>
 <!-- /part:GAuth -->
-<!-- part:DriveSync v202612250204 needs:GAuth -->
+<!-- part:DriveSync v202612251613 needs:GAuth -->
 <script>
 /* DriveSync: 記録を Google ドライブの固定名ファイルと混ぜ合わせる部品(アプリを選ばない)。
    記録の形は { days: {日付: {欄: 値}}, そのほかの欄… , mt: {d: {"日付|欄": 直した時刻}, s: {欄: 直した時刻}} }。
@@ -885,7 +930,7 @@ window.DriveSync = (function () {
 })();
 </script>
 <!-- /part:DriveSync -->
-<!-- part:GCal v202612250204 needs:GAuth -->
+<!-- part:GCal v202612251613 needs:GAuth -->
 <script>
 /* GCal: Google カレンダーの読み取りと書き出しの部品(アプリを選ばない)。
    GCal.events("YYYY-MM-DD") = Promise<[{time:"HH:MM"(終日は ""), title}]>(メインのカレンダー。読むだけ)
@@ -941,7 +986,7 @@ window.GCal = (function () {
 <!-- /part:GCal -->
 <script>
 (function () {
-  var VER = "202612250204";
+  var VER = "202612251613";
   var KEY = "benkyo_data_v1";
   var S = null, memStore = null, storeOK = true;
   var UNITS = ["分", "問", "枚", "本", "科目"];
@@ -1134,6 +1179,16 @@ window.GCal = (function () {
     box.innerHTML = '<div class="wsum"><div><b>' + done + "/" + planned + "</b><span>予定の達成</span></div><div><b>" + actDays + "/7</b><span>実績の日</span></div><div><b>" + frs + "</b><span>着手チェック</span></div></div>" +
       Ui.note("精神的疲労", 8) + '<div class="fbars">' + bars + "</div>";
   }
+  /* 予定した量に対してどこまで進んだか。met = 予定の量に届いた */
+  function progress(done, need) { var met = need > 0 && done >= need; return { pct: need > 0 ? Math.min(100, Math.round(done / need * 100)) : 0, met: met, tone: met ? "ok" : "", mark: met ? Btn.icon("check") + " " : "" }; }
+  function renderToday() {
+    var d = S.days[cur], need = {};
+    if (d) d.plan.forEach(function (p) { need[p.el] = (need[p.el] || 0) + (+p.amt || 0); });
+    $("hplan").innerHTML = Object.keys(need).map(function (k) {
+      var got = sumOf(d.act, k), g = progress(got, need[k]);
+      return Prog.row({ kind: "gd", cls: "g-day", cells: ["<b>" + esc(elName(k)) + "</b>", '<span class="' + g.tone + '">' + g.mark + fmt(got) + "/" + fmt(need[k]) + esc(elUnit(k)) + "</span>"], pct: g.pct, tone: g.tone });
+    }).join("");
+  }
   function renderHome() {
     var d = S.days[cur], t = dstr(new Date());
     $("hday").textContent = md(cur) + "(" + WD[wdOf(cur)] + ")" + (cur === t ? " 今日" : "");
@@ -1146,6 +1201,7 @@ window.GCal = (function () {
     Seg.set("moodseg", "mood", d ? d.mood : 0);
     Seg.set("fatseg", "fat", d ? d.fat : 0);
     $("nextmove").textContent = nextMove();
+    renderToday();
     renderWeek();
     var sr = staleRows(), sh = "";
     sr.forEach(function (x) {
@@ -1184,7 +1240,8 @@ window.GCal = (function () {
     $("tb").innerHTML = tb;
     d.plan.forEach(function (p, i) {
       var warn = p.h != null && (p.h === 17 || p.h === 18) && catOf(p.el) === "desk";
-      h += Row.rw({ cls: warn ? "wn" : "", html: (p.h != null ? p.h + "時 " : "") + esc(elName(p.el)) + " " + fmt(+p.amt) + esc(elUnit(p.el)) + '<br><span class="rs">実績 ' + fmt(sumOf(d.act, p.el)) + " / " + fmt(+p.amt) + esc(elUnit(p.el)) + "</span>", acts: Btn.html("できた", { kind: "sub", size: "sm", attr: 'data-done="' + i + '"' }) + Btn.html("消す", { kind: "warn", size: "sm", attr: 'data-del="plan:' + i + '"' }) });
+      var g = progress(sumOf(d.act, p.el), +p.amt);
+      h += Row.rw({ cls: warn ? "wn" : "", html: (p.h != null ? p.h + "時 " : "") + esc(elName(p.el)) + " " + fmt(+p.amt) + esc(elUnit(p.el)) + '<br><span class="rs ' + g.tone + '">' + g.mark + "実績 " + fmt(sumOf(d.act, p.el)) + " / " + fmt(+p.amt) + esc(elUnit(p.el)) + "</span>" + Prog.bar(g.pct, { mt: 1, tone: g.tone }), acts: Btn.html("できた", { kind: "sub", size: "sm", attr: 'data-done="' + i + '"' }) + Btn.html("消す", { kind: "warn", size: "sm", attr: 'data-del="plan:' + i + '"' }) });
     });
     $("planlist").innerHTML = h || Ui.empty("予定なし");
     h = "";
@@ -1261,7 +1318,7 @@ window.GCal = (function () {
     if (validDate(cur)) $("date").value = cur;
     renderCal(); renderHome(); renderPlan(); renderStart(); renderAnal(); renderProg();
     if (FL && tab !== "flow") FL.render();
-    renderLsum(); renderGcal();
+    renderLsum(); renderTsum(); renderGcal();
     if (!skipSet) renderSet(); else renderLinks();
   }
   function showTab(t) {
@@ -1852,7 +1909,7 @@ window.GCal = (function () {
     var kc = S.kp.rows.length ? kpCalc() : null;
     say("imp-pm", kc ? impStamp(S.kp.at) + " 起案 " + kc.tk + "/" + kc.n + " 関連論証 " + kc.tr + "/" + kc.n : "", false);
     var bs = bSrc();
-    say("imp-bm", bs.src === "live" ? "端末内の B を読んでいます " + bs.n + "日" : bs.src === "file" ? "取り込んだ記録 " + impStamp(S.bimp.at) + " " + bs.n + "日" : bs.err ? bs.err + "。B の『他のアプリ用に保存』のファイルを選んでください" : "B の記録がありません。B の『他のアプリ用に保存』のファイルを選んでください", bs.src ? false : true);
+    say("imp-bm", bs.src === "live" ? "端末内の B を読んでいます " + bs.n + "日" : bs.src === "file" ? "取り込んだ記録 " + impStamp(S.bimp.at) + " " + bs.n + "日" : bs.err ? bs.err : "B の記録がありません", bs.src ? false : true);
     if (!impSt.t) say("imp-tm", t ? impStamp(t.at) + " " + t.mode + " " + t.days + "日 " + fmt(t.tot) : "", false);
     if (!impSt.k) say("imp-km", k.at ? impStamp(k.at) + " " + Object.keys(k.files).length + "本" : "", false);
   }
@@ -1959,8 +2016,8 @@ window.GCal = (function () {
 
   /* ドライブ同期(部品 GAuth・DriveSync を使う)。直した時刻を欄ごとに持ち、新しい方を取り込む */
   var SYNC_KEYS = ["els", "goals", "links", "tpl", "stage", "kg", "flows", "kp", "imp", "bimp", "gcalId"];
-  var SYNC = { folder: "accomplish_sync", file: "accomplish_data.json", backup: "accomplish_data_前回.json", app: "accomplish", sum: "学習の要約.json" };
-  var AT_KEY = "accomplish_sync_at", DS_KEY = "accomplish_lsum_drive", LS_KEY = "lc_study_summary_v1";
+  var SYNC = { folder: "accomplish_sync", file: "accomplish_data.json", backup: "accomplish_data_前回.json", app: "accomplish", sum: "学習の要約.json", tsum: "tanto_study_summary.json" };
+  var AT_KEY = "accomplish_sync_at", DS_KEY = "accomplish_lsum_drive", LS_KEY = "lc_study_summary_v1", TS_KEY = "tt_study_summary_v1", TD_KEY = "accomplish_tsum_drive";
   var snapPrev = null, syncing = false, toastT = 0;
   function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -2002,10 +2059,11 @@ window.GCal = (function () {
     if (!GAuth.ok()) { if (!quiet) { showTab("data"); say("sync-msg", "クライアント ID がありません", true); renderSync(); } return; }
     if (isDummy() && (quiet || !window.confirm("ダミー(見本)が入っています。このまま同期しますか?"))) return;
     syncing = true; say("sync-msg", "", false); if (!quiet) toast("同期中");
-    DriveSync.sync({ folder: SYNC.folder, file: SYNC.file, backup: SYNC.backup, app: SYNC.app, data: syncData, apply: syncApply, extra: [SYNC.sum] }).then(function (res) {
+    DriveSync.sync({ folder: SYNC.folder, file: SYNC.file, backup: SYNC.backup, app: SYNC.app, data: syncData, apply: syncApply, extra: [SYNC.sum, SYNC.tsum] }).then(function (res) {
       syncing = false;
       var sm = res.extra[SYNC.sum];
       if (sm && sm.app === "logic_chart-summary") lsSet(DS_KEY, JSON.stringify(sm));
+      if (isTsum(res.extra[SYNC.tsum])) lsSet(TD_KEY, JSON.stringify(res.extra[SYNC.tsum]));
       snapPrev = DriveSync.snap(S, SYNC_KEYS); lsSet(KEY, JSON.stringify(S)); lsSet(AT_KEY, stamp());
       render(); renderSync();
       if (!quiet) toast("同期しました");
@@ -2033,26 +2091,50 @@ window.GCal = (function () {
   }
   function upd(o) { var d = new Date(o && o.updated); return isNaN(d) ? "" : d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + p2(d.getHours()) + p2(d.getMinutes()); }
   function lsumHasKian() { var o = lsum(); return !!(o && o["過去問の進み"] && upd(o) >= (S.kp.at || "")); }
+  /* 要約が作られた日が今日なら「今日」、違えば「M/D」 */
+  function dayWord(ds) { return !validDate(ds) || ds === dstr(new Date()) ? "今日" : md(ds); }
   function renderLsum() {
     var o = lsum(), box = $("lsumcard"), all = o && o["全体"];
-    if (!all || !(+all["枚数"] > 0)) { Ui.show(box, false); box.innerHTML = ""; return; }
+    if (!all || !(+all["枚数"] > 0)) { SumCard.put(box, null); return; }
     var by = {};
     function full(n) { return n === "民事実務" || n === "刑事実務" ? n + "基礎" : String(n || ""); }
     (o["科目別"] || []).forEach(function (x) { if (x && +x["枚数"] > 0) by[full(x["科目"])] = x; });
     var names = Object.keys(by).sort(function (a, b) { var i = LS_SUBJ.indexOf(a), j = LS_SUBJ.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
-    function row(label, c) {
-      var bar = LS_STATE.map(function (st) { var v = +c[st[0]] || 0; return v > 0 ? '<i style="width:' + (v / +c["枚数"] * 100).toFixed(2) + "%;background:var(" + st[1] + ')"></i>' : ""; }).join("");
-      return '<div class="ls">' + label + '<div class="sbar">' + bar + "</div><span>" + (+c["復習の期限"] || 0) + "枚</span><span>" + (+c["枚数"]) + "枚</span></div>";
+    function row(label, c, strong) {
+      return { label: label, strong: strong, parts: LS_STATE.map(function (st) { return [(+c[st[0]] || 0) / +c["枚数"] * 100, st[1]]; }),
+        cells: [(+c["復習の期限"] || 0) + "枚", (+c["枚数"]) + "枚"] };
     }
     /* 復習の枚数は、ロジックチャートが要約を書いた日の数。今日でなければ日付で出す */
-    var day0 = String(o["日付"] || ""), when = !validDate(day0) || day0 === dstr(new Date()) ? "今日" : md(day0);
-    var h = Ui.row("ロジックチャート", Ui.sub(impStamp(upd(o))));
-    h += '<div class="lsdue">' + when + "の復習 " + (+all["復習の期限"] || 0) + "枚</div>";
-    h += '<div class="ls h"><span>科目</span><span>覚え具合</span><span>復習</span><span>全部</span></div>';
-    names.forEach(function (n) { h += row("<span>" + esc(n) + "</span>", by[n]); });
-    h += row("<b>全体</b>", all);
-    h += '<div class="lsn">' + LS_STATE.map(function (st) { return '<span><i style="background:var(' + st[1] + ')"></i>' + st[0] + " " + (+all[st[0]] || 0) + "枚</span>"; }).join("") + "</div>";
-    box.innerHTML = h; Ui.show(box, true);
+    SumCard.put(box, { title: "ロジックチャート", at: impStamp(upd(o)), head: dayWord(String(o["日付"] || "")) + "の復習 " + (+all["復習の期限"] || 0) + "枚",
+      cols: ["科目", "覚え具合", "復習", "全部"], rows: names.map(function (n) { return row(n, by[n]); }).concat([row("全体", all, true)]),
+      counts: LS_STATE.map(function (st) { return { color: st[1], text: st[0] + " " + (+all[st[0]] || 0) + "枚" }; }) });
+  }
+
+  /* 短答の勉強状況(tanto_tool が書く要約。同じブラウザの分と、ドライブから取った分の新しい方) */
+  function tsum() {
+    var best = null;
+    [TS_KEY, TD_KEY].forEach(function (k) {
+      var o = null; try { o = JSON.parse(lsGet(k) || "null"); } catch (e) {}
+      if (isTsum(o) && (!best || (Date.parse(o.updated) || 0) > (Date.parse(best.updated) || 0))) best = o;
+    });
+    return best;
+  }
+  /* 要約に単位が無いので、同じブラウザに短答の道具の「問別/肢別」の設定があれば合わせる(無ければ道具の最初の設定=肢) */
+  function tunit() { var p = null; try { p = JSON.parse(lsGet("tanto_pref_v1") || "null"); } catch (e) {} return p && p.unit === "q" ? "問" : "肢"; }
+  function isTsum(o) { return !!(o && typeof o === "object" && o.all && +o.all.total > 0); }
+  function renderTsum() {
+    var o = tsum(), box = $("tsumcard");
+    if (!o) { SumCard.put(box, null); return; }
+    var at = upd(o), day0 = at ? at.slice(0, 4) + "-" + at.slice(4, 6) + "-" + at.slice(6, 8) : "", t = o.today || {}, n = +t.solved || 0, unit = String(o.unit || tunit());
+    function row(label, c, strong) {
+      var total = +c.total || 0, solved = +c.solved || 0, weak = +c.weak || 0;
+      return { label: label, strong: strong, parts: total > 0 ? [[Math.max(0, solved - weak) / total * 100, "--ok"], [Math.min(weak, solved) / total * 100, "--bad"]] : [],
+        cells: [solved + "/" + total] };
+    }
+    var rows = (Array.isArray(o.subjects) ? o.subjects : []).filter(function (x) { return x && +x.total > 0; }).map(function (x) { return row(String(x.name || ""), x); });
+    rows.push(row("全体", { total: o.all.total, solved: o.all.solved, weak: o.weak }, true));
+    SumCard.put(box, { title: "短答", at: impStamp(at), head: dayWord(day0) + (dayWord(day0) === "今日" ? " " : "の ") + n + unit + (n > 0 ? "(正解 " + Math.round((+t.correct || 0) / n * 100) + "%)" : ""),
+      cols: ["科目", "", "解いた/全部"], rows: rows });
   }
 
   /* カレンダー(部品 GCal)。表示と書き出しのボタンは端末ごとの設定。既定はどちらもオフ */
@@ -2351,7 +2433,7 @@ window.GCal = (function () {
   initStamps();
   snapPrev = DriveSync.snap(S, SYNC_KEYS);
   $("gcal-on").checked = lsGet(GR_KEY) === "1"; $("gcal-wr").checked = lsGet(GW_KEY) === "1";
-  window.addEventListener("storage", function (e) { if (e.key === LS_KEY) { renderLsum(); renderProg(); } });
+  window.addEventListener("storage", function (e) { if (e.key === LS_KEY) { renderLsum(); renderProg(); } if (e.key === TS_KEY) renderTsum(); });
   GAuth.preload();
   renderSync();
   showTab("home");
