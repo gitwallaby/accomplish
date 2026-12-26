@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202612251819</title>
+<title>accomplish 版 202612260952</title>
 <style>
 /* 大きさと色はここだけで決める(部品と画面には直接書かない)。
    文字3段 --f1 小・--f2 本文・--f3 大(--num は時計の数字だけ) / 余白3段 --s1・--s2・--s3 / 角の丸み --r1 押すもの・--r2 囲み(--r0 は細い棒と小さな印)
@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .view{display:none}
 .view.on{display:block;animation:view-in .18s ease-out}
 @keyframes view-in{from{opacity:0;transform:translateY(4px)}}
-nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);z-index:7;height:calc(var(--navh) + var(--sab));padding-bottom:var(--sab)}
+nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);z-index:7;height:calc(var(--navh) + var(--sab));padding-bottom:var(--sab)}
 nav.bot button{background:none;border:0;padding:0;font-size:var(--f1);color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);font-variant-numeric:tabular-nums;transition:color .2s ease}
 nav.bot button.on{color:var(--acc-t);font-weight:700}
 nav.bot .ic{width:22px;height:22px}
@@ -87,7 +87,7 @@ i.d.c-in,i.d.k-on{background:var(--mark);border-color:var(--mark)}
 .elr{display:grid;grid-template-columns:1fr 76px auto;gap:var(--s1);align-items:center}
 .elr.lk{grid-template-columns:1fr auto}
 .el2{display:grid;grid-template-columns:1fr 116px;gap:var(--s1);margin-top:var(--s1)}
-.el3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:var(--s1);margin-top:var(--s1)}
+.el3{display:grid;grid-template-columns:1fr;gap:var(--s1);margin-top:var(--s1)}
 .tip{display:inline-block;background:var(--soft);color:var(--soft-t);border-radius:var(--r1);padding:var(--s1) var(--s2);font-weight:700;margin:var(--s1) var(--s1) 0 0}
 .next{margin-top:var(--s2);background:var(--soft);color:var(--soft-t);border-radius:var(--r1);padding:var(--s2);font-weight:700}
 .ck{display:flex;align-items:center;gap:var(--s2);min-height:36px}
@@ -114,6 +114,15 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
 .sn input{padding:0 var(--s1)}
 .wkh{display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:center}
 .g-one{grid-template-columns:1fr}
+.nx b{display:block;font-size:var(--f3);font-weight:700;margin-bottom:var(--s2)}
+.qr{display:grid;grid-template-columns:1fr 64px 64px 2.4em;gap:var(--s1);align-items:center;margin-top:var(--s1)}
+.qr input{padding:0 var(--s1);text-align:right}
+.wn{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) 0;border-top:1px solid var(--line)}
+.wn:first-child{border-top:0}
+.wn .dt{flex:none;width:2.8em;color:var(--sub);font-size:var(--f1)}
+.wn .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.wn>.ic{color:var(--ok-t)}
+.rvc .btns .btn{white-space:normal}
 .adr{display:grid;grid-template-columns:1fr 2em 1.4fr;gap:var(--s1);align-items:center;margin-top:var(--s2)}
 @media (prefers-reduced-motion:reduce){.view.on{animation:none}.cd,nav.bot button{transition:none}}
 </style>
@@ -139,9 +148,11 @@ window.Theme = (function () {
 /* /part:Theme */
 </script>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202612252228</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202612260952</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
 <div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
 <main>
+<div id="nudge"></div>
+<div class="seg u-mb10 u-hide" id="subseg"></div>
 <section class="view on" id="view-home">
   <div id="hhead"></div>
   <div id="tasks"></div>
@@ -155,8 +166,50 @@ window.Theme = (function () {
   <div class="card u-hide" id="gcal-home"></div>
   <div class="card u-hide" id="lsumcard"></div>
   <div class="card u-hide" id="tsumcard"></div>
-  <div class="btns"><button class="btn sub" data-tab="start" data-ico="bolt">着手チェック</button><button class="btn sub" data-tab="flow" data-ico="flow">勉強の流れ</button></div>
+  <div class="btns"><button class="btn sub" data-tab="start" data-ico="bolt">着手チェック</button><button class="btn sub" data-tab="flow" data-ico="flow">勉強の流れ</button><button class="btn sub u-hide" id="morepp" data-ico="ai">案を足す</button></div>
 </section>
+
+<section class="view" id="view-days"><div id="daysbox"></div></section>
+
+<section class="view" id="view-next"><div id="nextbox"></div></section>
+
+<section class="view" id="view-stat"><div id="statbox"></div></section>
+
+<section class="view" id="view-edit">
+  <button class="btn sm sub u-w100 u-mb10" data-ga="top" data-ico="plus">大目標を足す</button>
+  <div id="editbox"></div>
+  <button class="btn sm sub u-w100 u-mt8" id="quobtn" data-ico="chart">週・月の量</button>
+  <div id="quobox" class="u-hide">
+    <div class="card u-mt8" id="quota"></div>
+    <h2>起案の本数</h2>
+    <div class="card">
+      <select id="kg-el" aria-label="要素"></select>
+      <div class="seg u-mt8" id="kg-mode"></div>
+      <div class="addrow g-add3"><span></span><input type="number" id="kg-amt" inputmode="numeric" placeholder="本数" aria-label="目標の数"><span class="un" id="kg-un"></span></div>
+      <div id="kg-due" class="u-hide">
+        <label class="f" for="kg-from">開始日</label><input type="date" id="kg-from">
+        <label class="f" for="kg-until">期限</label><input type="date" id="kg-until">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-goal">
+  <button class="btn sm sub u-mb10" data-tab="edit" data-ico="back">調整</button>
+  <div id="goalform"></div><div id="goalmore"></div>
+</section>
+
+<section class="view" id="view-pf">
+  <button class="btn sm sub u-mb10" id="pfback" data-ico="back">戻る</button>
+  <div id="planform"></div><div id="pfmore"></div>
+</section>
+
+<section class="view" id="view-review">
+  <button class="btn sm sub u-mb10" data-tab="edit" data-ico="back">調整</button>
+  <div id="reviewbox"></div>
+</section>
+
+<section class="view" id="view-won"><div id="wonbox"></div></section>
 
 <section class="view" id="view-plan">
   <div class="daybar">
@@ -174,12 +227,11 @@ window.Theme = (function () {
   <div class="card">
     <div class="tb" id="tb"></div>
     <div id="planlist"></div>
-    <div class="btns"><button class="btn sm sub" id="ppbtn" data-ico="ai">案を組む</button><button class="btn sm sub" id="tplbtn" data-tpl="check" data-ico="list">型から入れる</button></div>
+    <div class="btns"><button class="btn sm sub" id="ppbtn" data-ico="ai">案を組む</button><button class="btn sm sub" data-pa="new" data-ico="plus">計画を足す</button></div>
     <button class="btn sm sub u-w100 u-mt8 u-hide" id="gcal-put" data-ico="upload">カレンダーに入れる</button>
     <div class="msg" id="gcal-pm"></div>
     <div class="u-mt8 u-hide" id="gcal-plan"></div>
   </div>
-  <div id="tplpre"></div>
   <h2>実績</h2>
   <div class="card" id="actlist"></div>
   <h2>足す</h2>
@@ -187,6 +239,7 @@ window.Theme = (function () {
     <div class="seg" id="ad-mode"></div>
     <div class="chips" id="ad-els"></div>
     <div class="adr"><input type="number" id="ad-amt" inputmode="decimal" aria-label="量"><span class="sub" id="ad-un"></span><select id="ad-h" aria-label="時刻"></select><select id="ad-st" aria-label="刺激"></select></div>
+    <select id="ad-g" class="u-mt8" aria-label="目標"></select>
   </div>
 </section>
 
@@ -196,7 +249,6 @@ window.Theme = (function () {
 </section>
 
 <section class="view" id="view-anal">
-  <div class="seg u-mb10" id="anrange"></div>
   <div id="an-week"></div>
   <div id="an-more">
     <h2>目標</h2>
@@ -285,22 +337,6 @@ window.Theme = (function () {
     <button class="btn sm sub u-mt8 u-w100" id="planels" data-ico="plus">計画の要素を入れる</button>
     <div class="msg" id="msg-set"></div>
   </div>
-  <h2>週の型</h2>
-  <div class="card">
-    <div id="tpllist"></div>
-    <select id="tp-wd" class="u-mt8" aria-label="曜日"><option value="1">月</option><option value="2">火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option><option value="0">日</option></select>
-    <div id="row-tp"></div>
-  </div>
-  <h2>起案の目標</h2>
-  <div class="card">
-    <select id="kg-el" aria-label="要素"></select>
-    <div class="seg u-mt8" id="kg-mode"></div>
-    <div class="addrow g-add3"><span></span><input type="number" id="kg-amt" inputmode="numeric" placeholder="本数" aria-label="目標の数"><span class="un" id="kg-un"></span></div>
-    <div id="kg-due" class="u-hide">
-      <label class="f" for="kg-from">開始日</label><input type="date" id="kg-from">
-      <label class="f" for="kg-until">期限</label><input type="date" id="kg-until">
-    </div>
-  </div>
   <h2>カレンダー</h2>
   <div class="card">
     <label class="ck"><input type="checkbox" id="gcal-on">予定を表示</label>
@@ -321,10 +357,197 @@ window.Theme = (function () {
 <div class="dock u-hide" id="dock"></div>
 <nav class="bot">
   <button data-tab="home" data-ico="home"><span id="nav-home">今日</span></button>
-  <button data-tab="plan" data-ico="cal"><span>予定</span></button>
+  <button data-tab="g:plan" data-ico="cal"><span>予定</span></button>
+  <button data-tab="g:goal" data-ico="flag"><span>目標</span></button>
+  <button data-tab="g:act" data-ico="chart"><span>実績</span></button>
   <button data-tab="past" data-ico="grid"><span>過去問</span></button>
-  <button data-tab="anal" data-ico="chart"><span>振り返り</span></button>
 </nav>
+<!-- part:Dates v202612260952 needs:(なし) -->
+<script>
+/* Dates: 日付("YYYY-MM-DD" の文字)の計算だけの部品。
+   str(Date) / shift(日付, 日数) / wd(日付)=曜日0〜6 / between(a, b)=a から b までの日数 / valid(文字) / md(日付)="M/D" / p2(数) / later(a, b)=遅い方 */
+window.Dates = (function () {
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function str(d) { return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
+  function parts(s) { return s.split("-").map(Number); }
+  function shift(s, k) { var a = parts(s), d = new Date(a[0], a[1] - 1, a[2]); d.setDate(d.getDate() + k); return str(d); }
+  function wd(s) { var a = parts(s); return new Date(a[0], a[1] - 1, a[2]).getDay(); }
+  function between(a, b) { var x = parts(a), y = parts(b); return Math.round((Date.UTC(y[0], y[1] - 1, y[2]) - Date.UTC(x[0], x[1] - 1, x[2])) / 86400000); }
+  function valid(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || ""); }
+  function md(s) { var a = parts(s); return a[1] + "/" + a[2]; }
+  function later(a, b) { return a > b ? a : b; }
+  return { p2: p2, str: str, shift: shift, wd: wd, between: between, valid: valid, md: md, later: later };
+})();
+</script>
+<!-- /part:Dates -->
+<!-- part:Goals v202612260952 needs:Dates -->
+<script>
+/* Goals: 目標の入れ子の計算だけの部品(画面・保存・計画の中身は知らない)。
+   目標 = {id, lv(3 大・2 中・1 小), up(上の目標の id。無ければ ""), name, from, due(期限。無ければ ""), chk:[要件…]}
+   chk の1件 = {id, k:"t", text, d(済んだ日。まだなら "")}(文の要件) / {id, k:"n", sj(科目。全部なら ""), n(本数)}(過去問の本数の要件)
+   上の目標は、必ず自分より大きい目標(輪にならない)。
+   fix(並び) / by(並び, id) / kids(並び, id) / under(並び, id)=下の全部の id / path(並び, id)=上へたどった並び / flat(並び)=[{g, depth}…]
+   evalAll(並び, {plans(id)→[{id, name, pct, ok}], count(科目)→数, won:{id: 1}}) = {id: {pct, ok, won, reqs:[{k, id, name, pct, ok, val}…]}}
+   next(並び, 評価) = 次にやる目標の順(下にまだの目標が無いもの。期限の近い順)
+   pace(目標, %, 今日) = {left(残りの日数。期限なしは null), exp(今日までに進んでいるはずの%), st("over"|"late"|"ok"|"")}
+   spread(始め, 期限, 数) = 期間を等分した期限の並び */
+window.Goals = (function () {
+  var LV = { 3: "大", 2: "中", 1: "小" };
+  function by(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function fix(list) {
+    var seen = {}, out = (Array.isArray(list) ? list : []).filter(function (g) { return g && typeof g.id === "string" && g.id && !seen[g.id] && (seen[g.id] = 1); }).map(function (g) {
+      return { id: g.id, lv: LV[+g.lv] ? +g.lv : 1, up: typeof g.up === "string" ? g.up : "", name: String(g.name || "目標"), from: Dates.valid(g.from) ? g.from : "", due: Dates.valid(g.due) ? g.due : "",
+        chk: (Array.isArray(g.chk) ? g.chk : []).filter(function (c) { return c && c.id && (c.k === "t" || c.k === "n"); }).map(function (c) { return c.k === "t" ? { id: String(c.id), k: "t", text: String(c.text || ""), d: Dates.valid(c.d) ? c.d : "" } : { id: String(c.id), k: "n", sj: String(c.sj || ""), n: Math.max(1, Math.round(+c.n) || 1) }; }) };
+    });
+    out.forEach(function (g) { var u = by(out, g.up); if (!u || u.lv <= g.lv) g.up = ""; });
+    return out;
+  }
+  function order(a) { return a.map(function (g, i) { return [g, i]; }).sort(function (x, y) { return (x[0].due || "9") < (y[0].due || "9") ? -1 : (x[0].due || "9") > (y[0].due || "9") ? 1 : y[0].lv - x[0].lv || x[1] - y[1]; }).map(function (x) { return x[0]; }); }
+  function kids(list, id) { return order(list.filter(function (g) { return g.up === id; })); }
+  function under(list, id) { var o = []; kids(list, id).forEach(function (g) { o.push(g.id); o = o.concat(under(list, g.id)); }); return o; }
+  function path(list, id) { var o = [], g = by(list, id); while (g && g.up) { g = by(list, g.up); if (g) o.push(g); } return o; }
+  function flat(list) { var o = []; function go(id, d) { kids(list, id).forEach(function (g) { o.push({ g: g, depth: d }); go(g.id, d + 1); }); } go("", 0); return o; }
+  function evalAll(list, src) {
+    var m = {};
+    function one(g) {
+      if (m[g.id]) return m[g.id];
+      var r = [];
+      kids(list, g.id).forEach(function (c) { var e = one(c); r.push({ k: "g", id: c.id, name: c.name, pct: e.pct, ok: e.ok, val: Math.round(e.pct) + "%" }); });
+      src.plans(g.id).forEach(function (p) { r.push({ k: "p", id: p.id, name: p.name, pct: p.pct, ok: p.ok, val: Math.round(p.pct) + "%" }); });
+      g.chk.forEach(function (c) {
+        if (c.k === "t") r.push({ k: "t", id: c.id, name: c.text, pct: c.d ? 100 : 0, ok: !!c.d, val: "" });
+        else { var n = src.count(c.sj); r.push({ k: "n", id: c.id, name: "過去問 " + (c.sj || "全科目"), pct: Math.min(100, n / c.n * 100), ok: n >= c.n, val: n + "/" + c.n }); }
+      });
+      var all = r.length > 0 && r.every(function (x) { return x.ok; }), won = !!src.won[g.id], s = 0;
+      r.forEach(function (x) { s += x.ok ? 100 : Math.min(99, x.pct); });
+      return (m[g.id] = { all: all, won: won, ok: won || all, pct: won || all ? 100 : r.length ? s / r.length : 0, reqs: r });
+    }
+    list.forEach(one); return m;
+  }
+  function next(list, ev) {
+    var o = list.filter(function (g) { return !ev[g.id].ok && !kids(list, g.id).some(function (c) { return !ev[c.id].ok; }); });
+    return order(o);
+  }
+  function pace(g, pct, today) {
+    if (!g.due) return { left: null, exp: null, st: "" };
+    var left = Dates.between(today, g.due), span = g.from ? Dates.between(g.from, g.due) + 1 : 0, exp = span > 0 ? Math.max(0, Math.min(100, Dates.between(g.from, today) / span * 100)) : null;
+    return { left: left, exp: exp, st: left < 0 ? "over" : exp == null ? "" : pct + 5 < exp ? "late" : "ok" };
+  }
+  function spread(from, due, n) { var o = [], d = Dates.between(from, due) + 1; for (var i = 1; i <= n; i++) o.push(Dates.shift(from, Math.max(0, Math.round(d * i / n) - 1))); return o; }
+  return { LV: LV, fix: fix, by: by, kids: kids, under: under, path: path, flat: flat, evalAll: evalAll, next: next, pace: pace, spread: spread };
+})();
+</script>
+<!-- /part:Goals -->
+<!-- part:Plans v202612260952 needs:Dates -->
+<script>
+/* Plans: 計画の型の計算だけの部品(画面・保存・目標の中身は知らない。目標は id だけ持つ)。
+   計画 = {id, name, g(目標の id), how("req" 要件 | "aid" 支え), note(どう役立つか), kind, sets:[{items:[{el, amt}]}], wd:[日〜土。-1=休み、0〜=セットの番号], n(週の回数), from, to(無ければ ""), ln(達成とみなす割合), on, st(この日から予定に入れる), off(休みにした日)}
+   kind: week 曜日ごと / daily 毎日 / total 合計を期限までに割る(遅れた分は残りの日で割り直す) / count 週に何回(曜日は決めない) / rot 順番に回す(終えたら次のセット)
+   fix(並び) / by(並び, id) / has(計画, 要素) / active(計画, 日付, 期限)
+   run(計画, 始め, 終わり, 期限, これまで) = [{date, set, items}…]。これまで = {done:{要素: 量}(total), week(その週に済んだ回数。count), next(次のセット。rot)}
+   need(計画, 期限) = {要素: 必要な量}(期限が無ければ null) / ease(計画, "amt"|"day"|"due"|"off", 曜日ごとの落とした数) = 軽くした計画(できなければ null) / cut(量) = 3割減らした量 */
+window.Plans = (function () {
+  var KINDS = [["week", "曜日ごと"], ["daily", "毎日"], ["total", "合計を割る"], ["count", "週に何回"], ["rot", "順番に回す"]], MAXSET = 7;
+  function copy(x) { return JSON.parse(JSON.stringify(x)); }
+  function by(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function items(a) { return (Array.isArray(a) ? a : []).filter(function (x) { return x && typeof x.el === "string" && +x.amt > 0; }).map(function (x) { return { el: x.el, amt: +x.amt }; }); }
+  function multi(k) { return k === "week" || k === "rot"; }
+  function fix(list) {
+    var seen = {};
+    return (Array.isArray(list) ? list : []).filter(function (p) { return p && typeof p.id === "string" && p.id && !seen[p.id] && (seen[p.id] = 1); }).map(function (p) {
+      var kind = KINDS.some(function (k) { return k[0] === p.kind; }) ? p.kind : "daily", sets = (Array.isArray(p.sets) ? p.sets : []).slice(0, MAXSET).map(function (s) { return { items: items(s && s.items) }; }), wd = [];
+      if (!sets.length) sets = [{ items: [] }];
+      if (!multi(kind)) sets = sets.slice(0, 1);
+      for (var i = 0; i < 7; i++) { var v = Array.isArray(p.wd) && isFinite(+p.wd[i]) && p.wd[i] !== null ? Math.round(+p.wd[i]) : 0; wd.push(v < 0 ? -1 : kind === "week" ? Math.min(v, sets.length - 1) : 0); }
+      return { id: p.id, name: String(p.name || ""), g: typeof p.g === "string" ? p.g : "", how: p.how === "aid" ? "aid" : "req", note: String(p.note || ""), kind: kind, sets: sets, wd: wd, n: Math.max(1, Math.min(7, Math.round(+p.n) || 3)),
+        from: Dates.valid(p.from) ? p.from : "2000-01-01", to: Dates.valid(p.to) ? p.to : "", ln: [1, .9, .8].indexOf(+p.ln) >= 0 ? +p.ln : kind === "total" ? 1 : .9, on: p.on !== false, st: Dates.valid(p.st) ? p.st : "", off: Dates.valid(p.off) ? p.off : "" };
+    });
+  }
+  function has(p, el) { return p.sets.some(function (s) { return s.items.some(function (x) { return x.el === el; }); }); }
+  function active(p, date, to) { return p.from <= date && (!to || date <= to) && (p.on || (!!p.off && date < p.off)); }
+  function span(p, a, b) { var n = 0; for (var d = a; d <= b; d = Dates.shift(d, 1)) if (p.wd[Dates.wd(d)] >= 0) n++; return n; }
+  function run(p, a, b, to, h) {
+    var out = [], d = Dates.later(a, p.from), end = to && to < b ? to : b, cnt = 0, wk = "", first = true, nx = h.next || 0, left = null, D = 0, S0 = p.sets[0].items;
+    if (d > end) return out;
+    if (p.kind === "total") { if (!to) return out; D = span(p, p.from, to); left = S0.map(function (x) { return Math.max(0, x.amt - ((h.done && h.done[x.el]) || 0)); }); }
+    for (; d <= end; d = Dates.shift(d, 1)) {
+      var w = Dates.wd(d), sun = Dates.shift(d, -w), on = p.wd[w] >= 0, set = 0, it = null;
+      if (sun !== wk) { cnt = first ? h.week || 0 : 0; wk = sun; }
+      first = false; if (!on) continue;
+      if (p.kind === "week") { set = p.wd[w]; it = p.sets[set].items; }
+      else if (p.kind === "daily") it = S0;
+      else if (p.kind === "rot") { set = nx % p.sets.length; nx++; it = p.sets[set].items; }
+      else if (p.kind === "count") {
+        var sat = Dates.shift(sun, 6), E = span(p, sun, sat), rest = span(p, d, to && to < sat ? to : sat), n = Math.min(p.n, E), rem = n - cnt;
+        if (rem > 0 && rem * E >= n * rest) { cnt++; it = S0; }
+      } else {
+        var days = span(p, d, to);
+        it = [];
+        S0.forEach(function (x, i) {
+          if (left[i] <= 0) return;
+          var q = left[i] / days, m = q >= 1 ? Math.ceil(q - 1e-9) : left[i] * D >= x.amt * days - 1e-9 ? 1 : 0;
+          m = Math.min(m, left[i]); if (m > 0) { left[i] -= m; it.push({ el: x.el, amt: m }); }
+        });
+      }
+      if (it && it.length) out.push({ date: d, set: set, items: copy(it) });
+    }
+    return out;
+  }
+  function need(p, to) {
+    var o = {}; if (!to) return null;
+    if (p.kind === "total") { p.sets[0].items.forEach(function (x) { o[x.el] = (o[x.el] || 0) + x.amt; }); return o; }
+    run(p, p.from, to < Dates.shift(p.from, 1100) ? to : Dates.shift(p.from, 1100), to, {}).forEach(function (r) { r.items.forEach(function (x) { o[x.el] = (o[x.el] || 0) + x.amt; }); });
+    return o;
+  }
+  function cut(n) { var m = n * .7; return Math.max(1, m >= 20 ? Math.round(m / 5) * 5 : Math.floor(m)); }
+  function ease(p, how, miss) {
+    var q = copy(p), ch = false;
+    if (how === "amt") { q.sets.forEach(function (s) { s.items.forEach(function (x) { var c = cut(x.amt); if (c < x.amt) { x.amt = c; ch = true; } }); }); return ch ? q : null; }
+    if (how === "due") { if (!q.to) return null; q.to = Dates.shift(q.to, 7); return q; }
+    if (how === "off") { q.on = false; return q; }
+    if (q.kind === "count") { if (q.n < 2) return null; q.n--; return q; }
+    var on = [0, 1, 2, 3, 4, 5, 6].filter(function (w) { return q.wd[w] >= 0; }); if (on.length < 2) return null;
+    on.sort(function (a, b) { return ((miss || [])[b] || 0) - ((miss || [])[a] || 0) || (a + 6) % 7 - (b + 6) % 7; });
+    q.wd[on[0]] = -1; return q;
+  }
+  return { KINDS: KINDS, MAXSET: MAXSET, multi: multi, fix: fix, by: by, items: items, has: has, active: active, run: run, need: need, ease: ease, cut: cut };
+})();
+</script>
+<!-- /part:Plans -->
+<!-- part:Records v202612260952 needs:Dates -->
+<script>
+/* Records: 予定の行と実績を突き合わせる計算だけの部品(画面・保存・目標・計画の型は知らない)。
+   alloc(行 [{el, amt, kp…}…], 実績 [{el, amt, kp, rev, tool}…]) = 行に done・ok を付けて返す。余った実績は 戻り値.more(同じ年度の起案どうしを先に合わせる)
+   ok(行) = 全部届いた / misses(行を返す関数(日付), 今日, この日から, さかのぼる日数) = 続けて達成できなかった日の並び(新しい順。予定の無い日は飛ばす。今日を全部終えたら空) */
+window.Records = (function () {
+  function alloc(rows, acts) {
+    acts = acts.map(function (a) { return { el: a.el, kp: a.kp || "", rev: a.rev || "", tool: a.tool || "", left: +a.amt || 0 }; });
+    [true, false].forEach(function (same) {
+      rows.forEach(function (r) { acts.forEach(function (a) {
+        if (a.el !== r.el || a.left <= 0 || (same && (!r.kp || a.kp !== r.kp))) return;
+        var n = Math.min(a.left, r.amt - r.done); if (n > 0) { a.left -= n; r.done += n; }
+      }); });
+    });
+    rows.forEach(function (r) { r.ok = r.amt > 0 && r.done >= r.amt; });
+    rows.more = acts.filter(function (a) { return a.left > 0; });
+    return rows;
+  }
+  function ok(rows) { return rows.length > 0 && rows.every(function (r) { return r.ok; }); }
+  function misses(rowsOf, today, since, back) {
+    var out = [], d = today;
+    if (ok(rowsOf(today))) return out;
+    for (var i = 1; i <= back; i++) {
+      d = Dates.shift(today, -i); if (since && d < since) break;
+      var r = rowsOf(d); if (!r.length) continue;
+      if (ok(r)) break;
+      out.push(d);
+    }
+    return out;
+  }
+  return { alloc: alloc, ok: ok, misses: misses };
+})();
+</script>
+<!-- /part:Records -->
 <!-- part:Ui v202612251819 needs:(共通の色の変数 --bg --card --line --txt --sub --acc --ok --warn --bad) -->
 <style>
 /* Ui の見た目: 余白と幅の共通クラス。インラインの style を手書きせずにこれを付ける。inline style と同じ強さにするため !important */
@@ -404,6 +627,7 @@ window.Btn = (function () {
     home: "M4 11l8-7 8 7M6 10v10h12V10", cal: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4", bolt: "M13 3L5 14h6l-1 7 8-11h-6z", chart: "M5 20V11M11 20V4M17 20v-6M3 20h18",
     gear: "M12 9a3 3 0 100 6 3 3 0 000-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1",
     grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+    flag: "M6 21V4M6 5h11l-2 4 2 4H6",
     gym: "M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12", food: "M7 3v8M4 3v5a3 3 0 006 0V3M7 11v10M17 3c-2.5 1.5-3 5-3 9h3zM17 12v9", moon: "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z", breath: "M12 4a8 8 0 100 16 8 8 0 000-16zM12 9a3 3 0 100 6 3 3 0 000-6z", undo: "M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-3",
     data: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"
   };
@@ -814,6 +1038,266 @@ window.YearGrid = (function () {
 })();
 </script>
 <!-- /part:YearGrid -->
+<!-- part:Nudge v202612260952 needs:Ui,Btn -->
+<style>
+/* Nudge: 画面の一番上に出す大きな知らせ(見直しを勧める・達成した) */
+.ndg{border-radius:var(--r2);padding:var(--s3);margin-bottom:var(--s3);border:2px solid var(--bad);background:var(--card)}
+.ndg .t{font-size:var(--f3);font-weight:700;line-height:1.3;color:var(--bad-t)}
+.ndg .s{font-size:var(--f1);color:var(--sub);margin:var(--s1) 0 var(--s2)}
+.ndg .btn.xl{background:var(--bad);color:var(--on-bad)}
+.ndg.ok{border-color:var(--ok);background:var(--ok-s)}
+.ndg.ok .t{color:var(--ok-t)}
+.ndg.ok .t .ic{width:1em;height:1em;vertical-align:-.12em}
+</style>
+<script>
+/* Nudge.html({title, sub, label, attr(ボタンの属性), ok(達成の知らせ)}) = 大きな知らせの囲み(label が無ければボタンなし) */
+window.Nudge = { html: function (o) {
+  return '<div class="ndg' + (o.ok ? " ok" : "") + '" role="alert"><div class="t">' + (o.ok ? Btn.icon("check") + " " : "") + Ui.esc(o.title) + '</div><div class="s">' + Ui.esc(o.sub || "") + "</div>" + (o.label ? Btn.html(o.label, { size: "xl", icon: "undo", attr: o.attr }) : "") + "</div>";
+} };
+</script>
+<!-- /part:Nudge -->
+<!-- part:DayList v202612260952 needs:Ui,Btn -->
+<style>
+/* DayList の見た目: 1日=1つの囲み。見出しを押すとその日を開く */
+.dl{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);margin-bottom:var(--s2);overflow:hidden}
+.dl.td{border-color:var(--mark)}
+.dl .h{width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:var(--tap);padding:0 var(--s3);background:none;border:0;text-align:left}
+.dl .h b{font-size:var(--f2)}
+.dl.td .h b{color:var(--acc-t)}
+.dl .h span{font-size:var(--f1);color:var(--sub);font-variant-numeric:tabular-nums}
+.dl .r{display:flex;align-items:baseline;gap:var(--s2);padding:var(--s1) var(--s3);border-top:1px solid var(--line)}
+.dl .r .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.dl .r .nm small{display:block;font-size:var(--f1);color:var(--sub)}
+.dl .r .am{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dl .r.ok{color:var(--sub)}
+.dl .r.ok .am{color:var(--ok-t)}
+.dl .f{padding:var(--s1) var(--s3);border-top:1px solid var(--line);color:var(--warn-t);font-size:var(--f1);font-weight:700}
+</style>
+<script>
+/* DayList.html([{key, label, sum, today, flags:[文…](その日が期限の目標), rows:[{name, sub, amt, ok}…]}…]) = 向こう数日の並び。見出しは data-dl="key" */
+window.DayList = { html: function (days) {
+  return days.map(function (d) {
+    return '<div class="dl' + (d.today ? " td" : "") + '">' + Btn.html("<b>" + Ui.esc(d.label) + "</b><span>" + Ui.esc(d.sum) + "</span>", { kind: "raw", icon: false, cls: "h", attr: 'data-dl="' + d.key + '"' }) +
+      d.flags.map(function (f) { return '<div class="f">' + Ui.esc(f) + "</div>"; }).join("") +
+      d.rows.map(function (r) { return '<div class="r' + (r.ok ? " ok" : "") + '"><span class="nm">' + Ui.esc(r.name) + (r.sub ? "<small>" + Ui.esc(r.sub) + "</small>" : "") + '</span><span class="am">' + (r.ok ? Btn.icon("check") + " " : "") + Ui.esc(r.amt) + "</span></div>"; }).join("") + "</div>";
+  }).join("");
+} };
+</script>
+<!-- /part:DayList -->
+<!-- part:GoalTree v202612260952 needs:Ui,Btn,Prog -->
+<style>
+/* GoalTree の見た目: 目標の入れ子。大→中→小で1段ずつ右へ */
+.gt{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s2);margin-bottom:var(--s2)}
+.gt.d1{margin-left:var(--s2)}.gt.d2{margin-left:calc(var(--s2)*2)}
+.gt.d0{border-color:var(--mark)}
+.gt .g{display:flex;align-items:center;gap:var(--s2)}
+.gt .tx{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;min-height:40px}
+.gt .tx b{display:block;overflow-wrap:anywhere;font-size:var(--f2)}
+.gt .tx span{font-size:var(--f1);color:var(--sub)}
+.lvb{flex:none;width:26px;height:26px;border-radius:var(--s1);display:flex;align-items:center;justify-content:center;font-size:var(--f1);font-weight:700}
+.lvb.l3{background:var(--acc);color:var(--on-acc)}.lvb.l2{background:var(--soft);color:var(--soft-t)}.lvb.l1{background:var(--card2);color:var(--txt)}
+.gt .pc{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+.gt .pc.ok,.gt .late.ok{color:var(--ok-t)}
+.gt .late{color:var(--warn-t)!important;font-weight:700}.gt .over{color:var(--bad-t)!important;font-weight:700}
+.gt .io2{flex:none;width:40px;height:40px;border-radius:var(--r1);border:1px solid var(--line);background:transparent;color:var(--txt);padding:0;display:flex;align-items:center;justify-content:center}
+.gl{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:34px;padding:var(--s1) 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:var(--f1)}
+.gt .g+.gl,.gt .bar+.gl{margin-top:var(--s2)}
+button.gl{min-height:var(--tap)}
+.card>.gl:first-child,.card>.gd:first-child{border-top:0}
+.gl .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.gl .nm small{display:block;color:var(--sub);font-size:var(--f1)}
+.gl .vl{flex:none;font-variant-numeric:tabular-nums;color:var(--sub)}
+.gl .ic{width:16px;height:16px;color:var(--sub)}
+.gl.ok .ic,.gl.ok .vl{color:var(--ok-t)}
+.gl.stop{opacity:.6}
+.hits{display:inline-flex;gap:3px;flex:none}
+.hits i{width:8px;height:8px;border-radius:2px;background:var(--bad)}
+.hits i.y{background:var(--ok)}
+</style>
+<script>
+/* GoalTree.html([目標の行…]) = 目標の入れ子の並び
+   目標の行 = {lv(1〜3), depth, name, meta, tone("late"|"over"|""), pct(null=出さない), ok, attr(名前を押したときの印), side(右のボタンの HTML), lines:[線の行…], more(下に足す HTML)}
+   GoalTree.line({name, sub, val, ok, icon, hits:[できた 1・できない 0…], attr(あれば押せる), stop(休み中)}) = 要件や計画の1行 / GoalTree.badge(lv) = 大・中・小の印 */
+window.GoalTree = (function () {
+  var esc = Ui.esc, LV = { 3: "大", 2: "中", 1: "小" };
+  function badge(lv) { return '<span class="lvb l' + lv + '">' + LV[lv] + "</span>"; }
+  function line(x) {
+    var h = Btn.icon(x.ok ? "check" : x.icon || "list") + '<span class="nm">' + esc(x.name) + (x.sub ? "<small>" + esc(x.sub) + "</small>" : "") + "</span>" + (x.hits && x.hits.length ? '<span class="hits">' + x.hits.map(function (v) { return '<i class="' + (v ? "y" : "") + '"></i>'; }).join("") + "</span>" : "") + '<span class="vl">' + esc(x.val || "") + "</span>";
+    var c = "gl" + (x.ok ? " ok" : "") + (x.stop ? " stop" : "");
+    return x.attr ? Btn.html(h, { kind: "raw", icon: false, cls: c, attr: x.attr }) : '<div class="' + c + '">' + h + "</div>";
+  }
+  function node(n) {
+    var tx = "<b>" + esc(n.name) + '</b><span class="' + (n.tone || "") + '">' + esc(n.meta || "") + "</span>";
+    return '<div class="gt d' + Math.min(2, n.depth) + '"><div class="g">' + badge(n.lv) + (n.attr ? Btn.html(tx, { kind: "raw", icon: false, cls: "tx", attr: n.attr }) : '<div class="tx">' + tx + "</div>") +
+      (n.pct == null ? "" : '<span class="pc' + (n.ok ? " ok" : "") + '">' + Math.round(n.pct) + "%</span>") + (n.side || "") + "</div>" + (n.pct == null ? "" : Prog.bar(n.pct, { mt: 1, tone: n.ok ? "ok" : n.tone === "over" ? "bad" : n.tone === "late" ? "mid" : "" })) +
+      (n.lines || []).map(line).join("") + (n.more || "") + "</div>";
+  }
+  return { html: function (a) { return a.map(node).join(""); }, line: line, badge: badge };
+})();
+</script>
+<!-- /part:GoalTree -->
+<!-- part:GoalForm v202612260952 needs:Ui,Btn,Seg,Goals -->
+<style>
+/* 目標・計画の入力欄の見た目(GoalForm と PlanForm の両方が使う) */
+.fr2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+@media (max-width:350px){.fr2{grid-template-columns:minmax(0,1fr)}}
+.fr2 label.f{margin-top:0}
+.ff+.ff{margin-top:var(--s2)}
+.fi{display:grid;grid-template-columns:1fr 64px 2em 40px;gap:var(--s1);align-items:center;margin-top:var(--s1)}
+.fi.tx{grid-template-columns:28px 1fr 40px}
+.fi .un{font-size:var(--f1);color:var(--sub);white-space:nowrap}
+.fi input[type=number]{padding:0 var(--s1);text-align:right}
+.fi .x{width:40px;height:40px;border-radius:var(--r1);border:1px solid var(--line);background:transparent;color:var(--sub);padding:0;display:flex;align-items:center;justify-content:center}
+.fi .x .ic{width:18px;height:18px}
+</style>
+<script>
+/* GoalForm: 目標を1つ入れる・直す欄。保存は知らない(下書きを持つだけ)。
+   GoalForm.mount(入れ物, {ups(下書き)→[[id, 名前]…](上に選べる目標), subj:[科目…], today()→日付, reqs(下書き)→HTML(下の目標と計画), kids(下書き)→数, change()}) = {open(目標), value()→{goal, split(下をいくつに分けるか), even(下の期限を等分するか)}, render()} */
+window.GoalForm = (function () {
+  var esc = Ui.esc;
+  function mount(box, o) {
+    var D = null, X = { split: 0, even: 0 };
+    function x(act, name) { return Btn.html(Btn.icon("x"), { kind: "raw", icon: false, cls: "x", attr: 'data-gf="' + act + '" aria-label="' + name + '"' }); }
+    function seg(key, items, val) { return '<div class="seg">' + items.map(function (i) { return Btn.html(esc(i[1]), { kind: "raw", icon: false, cls: String(i[0]) === String(val) ? "on" : "", attr: 'data-gf="' + key + ":" + i[0] + '"' }); }).join("") + "</div>"; }
+    function render() {
+      if (!D) return;
+      var n = o.kids(D), low = D.lv === 3 ? "中目標" : "小目標", h = "";
+      h += Ui.card('<input type="text" data-gi="name" value="' + esc(D.name) + '" placeholder="目標" aria-label="目標"><div class="u-mt8">' + seg("lv", [[3, "大目標"], [2, "中目標"], [1, "小目標"]], D.lv) + "</div>" +
+        (D.lv < 3 ? '<label class="f">上の目標</label><select data-gi="up" aria-label="上の目標">' + Ui.opts([["", "なし"]].concat(o.ups(D)), D.up) + "</select>" : "") +
+        '<div class="fr2 u-mt8"><div><label class="f">始め</label><input type="date" data-gi="from" value="' + D.from + '" aria-label="始め"></div><div><label class="f">達成時期</label><input type="date" data-gi="due" value="' + D.due + '" aria-label="達成時期"></div></div>');
+      h += "<h2>要件</h2>" + Ui.card(o.reqs(D) + D.chk.map(function (c, i) {
+        return c.k === "t" ? '<div class="fi tx"><input type="checkbox" data-gi="ck:' + i + '"' + (c.d ? " checked" : "") + ' aria-label="済み"><input type="text" data-gi="tx:' + i + '" value="' + esc(c.text) + '" placeholder="要件" aria-label="要件">' + x("cdel:" + i, "消す") + "</div>"
+          : '<div class="fi"><select data-gi="sj:' + i + '" aria-label="過去問の科目">' + Ui.opts([["", "過去問 全科目"]].concat(o.subj.map(function (s) { return [s, "過去問 " + s]; })), c.sj) + '</select><input type="number" inputmode="numeric" data-gi="n:' + i + '" value="' + c.n + '" aria-label="本数"><span class="un">本</span>' + x("cdel:" + i, "消す") + "</div>";
+      }).join("") + Ui.btns(Btn.html("要件", { kind: "sub", size: "sm", icon: "plus", attr: 'data-gf="addt"' }) + Btn.html("過去問の本数", { kind: "sub", size: "sm", icon: "plus", attr: 'data-gf="addn"' })));
+      if (D.lv > 1 && !n) h += "<h2>" + low + "に分ける</h2>" + seg("split", [[0, "なし"], [2, "2"], [3, "3"], [4, "4"], [6, "6"]], X.split);
+      if (n > 1) h += "<h2>下の目標の時期</h2>" + seg("even", [[0, "そのまま"], [1, "均等に割る"]], X.even);
+      box.innerHTML = h;
+    }
+    function done() { render(); o.change(); }
+    box.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-gf]"); if (!b || !D) return;
+      var p = b.getAttribute("data-gf").split(":"), id = "c" + Date.now().toString(36);
+      if (p[0] === "lv") { D.lv = +p[1]; if (!o.ups(D).some(function (u) { return u[0] === D.up; })) D.up = ""; X.split = 0; }
+      else if (p[0] === "split" || p[0] === "even") X[p[0]] = +p[1];
+      else if (p[0] === "cdel") D.chk.splice(+p[1], 1);
+      else if (p[0] === "addt") D.chk.push({ id: id, k: "t", text: "", d: "" });
+      else if (p[0] === "addn") D.chk.push({ id: id, k: "n", sj: "", n: 10 });
+      done();
+      if (p[0] === "addt") { var f = box.querySelectorAll('input[data-gi^="tx:"]'); if (f.length) f[f.length - 1].focus(); }
+    });
+    box.addEventListener("input", function (ev) { var k = ev.target.getAttribute("data-gi"); if (k === "name") { D.name = ev.target.value; o.change(); } });
+    box.addEventListener("change", function (ev) {
+      var t = ev.target, k = t.getAttribute("data-gi"); if (!k || !D) return; var p = k.split(":"), c = D.chk[+p[1]];
+      if (k === "name") return;
+      if (k === "up") D.up = t.value; else if (k === "from" || k === "due") D[k] = Dates.valid(t.value) ? t.value : "";
+      else if (p[0] === "ck") c.d = t.checked ? o.today() : ""; else if (p[0] === "tx") c.text = t.value.trim(); else if (p[0] === "sj") c.sj = t.value; else if (p[0] === "n") c.n = Math.max(1, Math.round(+t.value) || 1);
+      o.change();
+    });
+    return { open: function (g) { D = JSON.parse(JSON.stringify(g)); X = { split: 0, even: 0 }; render(); }, value: function () { return D ? { goal: D, split: X.split, even: !!X.even } : null; }, render: render };
+  }
+  return { mount: mount };
+})();
+</script>
+<!-- /part:GoalForm -->
+<!-- part:PlanForm v202612260952 needs:Ui,Btn,Seg,Plans,(GoalForm の入力欄の見た目) -->
+<style>
+.wdb{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--s1)}
+.wdb button{min-width:0;min-height:52px;padding:0;border:1px solid var(--line);border-radius:var(--r1);background:var(--card2);color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--f1)}
+.wdb button b{font-size:var(--f2);color:var(--txt)}
+.wdb button.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.wdb button.on b{color:var(--on-acc)}
+.pvr{display:flex;justify-content:space-between;gap:var(--s2);font-size:var(--f1);padding:var(--s1) 0;border-top:1px solid var(--line)}
+.pvr:first-child{border-top:0}
+.pvr span:last-child{text-align:right}
+</style>
+<script>
+/* PlanForm: 計画を1つ組む・直す欄(筋トレのセットのように、やることのまとまり=セットを、型で日に並べる)。保存は知らない(下書きを持つだけ)。
+   PlanForm.mount(入れ物, {els()→[[id, 名前, 単位]…], goals()→[[id, 名前]…], due(目標の id)→期限, lib()→[{id, name, items}…](保存したセット), libPut(items), libDel(id), amt(要素)→量の初期値, name(下書き)→自動の名前, preview(下書き)→HTML, change()})
+     = {open(計画), value()→{plan} か {err}, render()} */
+window.PlanForm = (function () {
+  var esc = Ui.esc, L = "ABCDEFG", WD = [[1, "月"], [2, "火"], [3, "水"], [4, "木"], [5, "金"], [6, "土"], [0, "日"]];
+  function mount(box, o) {
+    var D = null, libOpen = -1;
+    function raw(label, act, cls, name) { return Btn.html(label, { kind: "raw", icon: false, cls: cls, attr: 'data-pf="' + esc(act) + '"' + (name ? ' aria-label="' + esc(name) + '"' : "") }); }
+    function seg(key, items, val) { return '<div class="seg">' + items.map(function (i) { return raw(esc(i[1]), key + ":" + i[0], String(i[0]) === String(val) ? "on" : ""); }).join("") + "</div>"; }
+    function unit(id) { var e = o.els().filter(function (x) { return x[0] === id; })[0]; return e ? e[2] : ""; }
+    function used() { return Plans.multi(D.kind) ? D.sets : D.sets.slice(0, 1); }
+    function setCard(s, i) {
+      var many = Plans.multi(D.kind), h = many ? Ui.row(L[i], D.sets.length > 1 ? raw(Btn.icon("trash"), "sdel:" + i, "btn sm sub io", L[i] + " を消す") : "") : "";
+      h += s.items.map(function (x, j) {
+        var k = i + ":" + j;
+        return '<div class="fi"><select data-pi="el:' + k + '" aria-label="やること">' + Ui.opts(o.els().map(function (e) { return [e[0], e[1]]; }), x.el) + '</select><input type="number" inputmode="decimal" data-pi="amt:' + k + '" value="' + x.amt + '" aria-label="' + (D.kind === "total" ? "合計の量" : "量") + '"><span class="un">' + esc(unit(x.el)) + "</span>" + raw(Btn.icon("x"), "idel:" + k, "x", "外す") + "</div>";
+      }).join("");
+      var lib = o.lib();
+      h += Ui.btns(raw(Btn.icon("plus") + "やること", "iadd:" + i, "btn sm sub") + raw(Btn.icon("list") + "保存したセット", "lib:" + i, "btn sm sub"));
+      if (libOpen === i) h += '<div class="u-mt8">' + lib.map(function (l) { return '<div class="fi tx"><span></span>' + raw(esc(l.name), "put:" + i + ":" + l.id, "btn sm sub") + raw(Btn.icon("x"), "ldel:" + l.id, "x", l.name + " を消す") + "</div>"; }).join("") + (s.items.length ? raw(Btn.icon("download") + "このセットを保存", "save:" + i, "btn sm sub wide u-mt8") : lib.length ? "" : Ui.empty("保存したセットなし")) + "</div>";
+      return Ui.card(h);
+    }
+    function when() {
+      var many = D.kind === "week", h = "";
+      if (D.kind === "count") h += seg("n", [1, 2, 3, 4, 5, 6, 7].map(function (n) { return [n, n + "回"]; }), D.n) + '<div class="u-mt8"></div>';
+      return h + '<div class="wdb">' + WD.map(function (w) { var v = D.wd[w[0]]; return raw("<b>" + w[1] + "</b>" + (v < 0 ? "休" : many && D.sets.length > 1 ? L[v] : "○"), "wd:" + w[0], v >= 0 ? "on" : "", w[1] + "曜 " + (v < 0 ? "休み" : many ? L[v] : "する")); }).join("") + "</div>";
+    }
+    function render() {
+      if (!D) return;
+      var due = D.g ? o.due(D.g) : "";
+      box.innerHTML = "<h2>やること</h2>" + used().map(setCard).join("") + (Plans.multi(D.kind) && D.sets.length < Plans.MAXSET ? raw(Btn.icon("plus") + "セットを足す", "sadd", "btn sm sub wide u-mb10") : "") +
+        "<h2>型</h2>" + Ui.card('<div class="chips u-mt0">' + Plans.KINDS.map(function (k) { return raw(k[1], "kind:" + k[0], D.kind === k[0] ? "on" : ""); }).join("") + '</div><div class="u-mt8">' + when() + "</div>") +
+        "<h2>期間</h2>" + Ui.card('<div class="fr2"><div><label class="f">始め</label><input type="date" data-pi="from" value="' + D.from + '" aria-label="始め"></div><div><label class="f">終わり' + (!D.to && due ? " " + Dates.md(due) : "") + '</label><input type="date" data-pi="to" value="' + D.to + '" aria-label="終わり"></div></div>') +
+        "<h2>目標</h2>" + Ui.card('<select data-pi="g" aria-label="目標">' + Ui.opts([["", "なし"]].concat(o.goals()), D.g) + "</select>" +
+          (D.g ? '<div class="u-mt8">' + seg("how", [["req", "達成の要件"], ["aid", "支え"]], D.how) + '</div><input type="text" class="u-mt8" data-pi="note" value="' + esc(D.note) + '" placeholder="どう役立つか" aria-label="どう役立つか">' +
+            (D.how === "req" ? '<label class="f">達成とみなす割合</label>' + seg("ln", [[1, "100%"], [.9, "90%"], [.8, "80%"]], D.ln) : "") : "")) +
+        "<h2>名前</h2>" + Ui.card('<input type="text" data-pi="name" value="' + esc(D.name) + '" placeholder="' + esc(o.name(D)) + '" aria-label="計画の名前">') +
+        "<h2>これから</h2>" + Ui.card(o.preview(D), "pv");
+    }
+    function done() { render(); o.change(); }
+    function blank() { var e = o.els()[0]; return e ? { el: e[0], amt: o.amt(e[0]) } : null; }
+    box.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-pf]"); if (!b || !D) return;
+      var p = b.getAttribute("data-pf").split(":"), a = p[0], i = +p[1], s = D.sets[i];
+      if (a === "kind") {
+        var was = D.kind; D.kind = p[1];
+        if (was !== "week" && D.kind === "week" && D.wd.every(function (v) { return v >= 0; })) D.wd = [-1, -1, -1, -1, -1, -1, -1];
+        if (was === "week" && D.kind !== "week") D.wd = D.wd.every(function (v) { return v < 0; }) ? [0, 0, 0, 0, 0, 0, 0] : D.wd.map(function (v) { return v < 0 ? -1 : 0; });
+        if (D.kind === "total") D.ln = 1; else if (was === "total") D.ln = .9;
+      }
+      else if (a === "wd") { var v = D.wd[i] + 1; D.wd[i] = v >= (D.kind === "week" ? D.sets.length : 1) ? -1 : v; }
+      else if (a === "n") D.n = i; else if (a === "how") D.how = p[1]; else if (a === "ln") D.ln = +p[1];
+      else if (a === "iadd") { var n = blank(); if (n) { var last = s.items.map(function (x) { return x.el; }), e = o.els().filter(function (x) { return last.indexOf(x[0]) < 0; })[0]; if (e) n = { el: e[0], amt: o.amt(e[0]) }; s.items.push(n); } }
+      else if (a === "idel") s.items.splice(+p[2], 1);
+      else if (a === "sadd") { var bl = blank(); D.sets.push({ items: bl ? [bl] : [] }); }
+      else if (a === "sdel") { D.sets.splice(i, 1); D.wd = D.wd.map(function (v) { return v === i ? -1 : v > i ? v - 1 : v; }); }
+      else if (a === "lib") libOpen = libOpen === i ? -1 : i;
+      else if (a === "put") { var l = o.lib().filter(function (x) { return x.id === p[2]; })[0]; if (l) { s.items = JSON.parse(JSON.stringify(l.items)); libOpen = -1; } }
+      else if (a === "save") o.libPut(JSON.parse(JSON.stringify(s.items))); else if (a === "ldel") o.libDel(p[1]);
+      done();
+    });
+    box.addEventListener("change", function (ev) {
+      var t = ev.target, k = t.getAttribute("data-pi"); if (!k || !D) return;
+      var p = k.split(":"), x = p.length > 2 ? D.sets[+p[1]].items[+p[2]] : null;
+      if (p[0] === "el") { x.el = t.value; x.amt = o.amt(t.value); done(); return; }
+      if (k === "g") { D.g = t.value; done(); return; }
+      if (p[0] === "amt") x.amt = Math.max(0, parseFloat(t.value) || 0);
+      else if (k === "from" || k === "to") D[k] = Dates.valid(t.value) ? t.value : ""; else D[k] = t.value.trim();
+      /* 文字の欄は、押そうとしたボタンが消えないよう、見通しと自動の名前だけを描き直す */
+      box.querySelector(".pv").innerHTML = o.preview(D); box.querySelector('[data-pi="name"]').placeholder = o.name(D); o.change();
+    });
+    function value() {
+      if (!D) return null;
+      var p = Plans.fix([D])[0], due = p.to || (p.g ? o.due(p.g) : "");
+      if (!D.from) return { err: "始めの日を選んでください" };
+      if (p.sets.some(function (s) { return !s.items.length; })) return { err: "やることを入れてください" };
+      if (p.wd.every(function (v) { return v < 0; })) return { err: "曜日を選んでください" };
+      if (p.kind === "total" && !due) return { err: "終わりの日を選んでください" };
+      if (due && due < p.from) return { err: "終わりが始めより前です" };
+      return { plan: p };
+    }
+    return { open: function (p) { D = JSON.parse(JSON.stringify(p)); libOpen = -1; render(); }, value: value, draft: function () { return D; }, render: render };
+  }
+  return { mount: mount };
+})();
+</script>
+<!-- /part:PlanForm -->
 <!-- part:FlowUI v202612251819 needs:Ui,Btn -->
 <style>
 /* FlowUI の見た目(部品の一部。他のアプリにそのまま移せる) */
@@ -1275,7 +1759,7 @@ window.Notifier = (function () {
 <!-- /part:Notifier -->
 <script>
 (function () {
-  var VER = "202612252228";
+  var VER = "202612260952";
   var KEY = "benkyo_data_v1";
   var S = null, memStore = null, storeOK = true;
   var UNITS = ["分", "問", "枚", "本", "科目"];
@@ -1293,21 +1777,17 @@ window.Notifier = (function () {
 
   function $(id) { return document.getElementById(id); }
   var esc = Ui.esc;
-  function p2(n) { return (n < 10 ? "0" : "") + n; }
-  function dstr(d) { return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
-  function shiftDay(s, k) { var a = s.split("-"); var d = new Date(+a[0], +a[1] - 1, +a[2]); d.setDate(d.getDate() + k); return dstr(d); }
-  function md(s) { var a = s.split("-"); return (+a[1]) + "/" + (+a[2]); }
+  var p2 = Dates.p2, dstr = Dates.str, shiftDay = Dates.shift, md = Dates.md, wdOf = Dates.wd, between = Dates.between, validDate = Dates.valid;
   function stamp() { var d = new Date(); return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + p2(d.getHours()) + p2(d.getMinutes()); }
-  function wdOf(s) { var a = s.split("-"); return new Date(+a[0], +a[1] - 1, +a[2]).getDay(); }
-  function between(a, b) { var x = a.split("-"), y = b.split("-"); return Math.round((Date.UTC(+y[0], +y[1] - 1, +y[2]) - Date.UTC(+x[0], +x[1] - 1, +x[2])) / 86400000); }
-  function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || ""); }
   function num(x) { var n = parseFloat(x); return isFinite(n) && n > 0 ? n : 0; }
   function fmt(n) { return Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1); }
 
+  var Rev = 0;   /* 記録が変わるたびに増える(計算の使い回しの目印) */
   function seed() {
     return { els: DEF.map(function (x, i) { return { id: "e" + (i + 1), name: x[0], unit: x[1], stims: x[2].slice() }; }), goals: [], links: { tanto: "", logic: LOGIC_URL, kian: "" }, linkInit: true, days: {} };
   }
   function fixS() {
+    Rev++;
     if (!Array.isArray(S.els)) S.els = [];
     if (!Array.isArray(S.goals)) S.goals = [];
     if (!S.links || typeof S.links !== "object") S.links = {};
@@ -1316,6 +1796,7 @@ window.Notifier = (function () {
     S.els.forEach(function (e) { if (!Array.isArray(e.stims)) e.stims = []; if (UNITS.indexOf(e.unit) < 0) e.unit = "分"; e.stale = +e.stale > 0 ? +e.stale : 0; e.cat = (e.cat === "desk" || e.cat === "active") ? e.cat : ""; });
     if (!S.tpl || typeof S.tpl !== "object" || Array.isArray(S.tpl)) S.tpl = {};
     for (var w = 0; w < 7; w++) { var tl = S.tpl[w]; S.tpl[w] = Array.isArray(tl) ? tl.filter(function (x) { return x && typeof x.el === "string" && +x.amt > 0; }).map(function (x) { return { el: x.el, amt: +x.amt }; }) : []; }
+    fixAims();
     var g0 = S.stage && typeof S.stage === "object" ? S.stage : {}, c0 = g0.cond && typeof g0.cond === "object" ? g0.cond : {};
     function nn(x) { x = parseFloat(x); return isFinite(x) && x >= 0 ? x : 0; }
     function gg(x) { x = parseFloat(x); return isFinite(x) && x > 0 ? x : 100; }
@@ -1344,8 +1825,23 @@ window.Notifier = (function () {
       var d = S.days[k];
       d.mood = +d.mood || 0; d.fat = +d.fat || 0; d.pomo = +d.pomo > 0 ? Math.floor(+d.pomo) : 0;
       ["plan", "act", "fr"].forEach(function (f) { if (!Array.isArray(d[f])) d[f] = []; });
+      ["fl", "sk"].forEach(function (f) { if (d[f] != null && !Array.isArray(d[f])) delete d[f]; });
       d.plan.forEach(function (p) { if (p.h != null) { var hh = +p.h; if (hh >= 0 && hh <= 23) p.h = Math.floor(hh); else delete p.h; } });
     });
+  }
+  /* 目標・計画・保存したセット・達成の控え・見直した日。前の版の「週の型」は、曜日ごとの計画に読み替える(元の欄は残す) */
+  function fixAims() {
+    var t = dstr(new Date());
+    if (!Array.isArray(S.plans)) {
+      var sets = [], wd = []; S.plans = [];
+      for (var w = 0; w < 7; w++) { var j = JSON.stringify(S.tpl[w]); if (!S.tpl[w].length) { wd.push(-1); continue; } if (sets.indexOf(j) < 0) sets.push(j); wd.push(sets.indexOf(j)); }
+      if (sets.length) S.plans = [{ id: "ptpl", name: "週の型", kind: "week", sets: sets.map(function (x) { return { items: JSON.parse(x) }; }), wd: wd, from: t, st: t, on: true }];
+    }
+    S.plans = Plans.fix(S.plans); S.tg = Goals.fix(S.tg);
+    S.sets = (Array.isArray(S.sets) ? S.sets : []).filter(function (x) { return x && x.id && Plans.items(x.items).length; }).map(function (x) { return { id: String(x.id), name: String(x.name || "セット"), items: Plans.items(x.items) }; });
+    var w0 = S.won && typeof S.won === "object" && !Array.isArray(S.won) ? S.won : {}; S.won = {};
+    Object.keys(w0).forEach(function (k) { var x = w0[k]; if (x && validDate(x.d)) { S.won[k] = { d: x.d, n: String(x.n || ""), lv: +x.lv || 0 }; if (x.m) S.won[k].m = 1; } });
+    S.rv = { at: S.rv && validDate(S.rv.at) ? S.rv.at : "" };
   }
   function load() {
     try {
@@ -1354,7 +1850,17 @@ window.Notifier = (function () {
     } catch (e) { storeOK = false; }
     return memStore || seed();
   }
+  /* アプリが自分で作った行(計画から出る今日の予定など)の保存。直した時刻を新しくしない=ほかの端末で手で直した方が勝つ */
+  function saveQuiet() {
+    var mt = DriveSync.stamps(S), now;
+    Aim.settle(); now = DriveSync.snap(S, SYNC_KEYS);
+    Object.keys(now.d).forEach(function (k) { if (!mt.d[k]) mt.d[k] = 1; });
+    if (snapPrev) snapPrev = now;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { memStore = S; }
+    Notifier.refresh();
+  }
   function saveNow() {
+    Rev++; Aim.settle();
     if (snapPrev) snapPrev = DriveSync.track(S, SYNC_KEYS, snapPrev);
     try { localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true; }
     catch (e) { storeOK = false; memStore = S; }
@@ -1389,7 +1895,7 @@ window.Notifier = (function () {
   /* 予定と実績の点: 予定の要素が全部量に届いた=done、一部=part、過去日で何もない=miss、これから=plan、予定なしで実績あり=done */
   function planState(date) {
     var d = S.days[date];
-    var plan = d ? d.plan : [], act = d ? d.act : [];
+    var plan = Sched.plan(date), act = d ? d.act : [];
     var anyAct = act.some(function (a) { return +a.amt > 0; });
     if (!plan.length) return anyAct ? "done" : "";
     var need = {};
@@ -1436,7 +1942,7 @@ window.Notifier = (function () {
   function progress(done, need) { var met = need > 0 && done >= need; return { pct: need > 0 ? Math.min(100, Math.round(done / need * 100)) : 0, met: met, tone: met ? "ok" : "", mark: met ? Btn.icon("check") + " " : "" }; }
 
   function renderPlan() {
-    var d = S.days[cur] || { plan: [], act: [], fr: [] }, h = "", tb = "", hh, rows = Task.planRows(d);
+    var d = { plan: Sched.plan(cur), act: S.days[cur] ? S.days[cur].act : [] }, h = "", tb = "", hh, rows = Task.planRows(d), now = dstr(new Date());
     for (hh = 5; hh <= 23; hh++) {
       var cls = "", cc = "";
       d.plan.forEach(function (p) { if (p.h === hh) { var c1 = catOf(p.el); if (c1 === "desk") cc = "desk"; else if (c1 === "active" && cc !== "desk") cc = "active"; } });
@@ -1446,7 +1952,7 @@ window.Notifier = (function () {
     $("tb").innerHTML = tb;
     rows.forEach(function (r) {
       var p = d.plan[r.i], warn = p.h != null && (p.h === 17 || p.h === 18) && catOf(p.el) === "desk", g = progress(r.done, r.amt), u = esc(elUnit(p.el));
-      h += Row.rw({ cls: warn ? "wn" : "", html: (p.h != null ? p.h + "時 " : "") + esc(Task.name(r)) + '<br><span class="rs ' + g.tone + '">' + g.mark + fmt(r.done) + " / " + fmt(r.amt) + u + "</span>" + Prog.bar(g.pct, { mt: 1, tone: g.tone }), acts: Btn.html("できた", { kind: "sub", size: "sm", attr: 'data-done="' + r.i + '"' }) + Btn.html(Btn.icon("trash"), { kind: "warn", size: "sm", icon: false, cls: "io", attr: 'data-del="plan:' + r.i + '" aria-label="消す"' }) });
+      h += Row.rw({ cls: warn ? "wn" : "", html: (p.h != null ? p.h + "時 " : "") + esc(Task.name(r)) + '<br><span class="rs ' + g.tone + '">' + g.mark + fmt(r.done) + " / " + fmt(r.amt) + u + "</span>" + (goalOfRow(r) ? '<span class="sub"> ・ ' + esc(goalOfRow(r).name) + "</span>" : "") + Prog.bar(g.pct, { mt: 1, tone: g.tone }), acts: (cur >= now && !r.done ? Btn.html("翌日", { kind: "sub", size: "sm", icon: "skip", attr: 'data-mv="' + r.i + '"' }) : "") + (r.ok ? "" : Btn.html(Btn.icon("check"), { kind: "sub", size: "sm", icon: false, cls: "io", attr: 'data-done="' + r.i + '" aria-label="できた"' })) + Btn.html(Btn.icon("trash"), { kind: "warn", size: "sm", icon: false, cls: "io", attr: 'data-del="plan:' + r.i + '" aria-label="消す"' }) });
     });
     $("planlist").innerHTML = h || Ui.empty("予定なし");
     h = "";
@@ -1481,7 +1987,6 @@ window.Notifier = (function () {
   }
 
   function renderAnal() {
-    Seg.set("anrange", "andays", anWeek ? 0 : anDays);
     Ui.show($("an-week"), anWeek); Ui.show($("an-more"), !anWeek);
     if (anWeek) { renderWeekly(); return; }
     var t = dstr(new Date()), from = shiftDay(t, -(anDays - 1));
@@ -1516,19 +2021,23 @@ window.Notifier = (function () {
     var h = "";
     S.els.forEach(function (e, i) {
       h += '<div class="el"><div class="elr"><input type="text" data-elname="' + i + '" value="' + esc(e.name) + '" aria-label="要素名"><select data-elunit="' + i + '" aria-label="単位">' + UNITS.map(function (u) { return Ui.opt(null, u, u === e.unit); }).join("") + '</select>' + Btn.html("消す", { kind: "warn", size: "sm", attr: 'data-eldel="' + i + '"' }) + '</div>' +
-        '<div class="el2"><input type="text" data-elstim="' + i + '" value="' + esc(e.stims.join(",")) + '" placeholder="刺激(カンマ区切り)" aria-label="刺激"><select data-elcat="' + i + '" aria-label="区分">' + Ui.opts(CATS, e.cat || "") + '</select></div><div class="el3"><input type="number" inputmode="numeric" data-goal="' + i + ':week" value="' + (goalOf(e.id, "week") || "") + '" placeholder="週の目標" aria-label="週の目標"><input type="number" inputmode="numeric" data-goal="' + i + ':month" value="' + (goalOf(e.id, "month") || "") + '" placeholder="月の目標" aria-label="月の目標"><input type="number" inputmode="numeric" data-stale="' + i + '" value="' + (e.stale || "") + '" placeholder="空き日数" aria-label="空き日数"></div></div>';
+        '<div class="el2"><input type="text" data-elstim="' + i + '" value="' + esc(e.stims.join(",")) + '" placeholder="刺激(カンマ区切り)" aria-label="刺激"><select data-elcat="' + i + '" aria-label="区分">' + Ui.opts(CATS, e.cat || "") + '</select></div><div class="el3"><input type="number" inputmode="numeric" data-stale="' + i + '" value="' + (e.stale || "") + '" placeholder="空き日数" aria-label="空き日数"></div></div>';
     });
     $("ellist").innerHTML = h;
-    elOptions($("tp-el"), $("tp-el").value); $("tp-un").textContent = elUnit($("tp-el").value);
-    renderTpl();
-    renderKg();
     renderLinks();
     renderImp();
   }
 
   /* 見えている画面だけを描く */
   function render(skipSet) {
+    renderNudge();
     if (tab === "home") renderHome();
+    else if (tab === "days") renderDays();
+    else if (tab === "next") renderNext();
+    else if (tab === "stat") renderStat();
+    else if (tab === "edit") renderEdit();
+    else if (tab === "review") renderReview();
+    else if (tab === "won") renderWon();
     else if (tab === "plan") { if (validDate(cur)) $("date").value = cur; renderCal(); renderPlan(); renderGcal(); }
     else if (tab === "past") renderPast();
     else if (tab === "anal") renderAnal();
@@ -1538,13 +2047,20 @@ window.Notifier = (function () {
     renderDock();
     Notifier.refresh();
   }
-  var NAV = { start: "home", flow: "home" };
+  /* 下のタブ=まとまり(予定・目標・実績)。まとまりの中の画面は、上の並びで切り替える */
+  var NAV = { start: "home", flow: "home", days: "g:plan", plan: "g:plan", next: "g:goal", stat: "g:goal", edit: "g:goal", goal: "g:goal", pf: "g:goal", review: "g:goal", won: "g:act", anal: "g:act" };
+  var SUB = { "g:plan": [["days", "数日"], ["plan", "1日"]], "g:goal": [["next", "次"], ["stat", "状況"], ["edit", "調整"]], "g:act": [["won", "達成"], ["anal0", "週"], ["anal7", "7日"], ["anal30", "30日"]] };
+  var FORM = { goal: 1, pf: 1, review: 1 };
   function showTab(t) {
+    if (SUB[t]) t = SUB[t][0][0];
+    if (/^anal./.test(t)) { anDays = +t.slice(4) || 7; anWeek = t === "anal0"; t = "anal"; }
     tab = t;
     if (t === "home" || t === "start") { cur = dstr(new Date()); viewAnchor = cur; }
     if (t !== "plan") PP.open = "";
-    ["home", "plan", "past", "start", "anal", "flow", "data", "set"].forEach(function (v) { $("view-" + v).classList.toggle("on", v === t); });
+    ["home", "days", "plan", "next", "stat", "edit", "goal", "pf", "review", "won", "past", "start", "anal", "flow", "data", "set"].forEach(function (v) { $("view-" + v).classList.toggle("on", v === t); });
     Array.prototype.forEach.call(document.querySelectorAll("nav.bot button"), function (bt) { var on = bt.getAttribute("data-tab") === (NAV[t] || t); bt.className = on ? "on" : ""; if (on) bt.setAttribute("aria-current", "page"); else bt.removeAttribute("aria-current"); });
+    var sb = !FORM[t] && SUB[NAV[t]]; Ui.show($("subseg"), !!sb);
+    if (sb) { $("subseg").innerHTML = Seg.html("tab", sb); Seg.set("subseg", "tab", t === "anal" ? "anal" + (anWeek ? 0 : anDays) : t); }
     if (t === "flow" && FL) FL.render();
     render();
     try { window.scrollTo(0, 0); } catch (e) {}
@@ -1573,7 +2089,7 @@ window.Notifier = (function () {
     try { d = JSON.parse(String(text).replace(/^﻿/, "")); } catch (e) { d = null; }
     if (!d || !Array.isArray(d.els) || !d.days || typeof d.days !== "object" || Array.isArray(d.days)) { say("msg2", "このファイルは読み込めません", true); return; }
     if (!window.confirm("今のデータを、このバックアップで置き換えます。")) { say("msg2", "取りやめました", false); return; }
-    S = d; fixS(); saveNow(); render(); say("msg2", "バックアップを読み込みました", false);
+    S = d; fixS(); saveNow(); Sched.fill(); render(); say("msg2", "バックアップを読み込みました", false);
   }
 
   /* 計画の要素(区分つき)と初期の目標・週の型。同じ名前の要素があればそれを使う */
@@ -1588,20 +2104,28 @@ window.Notifier = (function () {
     });
     if (!goalOf(ids[1], "week")) setGoal(ids[1], "week", 6);
     if (!goalOf(ids[2], "week")) setGoal(ids[2], "week", 2);
-    var empty = true; for (var w = 0; w < 7; w++) if (S.tpl[w].length) empty = false;
-    if (empty) { S.tpl[1] = [{ el: ids[2], amt: 2 }]; [2, 3, 4, 5, 6, 0].forEach(function (k) { S.tpl[k] = [{ el: ids[1], amt: 1 }]; }); }
+    if (!S.plans.length) { var t = dstr(new Date()); S.plans = Plans.fix([{ id: newId("p"), name: "週の型", kind: "week", sets: [{ items: [{ el: ids[1], amt: 1 }] }, { items: [{ el: ids[2], amt: 2 }] }], wd: [0, 1, 0, 0, 0, 0, 0], from: t, st: t }]); }
     return ids;
   }
   /* ダミー(見本)。すでに記録のある日は上書きしない */
   function putDummy() {
     S.demo = true;
-    var ids = ensurePlanEls(), t = dstr(new Date());
+    var none = !S.plans.length, ids = ensurePlanEls(), t = dstr(new Date()), wp = none ? S.plans[0] : null, ep = null;
+    if (none) {
+      var s0 = shiftDay(t, -13), a = newId("g");
+      wp.from = s0; wp.g = a + "2"; wp.note = "書ききる力";
+      ep = { id: newId("p") + "e", name: "", g: a + "3", how: "req", kind: "daily", sets: [{ items: [{ el: ids[0], amt: 3 }] }], wd: [0, 0, 0, 0, 0, 0, 0], from: s0, to: shiftDay(t, 16), st: t, ln: .9 };
+      S.plans = Plans.fix([wp, ep]);
+      if (!S.tg.length) S.tg = Goals.fix([{ id: a, lv: 3, name: "論文式試験に合格(見本)", from: s0, due: shiftDay(t, 200) }, { id: a + "1", lv: 2, up: a, name: "過去問を一周", from: s0, due: shiftDay(t, 75) },
+        { id: a + "2", lv: 1, up: a + "1", name: "憲法と民法を10年分", from: s0, due: shiftDay(t, 30), chk: [{ id: "c1", k: "n", sj: "憲法", n: 10 }, { id: "c2", k: "n", sj: "民法", n: 10 }] },
+        { id: a + "3", lv: 1, up: a + "1", name: "カードの編集を終える", from: s0, due: shiftDay(t, 16), chk: [] }, { id: a + "4", lv: 2, up: a, name: "答案の型を固める", from: s0, due: shiftDay(t, 120), chk: [{ id: "c3", k: "t", text: "三段論法の型を1枚にまとめる", d: "" }] }]);
+    }
     for (var o = -13; o <= 0; o++) {
       var ds = shiftDay(t, o);
       if (S.days[ds]) continue;
-      var v = Math.abs(o), w = wdOf(ds), tl = S.tpl[w] || [];
-      var plan = tl.map(function (x, i) { var q = { el: x.el, amt: x.amt }; if (i === 0) q.h = (o === -2) ? 17 : 9; return q; });
-      plan.push({ el: ids[0], amt: 3, h: 15 });
+      var v = Math.abs(o), w = wdOf(ds);
+      var plan = [w === 1 ? { el: ids[2], amt: 2, h: 9 } : { el: ids[1], amt: 1, h: o === -2 ? 17 : 9 }, { el: ids[0], amt: 3, h: 15 }];
+      if (none) { plan[0].pl = wp.id; plan[0].st = w === 1 ? 1 : 0; plan[1].pl = ep.id; plan[1].st = 0; }
       var act = [];
       if (o < 0) {
         if (w === 1) act.push({ el: ids[2], amt: v % 3 === 0 ? 1 : 2, stim: v % 2 ? "初見" : "復習" });
@@ -1615,6 +2139,7 @@ window.Notifier = (function () {
       if (o === -3) fr.push({ el: ids[1], heavy: 2, conf: 4, time: 2, first: "条文を開く", tips: ["そのまま始める"] });
       if (o === 0) fr.push({ el: ids[1], heavy: 4, conf: 2, time: 0, first: "", tips: ["分割する", "最初の1手を入れる", "最小版にする"] });
       S.days[ds] = { mood: o === 0 ? 0 : 2 + v % 4, fat: o === 0 ? 0 : 1 + (v + 1) % 4, pomo: o === -5 ? 0 : o < 0 ? 3 + v % 4 : 2, plan: plan, act: act, fr: fr };
+      if (none) S.days[ds].fl = [wp.id, ep.id];
     }
     if (!S.stage.s1e && !S.stage.s1m) { S.stage.s1e = 30; S.stage.s1m = 10; }
     if (!S.kp.rows.length) {
@@ -1721,6 +2246,9 @@ window.Notifier = (function () {
     function avg(a) { return a.length ? (a.reduce(function (x, y) { return x + y; }, 0) / a.length).toFixed(1) : "なし"; }
     L.push("モチベの平均: " + avg(ms) + " / 精神的疲労の平均: " + avg(fs));
     L.push("区分ごと(期間内): " + [["desk", "デスク"], ["active", "アクティブ"], ["", "未設定"]].map(function (c) { return c[1] + " " + sumByUnit(c[0], dates[0], t); }).join(" / ") + " / ポモ " + pomoIn(dates[0], t));
+    var ev = Aim.ev();
+    if (S.tg.length) L.push("目標: " + Goals.flat(S.tg).map(function (x) { return Goals.LV[x.g.lv] + "「" + x.g.name + "」" + (x.g.due ? "期限 " + md(x.g.due) + " " : "") + Math.round(ev[x.g.id].pct) + "%"; }).join(" / "));
+    if (S.plans.length) L.push("計画: " + S.plans.map(function (p) { var q = Aim.prog(p); return q.name + "(" + Sched.when(p) + ")" + (q.val ? " " + q.val : "") + (p.on ? "" : " 休み中"); }).join(" / "));
     var sg = S.stage;
     L.push("段階: 段階" + sg.cur + " 重要度1の編集 " + fmt(sg.s1e) + "/" + fmt(sg.s1eg) + " 覚えかけ以上 " + fmt(sg.s1m) + "/" + fmt(sg.s1mg));
     L.push("");
@@ -2129,22 +2657,8 @@ window.Notifier = (function () {
     if ($("smix")) Ui.show($("smix"), st.s1m >= st.s1mg);
   }
 
-  /* 週の型 */
-  var WDN = ["日", "月", "火", "水", "木", "金", "土"];
-  function renderTpl() {
-    var h = "";
-    [1, 2, 3, 4, 5, 6, 0].forEach(function (w) {
-      S.tpl[w].forEach(function (x, i) {
-        h += Row.rw({ html: "<b>" + WDN[w] + "</b> " + esc(elName(x.el)) + " " + fmt(+x.amt) + esc(elUnit(x.el)), acts: Btn.html("消す", { kind: "warn", size: "sm", attr: 'data-tpldel="' + w + ":" + i + '"' }) });
-      });
-    });
-    $("tpllist").innerHTML = h || Ui.empty("型なし");
-  }
-
-
-
   /* ドライブ同期(部品 GAuth・DriveSync を使う)。直した時刻を欄ごとに持ち、新しい方を取り込む */
-  var SYNC_KEYS = ["els", "goals", "links", "tpl", "stage", "kg", "flows", "kp", "imp", "bimp", "gcalId"];
+  var SYNC_KEYS = ["tg", "plans", "sets", "won", "rv", "els", "goals", "links", "tpl", "stage", "kg", "flows", "kp", "imp", "bimp", "gcalId"];
   var SYNC = { folder: "accomplish_sync", file: "accomplish_data.json", backup: "accomplish_data_前回.json", app: "accomplish", sum: "学習の要約.json", tsum: "tanto_study_summary.json", kp: "起案の進み_自動.csv" };
   var AT_KEY = "accomplish_sync_at", DS_KEY = "accomplish_lsum_drive", LS_KEY = "lc_study_summary_v1", TS_KEY = "tt_study_summary_v1", TD_KEY = "accomplish_tsum_drive";
   var snapPrev = null, syncing = false;
@@ -2169,6 +2683,7 @@ window.Notifier = (function () {
     var mine = S.els.slice(), n = DriveSync.merge(S, r, SYNC_KEYS); fixS();
     var used = {};
     Object.keys(S.days).forEach(function (k) { var d = S.days[k]; d.plan.concat(d.act, d.fr).forEach(function (y) { used[y.el] = 1; }); });
+    S.plans.forEach(function (p) { p.sets.forEach(function (s) { s.items.forEach(function (y) { used[y.el] = 1; }); }); });
     mine.concat(r.els).forEach(function (e) { if (e && used[e.id] && !elById(e.id)) S.els.push(e); });
     fixS();
     return n;
@@ -2195,7 +2710,7 @@ window.Notifier = (function () {
       if (sm && sm.app === "logic_chart-summary") lsSet(DS_KEY, JSON.stringify(sm));
       if (isTsum(res.extra[SYNC.tsum])) lsSet(TD_KEY, JSON.stringify(res.extra[SYNC.tsum]));
       Src.keep(); kpAuto(res.extra[SYNC.kp]);
-      snapPrev = DriveSync.snap(S, SYNC_KEYS); lsSet(KEY, JSON.stringify(S)); lsSet(AT_KEY, stamp());
+      snapPrev = DriveSync.snap(S, SYNC_KEYS); lsSet(KEY, JSON.stringify(S)); lsSet(AT_KEY, stamp()); Sched.fill();
       render(); renderSync();
       if (!quiet) Toast.show("同期しました", { ok: true });
     }, function (e) {
@@ -2293,11 +2808,11 @@ window.Notifier = (function () {
       if (!GCal.ready(false) && (!x || x.err)) h += Btn.html("カレンダーを読み込む", { kind: "sub", size: "sm", icon: "cal", attr: 'data-gcal="read"' });
     }
     box.innerHTML = h; Ui.show(box, !!h);
-    var d = S.days[cur];
-    Ui.show($("gcal-put"), lsGet(GW_KEY) === "1" && GAuth.ok() && !!d && d.plan.length > 0);
+    Ui.show($("gcal-put"), lsGet(GW_KEY) === "1" && GAuth.ok() && Sched.plan(cur).length > 0);
     if (on) calRead(date, false);
   }
   function calPut() {
+    Sched.open(cur);
     var d = S.days[cur], date = cur;
     if (!d || !d.plan.length) return;
     var items = d.plan.map(function (p) { var u = elUnit(p.el); return { title: Task.name({ el: p.el, rev: p.rev, kp: p.kp, nw: p.nw, sj: p.sj }) + " " + fmt(+p.amt) + u, hour: p.h == null ? null : p.h, minutes: u === "分" ? +p.amt : +p.per > 0 ? Math.max(5, Math.round(p.amt * p.per)) : 60 }; });
@@ -2337,17 +2852,7 @@ window.Notifier = (function () {
     /* 予定の各行に、その日の実績を割り当てる(同じ年度の起案どうしを先に合わせる) */
     planRows: function (d) {
       if (!d) { var none = []; none.more = []; return none; }
-      var acts = d.act.map(function (a) { return { el: a.el, kp: a.kp || "", rev: a.rev || "", tool: a.tool || "", left: +a.amt || 0 }; });
-      var rows = d.plan.map(function (p, i) { return { i: i, el: p.el, amt: +p.amt || 0, done: 0, tool: Task.toolOf(p.el), rev: p.rev || "", kp: p.kp || "", sj: p.sj || "", nw: p.nw ? 1 : 0, h: p.h, per: p.per }; });
-      [true, false].forEach(function (same) {
-        rows.forEach(function (r) { acts.forEach(function (a) {
-          if (a.el !== r.el || a.left <= 0 || (same && (!r.kp || a.kp !== r.kp))) return;
-          var n = Math.min(a.left, r.amt - r.done); if (n > 0) { a.left -= n; r.done += n; }
-        }); });
-      });
-      rows.forEach(function (r) { r.ok = r.amt > 0 && r.done >= r.amt; });
-      rows.more = acts.filter(function (a) { return a.left > 0; });
-      return rows;
+      return Records.alloc(d.plan.map(function (p, i) { return { i: i, el: p.el, amt: +p.amt || 0, done: 0, tool: Task.toolOf(p.el), rev: p.rev || "", kp: p.kp || "", sj: p.sj || "", nw: p.nw ? 1 : 0, h: p.h, per: p.per, pl: p.pl || "", g: p.g || "", st: +p.st || 0 }; }), d.act);
     },
     /* 予定に無いもの: 論証の復習・短答の復習・過去問の起案 */
     extra: function (rows) {
@@ -2357,7 +2862,8 @@ window.Notifier = (function () {
       function put(tool, x) { var e = Task.elOf(tool, false); x.tool = tool; x.i = -1; x.done = 0; x.el = e ? e.id : ""; out.push(x); }
       if (l.due > 0 && !has("L")) put("L", { rev: "L", amt: l.due, unit: "枚" });
       if (t.weak > 0 && !has("T")) put("T", { rev: "T", amt: Math.min(T_ONCE, t.weak), unit: t.unit });
-      if (!has("K")) { var n = Past.next(1, [])[0]; if (n) put("K", { amt: 1, unit: "本", kp: n }); }
+      var ek = Task.elOf("K", false);
+      if (!has("K") && !(ek && S.plans.some(function (p) { return p.on && Plans.has(p, ek.id); }))) { var n = Past.next(1, [])[0]; if (n) put("K", { amt: 1, unit: "本", kp: n }); }
       return out;
     },
     key: function (x) { return x.i >= 0 ? "p" + x.i : "x" + x.tool; }
@@ -2428,6 +2934,9 @@ window.Notifier = (function () {
     marks: function () {
       var m = {}, lk = Past.lkeys();
       S.kp.rows.forEach(function (r) { m[r[0] + "|" + r[1]] = { k: r[2], r: r[3] }; });
+      /* ロジックチャートの要約の年度別。取り込んだ表より新しければそちら、古ければ表に無い年度だけ */
+      var o = lsum(), g = o && o["過去問の進み"], ys = g && Array.isArray(g["年度別"]) ? g["年度別"] : [], nw = ys.length > 0 && lsumHasKian();
+      ys.forEach(function (x) { if (!x) return; var s = fullSubj(x["科目"]), y = kpYear(x["年度"]), k = s + "|" + y; if (KP_SUBJ.indexOf(s) >= 0 && kpYears(s).indexOf(y) >= 0 && (nw || !m[k])) m[k] = { k: +x["起案"] ? 1 : 0, r: +x["論証"] ? 1 : 0 }; });
       Object.keys(lk).forEach(function (k) { (m[k] || (m[k] = { k: 0, r: 0 })).k = lk[k]; });
       Object.keys(S.days).forEach(function (ds) { S.days[ds].act.forEach(function (a) { if (a.kp && +a.amt > 0) (m[a.kp] || (m[a.kp] = { k: 0, r: 0 })).k = 1; }); });
       return m;
@@ -2472,6 +2981,407 @@ window.Notifier = (function () {
       }));
   }
 
+  /* ===== 目標・計画・実績をつなぐ所(計算は部品 Goals・Plans・Records、画面は部品 GoalTree・GoalForm・PlanForm・DayList) ===== */
+  function newId(c) { return c + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+  /* 記録が変わるまで、前に計算したものを使う */
+  var memos = {};
+  function memo(k, f) { var o = lsum(), key = Rev + "|" + dstr(new Date()) + "|" + (o ? o.updated : ""), m = memos[k]; if (!m || m.key !== key) m = memos[k] = { key: key, v: f() }; return m.v; }
+
+  /* 計画 → 日ごとの予定。今日までの分は記録の中に行を作り、明日からは計算だけで見せる(手で直した日は行を作る) */
+  var Sched = {
+    to: function (p) { var g = p.g ? Goals.by(S.tg, p.g) : null; return p.to || (g ? g.due : ""); },
+    items: function (it) { return it.map(function (x) { return elName(x.el) + " " + fmt(x.amt) + elUnit(x.el); }).join("・"); },
+    name: function (p) { return p.name || (p.sets[0] && p.sets[0].items.length ? p.sets.slice(0, Plans.multi(p.kind) ? 2 : 1).map(function (s) { return Sched.items(s.items.slice(0, 2)); }).join(" / ") : "計画"); },
+    when: function (p) {
+      var on = [1, 2, 3, 4, 5, 6, 0].filter(function (w) { return p.wd[w] >= 0; }), to = Sched.to(p), k = p.kind, d = on.length === 7 ? "毎日" : on.map(function (w) { return WD[w]; }).join("");
+      return (k === "count" ? "週" + p.n + "回" : k === "rot" ? d + " 順番に" : k === "total" ? "合計を割る" + (on.length === 7 ? "" : " " + d) : d) + (to ? " ・ " + md(to) + "まで" : "");
+    },
+    /* だれの分か: 予定の行に付いた計画。無ければ、その日に動いていて同じ要素を持つ最初の計画 */
+    credits: function () {
+      return memo("cred", function () {
+        var by = {}, one = {}, t = dstr(new Date());
+        S.plans.forEach(function (p) { by[p.id] = {}; });
+        Object.keys(S.days).sort().forEach(function (ds) {
+          if (ds > t) return;
+          var rows = Task.planRows(S.days[ds]);
+          function owner(el) { for (var i = 0; i < S.plans.length; i++) { var p = S.plans[i]; if (Plans.has(p, el) && Plans.active(p, ds, Sched.to(p))) return p.id; } return ""; }
+          function put(id, el, n) { if (id) (by[id][el] || (by[id][el] = [])).push([ds, n]); }
+          rows.forEach(function (r) {
+            var id = r.pl && by[r.pl] ? r.pl : "";
+            if (r.g) { var o = one[r.g] || (one[r.g] = { n: 0, ok: 0 }); o.n++; if (r.ok) o.ok++; }
+            if (r.done > 0) put(id || owner(r.el), r.el, r.done);
+          });
+          rows.more.forEach(function (a) { put(owner(a.el), a.el, a.left); });
+        });
+        return { by: by, one: one };
+      });
+    },
+    /* その日より前に済んだ分。ahead は「今日の分は全部終える」とみる */
+    hist: function (p, date, ahead) {
+      var c = Sched.credits().by[p.id] || {}, sun = shiftDay(date, -wdOf(date)), t = dstr(new Date()), o = { done: {}, week: 0, next: 0 }, days = {};
+      Object.keys(c).forEach(function (el) { c[el].forEach(function (x) { if (x[0] >= date) return; o.done[el] = (o.done[el] || 0) + x[1]; if (x[0] >= sun) days[x[0]] = 1; }); });
+      if (ahead) Task.planRows(S.days[t]).forEach(function (r) { if (r.pl !== p.id) return; o.done[r.el] = (o.done[r.el] || 0) + r.amt - r.done; if (t >= sun) days[t] = 1; });
+      o.week = Object.keys(days).length;
+      if (p.kind === "rot") Object.keys(S.days).filter(function (k) { return k < date && k <= t; }).sort().reverse().some(function (k) {
+        var rs = Task.planRows(S.days[k]).filter(function (r) { return r.pl === p.id; }); if (!rs.length) return false;
+        o.next = rs[0].st + (Records.ok(rs) || (ahead && k === t) ? 1 : 0); return true;
+      });
+      return o;
+    },
+    /* 計画の1日分を、予定の行にする。起案は1本ずつ、年度も決める */
+    rows: function (p, x, skip, pick) {
+      var o = [], sk = (S.days[x.date] && S.days[x.date].sk) || [];
+      x.items.forEach(function (it) {
+        if (!elById(it.el) || sk.indexOf(p.id + "|" + it.el) >= 0) return;
+        if (Task.toolOf(it.el) === "K" && elUnit(it.el) !== "分" && it.amt <= 5 && it.amt % 1 === 0) {
+          var nx = pick ? Past.next(it.amt, skip) : [];
+          for (var i = 0; i < it.amt; i++) { var r = { el: it.el, amt: 1, pl: p.id, st: x.set }; if (nx[i]) { r.kp = nx[i]; skip.push(nx[i]); } o.push(r); }
+        } else o.push({ el: it.el, amt: it.amt, pl: p.id, st: x.set });
+      });
+      return o;
+    },
+    put: function (p, x, pick) {
+      var d = day(true, x.date), old = d.plan.filter(function (r) { return r.pl === p.id; });
+      Sched.rows(p, x, d.plan.map(function (r) { return r.kp; }).filter(Boolean), pick).forEach(function (r) {
+        for (var i = 0; i < old.length; i++) if (old[i].el === r.el) { old[i].amt = r.amt; old.splice(i, 1); return; }
+        d.plan.push(r);
+      });
+      d.fl = (d.fl || []).concat([p.id]);
+    },
+    /* 今日までの予定を作る(開かなかった日も、14日前まで。やっていなければ達成できなかった日になる) */
+    fill: function () {
+      var t = dstr(new Date()), ch = false;
+      S.plans.forEach(function (p) {
+        if (!p.on) return;
+        for (var d = [p.from, p.st, shiftDay(t, -13)].sort().pop(); d <= t; d = shiftDay(d, 1)) {
+          if (S.days[d] && (S.days[d].fl || []).indexOf(p.id) >= 0) continue;
+          var x = Plans.run(p, d, d, Sched.to(p), Sched.hist(p, d))[0]; if (!x) continue;
+          Sched.put(p, x, d === t); Rev++; ch = true;
+        }
+      });
+      if (ch) saveQuiet();
+    },
+    /* 明日からの予定(計算だけ) */
+    virt: function (date) {
+      var t = dstr(new Date()); if (date <= t) return [];
+      var H = Math.ceil(between(t, date) / 45) * 45; if (H > 405) return [];
+      return memo("virt" + H, function () {
+        var m = {}, list = [], skip = [], t1 = shiftDay(t, 1);
+        S.plans.forEach(function (p, i) {
+          if (!p.on) return;
+          Plans.run(p, p.st > t1 ? p.st : t1, shiftDay(t, H), Sched.to(p), Sched.hist(p, t1, true)).forEach(function (x) { var d = S.days[x.date]; if (!d || (d.fl || []).indexOf(p.id) < 0) list.push([x, p, i]); });
+        });
+        Object.keys(S.days).forEach(function (k) { if (k >= t) S.days[k].plan.forEach(function (r) { if (r.kp) skip.push(r.kp); }); });
+        list.sort(function (a, b) { return a[0].date < b[0].date ? -1 : a[0].date > b[0].date ? 1 : a[2] - b[2]; });
+        list.forEach(function (y) { var k = y[0].date; m[k] = (m[k] || []).concat(Sched.rows(y[1], y[0], skip, between(t, k) <= 14)); });
+        return m;
+      })[date] || [];
+    },
+    plan: function (date) { var d = S.days[date]; return (d ? d.plan : []).concat(Sched.virt(date)); },
+    /* 先の日を手で直すとき: 計算だけの行を、記録の行にする(並びは同じ) */
+    open: function (date) {
+      var v = Sched.virt(date); if (!v.length) return;
+      var d = day(true, date), ids = d.fl || [];
+      v.forEach(function (r) { d.plan.push(r); if (ids.indexOf(r.pl) < 0) ids = ids.concat([r.pl]); });
+      d.fl = ids; Rev++;
+    },
+    /* 計画を変えたとき: 今日から先の、まだやっていない行を外して作り直す */
+    renew: function (id) {
+      var t = dstr(new Date());
+      Object.keys(S.days).forEach(function (k) {
+        var d = S.days[k]; if (k < t || !d.fl || d.fl.indexOf(id) < 0) return;
+        var rows = Task.planRows(d);
+        d.plan = d.plan.filter(function (r, i) { return r.pl !== id || rows[i].done > 0; });
+        d.fl = d.fl.filter(function (x) { return x !== id; });
+        if (d.sk) d.sk = d.sk.filter(function (x) { return x.split("|")[0] !== id; });
+      });
+      saveNow(); Sched.fill();
+    },
+    set: function (list, id) { S.plans = Plans.fix(list); Sched.renew(id); },
+    /* 最近の予定の日(7回分)に、できたか */
+    hits: function (p) {
+      var t = dstr(new Date()), o = [];
+      Object.keys(S.days).filter(function (k) { return k <= t && k > shiftDay(t, -60); }).sort().reverse().some(function (k) {
+        if ((S.days[k].fl || []).indexOf(p.id) < 0) return false;
+        var rs = Task.planRows(S.days[k]).filter(function (r) { return r.pl === p.id; }); if (!rs.length) return false;
+        if (k === t && !Records.ok(rs)) return false;
+        o.unshift({ d: k, ok: Records.ok(rs) ? 1 : 0 }); return o.length >= 7;
+      });
+      return o;
+    },
+    /* 1日の重さ(分)。これから14日の、予定のある日の平均 */
+    load: function (runs) { var m = {}, s = 0; runs.forEach(function (x) { x.items.forEach(function (i) { var v = i.amt * perOf(i.el, Task.toolOf(i.el)); m[x.date] = (m[x.date] || 0) + v; s += v; }); }); var n = Object.keys(m).length; return n ? s / n : 0; }
+  };
+  function dayRows(date) { return Task.planRows({ plan: Sched.plan(date), act: S.days[date] ? S.days[date].act : [] }); }
+  function goalOfRow(r) { var p = r.pl ? Plans.by(S.plans, r.pl) : null; return Goals.by(S.tg, r.g || (p ? p.g : "")); }
+
+  /* 目標の達成の見積もり。達成した日は S.won に控える(目標を消しても残る) */
+  var Aim = {
+    count: function (sj) { var n = 0; Past.counts().forEach(function (c) { if (!sj || c.s === sj) n += c.k; }); return n; },
+    /* 計画の進み: 期限のある計画は必要な量に対して、無い計画は最近できた割合 */
+    prog: function (p) {
+      return memo("prog", function () {
+        var o = {}, t = dstr(new Date());
+        S.plans.forEach(function (q) {
+          var to = Sched.to(q), nd = Plans.need(q, to), c = Sched.credits().by[q.id] || {}, h = Sched.hits(q), ks = nd ? Object.keys(nd).filter(function (k) { return nd[k] > 0; }) : [], s = 0, ok = ks.length > 0, x;
+          if (!ks.length) { x = h.length ? h.reduce(function (a, b) { return a + b.ok; }, 0) / h.length * 100 : 0; o[q.id] = { id: q.id, name: Sched.name(q), open: true, pct: x, ok: false, hits: h, val: h.length ? Math.round(x) + "%" : "" }; return; }
+          var dn = ks.map(function (k) { var n = 0; (c[k] || []).forEach(function (y) { n += y[1]; }); s += Math.min(1, n / nd[k]); if (n < nd[k] * q.ln - 1e-9) ok = false; return n; });
+          o[q.id] = { id: q.id, name: Sched.name(q), pct: s / ks.length * 100, ok: ok, hits: h, over: !ok && to < t, val: ks.length === 1 ? fmt(dn[0]) + "/" + fmt(nd[ks[0]]) + elUnit(ks[0]) : Math.floor(s / ks.length * 100) + "%" };
+        });
+        return o;
+      })[p.id];
+    },
+    ev: function () {
+      return memo("ev", function () {
+        return Goals.evalAll(S.tg, { count: Aim.count, won: S.won, plans: function (id) { return S.plans.filter(function (p) { return p.g === id && p.how === "req"; }).map(Aim.prog).filter(function (x) { return !x.open; }); } });
+      });
+    },
+    settle: function () {
+      var t = dstr(new Date()), ch = false, e = Aim.ev();
+      function put(k, all, n, lv) {
+        var w = S.won[k];
+        if (!w && all) { S.won[k] = { d: t, n: n, lv: lv }; ch = true; }
+        else if (w && !w.m && w.d === t && !all) { delete S.won[k]; ch = true; }
+      }
+      S.tg.forEach(function (g) { put(g.id, e[g.id].all, g.name, g.lv); });
+      S.plans.forEach(function (p) { var x = Aim.prog(p); put("p:" + p.id, x.ok, x.name, 0); });
+      if (ch) Rev++;
+    },
+    misses: function () { return memo("miss", function () { return Records.misses(dayRows, dstr(new Date()), S.rv.at, 14); }); },
+    /* 目標を選ぶ欄の並び(入れ子の順) */
+    opts: function (min) { return Goals.flat(S.tg).filter(function (x) { return x.g.lv > (min || 0); }).map(function (x) { return [x.g.id, new Array(x.depth + 1).join("　") + Goals.LV[x.g.lv] + " " + x.g.name]; }); },
+    meta: function (g, x, pc) {
+      var a = [];
+      if (S.won[g.id]) return "達成 " + md(S.won[g.id].d);
+      if (g.due) a.push(md(g.due) + " ・ " + (pc.left < 0 ? -pc.left + "日過ぎ" : pc.left === 0 ? "今日まで" : "あと" + pc.left + "日")); else a.push("時期なし");
+      if (pc.st === "late") a.push("遅れ " + Math.round(pc.exp - x.pct) + "%");
+      return a.join(" ・ ");
+    },
+    lines: function (g, act) {
+      var x = Aim.ev()[g.id], one = Sched.credits().one[g.id], o = [];
+      if (!act) x.reqs.forEach(function (r) { if (r.k === "t" || r.k === "n") o.push({ name: r.name, val: r.val, ok: r.ok, icon: r.k === "n" ? "grid" : "list" }); });
+      S.plans.forEach(function (p) { if (p.g === g.id) o.push(Aim.pline(p, act)); });
+      if (one && !act) o.push({ name: "1日だけの予定", val: one.ok + "/" + one.n, icon: "cal" });
+      return o;
+    },
+    pline: function (p, act) {
+      var x = Aim.prog(p);
+      return { name: x.name, sub: [Sched.when(p), p.how === "aid" && p.g ? "支え" : "", p.note, !p.on ? "休み中" : x.over ? "届かず" : ""].filter(Boolean).join(" ・ "), val: x.val, ok: x.ok, icon: "cal", hits: x.hits.map(function (h) { return h.ok; }), stop: !p.on, attr: act ? 'data-pl="' + p.id + '"' : "" };
+    },
+    node: function (g, depth, o) {
+      var x = Aim.ev()[g.id], pc = Goals.pace(g, x.pct, dstr(new Date())), u = Goals.by(S.tg, g.up), late = o.act && u && u.due && g.due > u.due;
+      return { lv: g.lv, depth: depth, name: g.name, meta: Aim.meta(g, x, pc) + (late ? " ・ 上の目標より後" : ""), tone: x.ok ? "ok" : late || pc.st === "over" ? "over" : pc.st === "late" ? "late" : "", pct: x.pct, ok: x.ok, attr: o.attr, side: o.side, lines: o.lines, more: o.more };
+    }
+  };
+
+  /* ----- 予定・数日 ----- */
+  function renderDays() {
+    var t = dstr(new Date()), a = [];
+    for (var i = 0; i < 7; i++) {
+      var ds = shiftDay(t, i), rows = dayRows(ds), min = 0;
+      rows.forEach(function (r) { min += r.amt * (r.per || perOf(r.el, r.tool)); });
+      a.push({ key: ds, today: !i, label: (i === 0 ? "今日 " : i === 1 ? "明日 " : "") + md(ds) + "(" + WD[wdOf(ds)] + ")", sum: rows.length ? rows.length + "件 ・ " + hm(min) : "予定なし",
+        flags: S.tg.filter(function (g) { return g.due === ds && !S.won[g.id]; }).map(function (g) { return Goals.LV[g.lv] + "目標の期限 " + g.name; }),
+        rows: rows.map(function (r) { var g = goalOfRow(r); return { name: (r.h != null ? r.h + "時 " : "") + Task.name(r), sub: g ? g.name : "", amt: fmt(r.amt) + Task.unit(r), ok: r.ok }; }) });
+    }
+    $("daysbox").innerHTML = DayList.html(a);
+  }
+  /* ----- 目標・次 ----- */
+  function nextGoals() { return Goals.next(S.tg, Aim.ev()); }
+  function renderNext() {
+    var l = nextGoals(), g = l[0], h = "";
+    if (!g) h = Ui.card(Ui.empty(S.tg.length ? "全部達成" : "目標なし"));
+    else {
+      var pc = Goals.pace(g, Aim.ev()[g.id].pct, dstr(new Date()));
+      h = '<div class="nx">' + (pc.left == null ? "" : "<b>" + (pc.left < 0 ? -pc.left + "日過ぎ" : pc.left === 0 ? "今日まで" : "あと" + pc.left + "日") + "</b>") + "</div>" + GoalTree.html([Aim.node(g, 0, { lines: Aim.lines(g) })]);
+      var up = Goals.path(S.tg, g.id);
+      if (up.length) h += "<h2>この先</h2>" + GoalTree.html(up.map(function (u) { return Aim.node(u, 0, {}); }));
+      if (l.length > 1) h += "<h2>その次</h2>" + GoalTree.html(l.slice(1, 4).map(function (u) { return Aim.node(u, 0, {}); }));
+    }
+    $("nextbox").innerHTML = h;
+  }
+  /* 次の目標のための、今日のまだの予定 */
+  function nextRow() { var g = nextGoals()[0]; return g ? homeState().rows.filter(function (r) { var x = goalOfRow(r); return !r.ok && x && x.id === g.id; })[0] || null : null; }
+  /* ----- 目標・状況 ----- */
+  var stOpen = {};
+  function renderStat() {
+    var ev = Aim.ev(), n = { 1: [0, 0], 2: [0, 0], 3: [0, 0] }, h = "", free = S.plans.filter(function (p) { return !Goals.by(S.tg, p.g); });
+    S.tg.forEach(function (g) { n[g.lv][1]++; if (ev[g.id].ok) n[g.lv][0]++; });
+    h = Ui.card('<div class="wsum big">' + [3, 2, 1].map(function (v) { return "<div><b>" + n[v][0] + "/" + n[v][1] + "</b><span>" + Goals.LV[v] + "目標</span></div>"; }).join("") + "</div>");
+    h += GoalTree.html(Goals.flat(S.tg).map(function (x) { return Aim.node(x.g, x.depth, { attr: 'data-gs="' + x.g.id + '"', lines: stOpen[x.g.id] ? Aim.lines(x.g) : [] }); }));
+    if (free.length) h += "<h2>目標なしの計画</h2>" + Ui.card(free.map(function (p) { return GoalTree.line(Aim.pline(p)); }).join(""));
+    $("statbox").innerHTML = h;
+  }
+  /* ----- 目標・調整 ----- */
+  var edOpen = "";
+  function renderEdit() {
+    var free = S.plans.filter(function (p) { return !Goals.by(S.tg, p.g); }), h = "";
+    if (!S.tg.length) h += Ui.card(Ui.empty("目標なし") + Btn.html("過去問から目標を作る", { kind: "sub", size: "sm", wide: true, icon: "grid", attr: 'data-ga="seed"' }));
+    h += GoalTree.html(Goals.flat(S.tg).map(function (x) {
+      var g = x.g, on = edOpen === g.id, m = on ? Ui.btns((g.lv > 1 ? Btn.html(g.lv === 3 ? "中目標" : "小目標", { size: "sm", kind: "sub", icon: "plus", attr: 'data-ga="kid:' + g.id + '"' }) : "") + Btn.html("計画", { size: "sm", kind: "sub", icon: "plus", attr: 'data-ga="plan:' + g.id + '"' }) + (g.due ? Btn.html("1週間早く", { size: "sm", kind: "sub", icon: "back", attr: 'data-ga="due:' + g.id + ':-7"' }) + Btn.html("1週間遅く", { size: "sm", kind: "sub", icon: "skip", attr: 'data-ga="due:' + g.id + ':7"' }) : "")) : "";
+      return Aim.node(g, x.depth, { act: 1, attr: 'data-ga="edit:' + g.id + '"', lines: Aim.lines(g, 1), more: m, side: Btn.html(Btn.icon(on ? "up" : "plus"), { kind: "raw", icon: false, cls: "io2", attr: 'data-ga="open:' + g.id + '" aria-label="' + esc(g.name) + ' に足す"' }) });
+    }));
+    if (free.length) h += "<h2>目標なしの計画</h2>" + Ui.card(free.map(function (p) { return GoalTree.line(Aim.pline(p, 1)); }).join(""));
+    $("editbox").innerHTML = h;
+    $("quota").innerHTML = S.els.map(function (e, i) { return '<div class="qr"><span>' + esc(e.name) + '</span><input type="number" inputmode="numeric" data-goal="' + i + ':week" value="' + (goalOf(e.id, "week") || "") + '" placeholder="週" aria-label="' + esc(e.name) + ' 週の量"><input type="number" inputmode="numeric" data-goal="' + i + ':month" value="' + (goalOf(e.id, "month") || "") + '" placeholder="月" aria-label="' + esc(e.name) + ' 月の量"><span class="sub">' + esc(e.unit) + "</span></div>"; }).join("");
+    renderKg();
+  }
+  function onGoalAct(v) {
+    var p = v.split(":"), g = p[1] ? Goals.by(S.tg, p[1]) : null;
+    if (p[0] === "open") { edOpen = edOpen === p[1] ? "" : p[1]; renderEdit(); }
+    else if (p[0] === "edit") openGoal(g);
+    else if (p[0] === "kid") openGoal(null, { lv: g.lv - 1, up: g.id, due: g.due });
+    else if (p[0] === "plan") openPlan(null, g.id);
+    else if (p[0] === "top") openGoal(null, { lv: 3 });
+    else if (p[0] === "due") { g.due = shiftDay(g.due, +p[2]); goalChanged(g.id); render(true); }
+    else if (p[0] === "seed") {
+      var a = newId("g"), b = newId("g") + "b", t = dstr(new Date());
+      S.tg = Goals.fix([{ id: a, lv: 3, name: "論文式試験に合格", from: t }, { id: b, lv: 2, up: a, name: "過去問を全科目10年分", from: t }].concat(KP_SUBJ.map(function (s, i) { return { id: b + i, lv: 1, up: b, name: s + " 10年分", from: t, chk: [{ id: "c", k: "n", sj: s, n: kpYears(s).length }] }; })));
+      saveNow(); render(true);
+    }
+    else if (p[0] === "won") {
+      if (S.won[ge.id]) { delete S.won[ge.id]; if (Aim.ev()[ge.id].all) Toast.show("要件が全部済みなので達成のままです"); } else S.won[ge.id] = { d: dstr(new Date()), n: ge.name, lv: ge.lv, m: 1 };
+      saveNow(); showTab("edit");
+    }
+    else if (p[0] === "del") {
+      var old = JSON.stringify([S.tg, S.plans]), id = ge.id, up = ge.up;
+      S.tg = Goals.fix(S.tg.filter(function (x) { return x.id !== id; }).map(function (x) { if (x.up === id) x.up = up; return x; }));
+      var moved = S.plans.filter(function (x) { return x.g === id; }); moved.forEach(function (x) { x.g = up; });
+      saveNow(); moved.forEach(function (x) { Sched.renew(x.id); }); showTab("edit");
+      Toast.show("目標を消しました", { undo: function () { var o = JSON.parse(old); S.tg = Goals.fix(o[0]); S.plans = Plans.fix(o[1]); saveNow(); moved.forEach(function (x) { Sched.renew(x.id); }); render(true); } });
+    }
+  }
+  /* 目標の時期が変わると、期限を目標に合わせている計画の量も変わる */
+  function goalChanged(id) { saveNow(); S.plans.forEach(function (p) { if (p.g === id && !p.to) Sched.renew(p.id); }); }
+
+  /* ----- 目標を1つ直す ----- */
+  var GF = null, ge = null;
+  function openGoal(g, pre) {
+    pre = pre || {}; ge = g || { id: newId("g"), lv: pre.lv || 3, up: pre.up || "", name: "", from: dstr(new Date()), due: pre.due || "", chk: [], fresh: 1 };
+    GF.open(ge); showTab("goal");
+    $("goalmore").innerHTML = ge.fresh ? "" : Ui.btns(Btn.html(S.won[ge.id] ? "達成を取り消す" : "達成にする", { kind: "sub", size: "sm", icon: S.won[ge.id] ? "undo" : "check", attr: 'data-ga="won"' }) + Btn.html("消す", { kind: "warn", size: "sm", attr: 'data-ga="del"' }));
+  }
+  function goalReqs(d) {
+    var ks = Goals.kids(S.tg, d.id), ev = Aim.ev();
+    return ks.map(function (k) { return GoalTree.line({ name: Goals.LV[k.lv] + " " + k.name, val: Math.round(ev[k.id].pct) + "%", ok: ev[k.id].ok, icon: "flow" }); }).join("") +
+      S.plans.filter(function (p) { return p.g === d.id && p.how === "req"; }).map(function (p) { return GoalTree.line(Aim.pline(p)); }).join("");
+  }
+  function saveGoal() {
+    var v = GF.value(), g = v.goal, bad = v.split || v.even; delete g.fresh;
+    if (!g.name.trim()) { Toast.show("目標の名前を入れてください"); return; }
+    if (g.due && g.from && g.due < g.from) { Toast.show("達成時期が始めより前です"); return; }
+    if (bad && !(g.due && g.from)) { Toast.show("始めと達成時期を入れてください"); return; }
+    g.name = g.name.trim(); g.chk = g.chk.filter(function (c) { return c.k === "n" || c.text; });
+    var i = S.tg.indexOf(Goals.by(S.tg, g.id)), add = [], from = g.from; if (i < 0) S.tg.push(g); else S.tg[i] = g;
+    if (v.split) Goals.spread(g.from, g.due, v.split).forEach(function (d, k) { add.push({ id: g.id + "s" + k, lv: g.lv - 1, up: g.id, name: g.name + " " + (k + 1) + "/" + v.split, from: from, due: d, chk: [] }); from = shiftDay(d, 1); });
+    if (v.even) { var ks = Goals.kids(S.tg, g.id), ds = Goals.spread(g.from, g.due, ks.length); ks.forEach(function (k, j) { k.from = from; k.due = ds[j]; from = shiftDay(ds[j], 1); }); }
+    S.tg = Goals.fix(S.tg.concat(add));
+    if (S.won[g.id]) { S.won[g.id].n = g.name; S.won[g.id].lv = g.lv; }
+    goalChanged(g.id); if (v.even) Goals.kids(S.tg, g.id).forEach(function (k) { goalChanged(k.id); });
+    edOpen = g.id; showTab("edit"); Toast.show("保存しました", { ok: true });
+  }
+
+  /* ----- 計画を1つ組む ----- */
+  var PF = null, pe = "", pfBack = "edit";
+  function openPlan(p, g, copyOf) {
+    var t = dstr(new Date()), n = p || (copyOf ? JSON.parse(JSON.stringify(copyOf)) : { kind: "daily", sets: [{ items: S.els[0] ? [{ el: S.els[0].id, amt: amtGuess(S.els[0].id) }] : [] }], wd: [0, 0, 0, 0, 0, 0, 0], n: 3, name: "", g: g || "", how: "req", note: "", to: "", ln: .9 });
+    if (!p) { n.id = newId("p"); n.from = t; n.st = t; n.on = true; n.off = ""; if (copyOf) n.to = ""; }
+    pe = p ? p.id : ""; pfBack = tab === "review" || tab === "days" ? tab : "edit";
+    PF.open(n); showTab("pf");
+    $("pfmore").innerHTML = p ? Ui.btns(Btn.html("写して新しく", { kind: "sub", size: "sm", icon: "copy", attr: 'data-pa="copy"' }) + Btn.html(p.on ? "休む" : "また使う", { kind: "sub", size: "sm", icon: p.on ? "pause" : "play", attr: 'data-pa="onoff"' }) + Btn.html("消す", { kind: "warn", size: "sm", attr: 'data-pa="del"' })) : "";
+  }
+  function amtGuess(id) { var last = 0; Object.keys(S.days).sort().forEach(function (ds) { S.days[ds].plan.forEach(function (x) { if (x.el === id && +x.amt > 0) last = +x.amt; }); }); return last || { "分": 25, "枚": 10, "問": 20 }[elUnit(id)] || 1; }
+  function pfPreview(d) {
+    var p = Plans.fix([d])[0], t = dstr(new Date()), to = Sched.to(p), a = p.from > t ? p.from : t, old = pe ? Sched.hist(p, a) : {}, runs = Plans.run(p, a, shiftDay(a, 13), to, old), h = runs.slice(0, 7).map(function (x) {
+      return '<div class="pvr"><span>' + md(x.date) + "(" + WD[wdOf(x.date)] + ")</span><span>" + esc(Sched.items(x.items)) + "</span></div>";
+    }).join(""), nd = Plans.need(p, to), all = {}, sum = 0;
+    if (!runs.length) return Ui.empty(p.kind === "total" && !to ? "終わりの日なし" : "予定なし");
+    if (nd) h += Row.kv(md(to) + "まで", esc(Object.keys(nd).map(function (k) { return elName(k) + " " + fmt(nd[k]) + elUnit(k); }).join("・")));
+    /* ほかの計画と合わせた1日の時間 */
+    runs.forEach(function (x) { all[x.date] = 1; });
+    Object.keys(all).forEach(function (k) { Sched.plan(k).forEach(function (r) { if (r.pl !== p.id) sum += r.amt * (r.per || perOf(r.el, Task.toolOf(r.el))); }); });
+    var me = Sched.load(runs);
+    return h + Row.kv("1日", hm(me)) + (sum > 0 ? Row.kv("ほかの予定と合わせて", hm(me + sum / Object.keys(all).length)) : "");
+  }
+  function savePlan() {
+    var v = PF.value(); if (v.err) { Toast.show(v.err); return; }
+    var p = v.plan, i = S.plans.indexOf(Plans.by(S.plans, p.id)), l = S.plans.slice();
+    if (i < 0) l.push(p); else l[i] = p;
+    Sched.set(l, p.id); showTab(pfBack); Toast.show("保存しました", { ok: true });
+  }
+  /* 計画を差し替えて、元に戻せるようにする */
+  function swapPlan(q, id, msg) {
+    var old = JSON.stringify(S.plans), l = S.plans.map(function (x) { return x.id === id ? q : x; }).filter(Boolean);
+    Sched.set(l, id); render(true);
+    Toast.show(msg, { undo: function () { Sched.set(JSON.parse(old), id); render(true); } });
+  }
+  function onPlanAct(a) {
+    var p = Plans.by(S.plans, pe); if (!p) return;
+    if (a === "copy") { openPlan(null, "", p); return; }
+    var q = JSON.parse(JSON.stringify(p)), t = dstr(new Date());
+    if (a === "onoff") { q.on = !q.on; q.off = q.on ? "" : t; if (q.on) q.st = t; }
+    showTab(pfBack); swapPlan(a === "del" ? null : q, p.id, a === "del" ? "計画を消しました" : q.on ? "また使います" : "休みにしました");
+  }
+
+  /* ----- 計画の見直し ----- */
+  function easeText(p, q, how) {
+    if (how === "amt") return "量 " + p.sets.map(function (s, i) { return s.items.map(function (x, j) { return fmt(x.amt) + "→" + fmt(q.sets[i].items[j].amt); }).join("・"); }).slice(0, 2).join(" / ");
+    if (how === "due") return "期限 " + md(p.to) + "→" + md(q.to);
+    if (how === "off") return "休む";
+    if (p.kind === "count") return "週" + p.n + "→" + q.n + "回";
+    return [0, 1, 2, 3, 4, 5, 6].filter(function (w) { return p.wd[w] !== q.wd[w]; }).map(function (w) { return WD[w]; }).join("") + "曜を休みに";
+  }
+  function missByDay(p) { var m = [0, 0, 0, 0, 0, 0, 0]; Sched.hits(p).forEach(function (h) { if (!h.ok) m[wdOf(h.d)]++; }); return m; }
+  function renderReview() {
+    var ms = Aim.misses(), h = "", l = S.plans.filter(function (p) { return p.on && Plans.active(p, dstr(new Date()), Sched.to(p)); });
+    if (ms.length) h += "<h2>届かなかった日</h2>" + Ui.card(ms.map(function (d) {
+      var rows = dayRows(d), rt = dayRate(S.days[d]) || 0;
+      return Prog.row({ kind: "gd", cls: "g-day", cells: ["<span>" + md(d) + "(" + WD[wdOf(d)] + ") " + esc(rows.filter(function (r) { return !r.ok; }).map(Task.name).slice(0, 3).join("・")) + "</span>", "<b>" + Math.round(rt * 100) + "%</b>"], pct: rt * 100, tone: rt >= .5 ? "mid" : "bad" });
+    }).join(""));
+    l.map(function (p) { var b = Sched.hits(p); return { p: p, bad: b.filter(function (x) { return !x.ok; }).length }; }).sort(function (a, b) { return b.bad - a.bad; }).forEach(function (x, i) {
+      if (!i) h += "<h2>計画</h2>";
+      var p = x.p, m = missByDay(p);
+      h += Ui.card(GoalTree.line(Aim.pline(p)) + Ui.btns(["amt", "day", "due", "off"].map(function (k) { var q = Plans.ease(p, k, m); return q ? Btn.html(esc(easeText(p, q, k)), { kind: "sub", size: "sm", attr: 'data-rv="' + k + ":" + p.id + '"' }) : ""; }).join("") + Btn.html("組み直す", { kind: "sub", size: "sm", icon: "gear", attr: 'data-pl="' + p.id + '"' })), "rvc");
+    });
+    $("reviewbox").innerHTML = h || Ui.card(Ui.empty("動いている計画なし"));
+  }
+  function onReview(v) {
+    var a = v.split(":"), p = Plans.by(S.plans, a[1]), q = p && Plans.ease(p, a[0], missByDay(p)); if (!q) return;
+    if (a[0] === "off") q.off = dstr(new Date());
+    swapPlan(q, p.id, easeText(p, q, a[0]));
+  }
+
+  /* ----- 実績・達成 ----- */
+  function renderWon() {
+    var t = dstr(new Date()), ks = Object.keys(S.won).sort(function (a, b) { return S.won[a].d < S.won[b].d ? 1 : S.won[a].d > S.won[b].d ? -1 : (S.won[b].lv || 0) - (S.won[a].lv || 0); }), full = 0, run = 0, cut = false, h, mo = "", tot = {}, min = 0;
+    Object.keys(S.days).filter(function (k) { return k <= t; }).sort().reverse().forEach(function (k) {
+      var rs = Task.planRows(S.days[k]), ok = Records.ok(rs); min += dayMin(S.days[k]);
+      S.days[k].act.forEach(function (a) { tot[a.el] = (tot[a.el] || 0) + (+a.amt || 0); });
+      if (!rs.length) return; if (ok) { full++; if (!cut) run++; } else if (k !== t) cut = true;
+    });
+    h = Ui.card('<div class="wsum big"><div><b>' + ks.filter(function (k) { return S.won[k].lv; }).length + "</b><span>達成した目標</span></div><div><b>" + full + "</b><span>計画どおりの日</span></div><div><b>" + run + "</b><span>続いている日</span></div></div>");
+    ks.forEach(function (k) {
+      var w = S.won[k], m = w.d.slice(0, 4) + "年" + (+w.d.slice(5, 7)) + "月"; if (m !== mo) { h += (mo ? "</div>" : "") + "<h2>" + m + '</h2><div class="card">'; mo = m; }
+      h += '<div class="wn"><span class="dt">' + md(w.d) + "</span>" + (w.lv ? GoalTree.badge(w.lv) : '<span class="lvb l1">' + Btn.icon("cal") + "</span>") + '<span class="nm">' + esc(w.n || "") + "</span>" + Btn.icon("check") + "</div>";
+    });
+    if (mo) h += "</div>";
+    var ts = S.els.filter(function (e) { return tot[e.id] > 0; });
+    if (ts.length) h += "<h2>これまでの量</h2>" + Ui.card(Row.kv("時間", hm(min)) + ts.map(function (e) { return Row.kv(esc(e.name), fmt(tot[e.id]) + esc(e.unit)); }).join(""));
+    $("wonbox").innerHTML = h;
+  }
+
+  /* 一番上の大きな知らせ: 3日続けて届かなければ見直し、今日達成した目標 */
+  var NDG = ["home", "days", "plan", "next", "stat", "edit"];
+  function renderNudge() {
+    var h = "", t = dstr(new Date()), ms = NDG.indexOf(tab) >= 0 ? Aim.misses() : [];
+    if (ms.length >= 3) h += Nudge.html({ title: ms.length + "日続けて計画に届いていません", sub: ms.slice(0, 3).reverse().map(function (d) { return md(d) + " " + Math.round((dayRate(S.days[d]) || 0) * 100) + "%"; }).join(" ・ "), label: "計画を見直す", attr: 'data-tab="review"' });
+    if (tab === "home") {
+      var w = Object.keys(S.won).filter(function (k) { return S.won[k].d === t && S.won[k].lv; }).map(function (k) { return S.won[k]; }).sort(function (a, b) { return b.lv - a.lv; });
+      if (w.length) h += Nudge.html({ ok: 1, title: w[0].n, sub: Goals.LV[w[0].lv] + "目標を達成" + (w.length > 1 ? " ・ ほか" + (w.length - 1) + "件" : "") });
+    }
+    if ($("nudge")._h !== h) { $("nudge").innerHTML = h; $("nudge")._h = h; }
+  }
+
   /* ===== 今日の計画の案 ===== */
   var FREE = [60, 120, 180, 240, 360];
   /* 使える時間の初期値: この日に選んだもの→同じ曜日の前回→一番新しいもの→3時間 */
@@ -2483,12 +3393,11 @@ window.Notifier = (function () {
   }
   function fatOf(date) { var f = fatLevel(date, bSrc().map); return f ? f.lv : 0; }
   function planInput(date) {
-    var d = S.days[date] || { plan: [], act: [] }, have = {}, used = 0, today = dstr(new Date()), rows = Task.planRows(S.days[date]);
+    var have = {}, used = 0, today = dstr(new Date()), rows = dayRows(date);
     rows.forEach(function (r) { have[r.el] = 1; if (!r.ok) used += (r.amt - r.done) * (r.per || perOf(r.el, r.tool)); });
-    var l = Src.l(), t = Src.t(), tpl = {}, others = [], seen = {};
-    (S.tpl[wdOf(date)] || []).forEach(function (x) { if (elById(x.el)) tpl[x.el] = (tpl[x.el] || 0) + +x.amt; });
+    var l = Src.l(), t = Src.t(), others = [], seen = {};
     var eL = Task.elOf("L", false), eT = Task.elOf("T", false), eK = Task.elOf("K", false), wr = weekRange(date), left = between(date, wr[1]) + 1;
-    /* 起案: 目標(今週・今月・期限)の残りを、残りの日数で割った本数。週の型の本数の方が多ければそちら。目標も型も無ければ1本 */
+    /* 起案: 量の目標(今週・今月・期限)の残りを、残りの日数で割った本数。目標が無ければ1本 */
     var k = null, nx = [], kid = eK ? eK.id : "", kunit = !eK || eK.unit !== "分";
     if (!have[kid] && kunit) {
       var g = eK ? kGoal(eK) : 0, want = 0, why = "", due = S.kg.mode === "due";
@@ -2496,7 +3405,6 @@ window.Notifier = (function () {
         var r = kRange(date), rem = g - actIn(eK.id, r[0], r[1]), days = between(date, r[1]) + 1;
         if (rem > 0 && days > 0) { want = Math.ceil(rem / days); why = (due ? "期限 " + md(r[1]) : S.kg.mode === "month" ? "今月" : "今週") + "まで あと" + fmt(rem) + eK.unit; }
       }
-      if (tpl[kid] > want) { want = Math.ceil(tpl[kid]); why = WD[wdOf(date)] + "曜の型"; }
       if (!want && !g) { want = 1; }
       nx = Past.next(want, rows.map(function (x) { return x.kp; }).filter(Boolean));
       if (!why && nx.length) why = "進みが少ない科目";
@@ -2507,11 +3415,9 @@ window.Notifier = (function () {
       var id = e ? e.id : ""; seen[id] = 1;
       if (have[id] && id) return null;
       var per = perOf(id, tool);
-      if (tpl[id] > n) return { n: tpl[id], per: per, why: WD[wdOf(date)] + "曜の型", item: { tool: tool, el: id, unit: unit, rev: n > 0 ? tool : "" } };
       return n > 0 ? { n: n, per: per, why: why2, item: { tool: tool, el: id, rev: tool, unit: unit } } : null;
     }
     var L = rev("L", eL, date === today ? l.due : 0, "枚", "期限 " + l.due + "枚"), T = rev("T", eT, date === today ? Math.min(T_ONCE, t.weak) : 0, t.unit, "間違い " + t.weak + t.unit);
-    Object.keys(tpl).forEach(function (id) { if (!seen[id] && !have[id]) { seen[id] = 1; others.push({ n: tpl[id], per: perOf(id, Task.toolOf(id)), why: WD[wdOf(date)] + "曜の型", late: 9, item: { el: id, tool: Task.toolOf(id) } }); } });
     /* 週の目標: 残りを、週の残りの日数で割る。遅れ(今日までに終えているはずの割合との差)が大きい順 */
     S.els.forEach(function (e) {
       var g2 = goalOf(e.id, "week"); if (!g2 || seen[e.id] || have[e.id]) return;
@@ -2540,6 +3446,7 @@ window.Notifier = (function () {
   }
   /* 案を予定に入れる(前からある予定は残す) */
   function ppApply(date) {
+    Sched.open(date);
     var d = day(true, date), from = d.plan.length;
     PP.items.forEach(function (x) {
       var id = x.el || Task.elOf(x.tool, true).id, p = { el: id, amt: x.amt, per: x.per, auto: 1 };
@@ -2555,7 +3462,7 @@ window.Notifier = (function () {
   var picked = "", lOpen = false, tOpen = false, otherOpen = false;
   function homeState() {
     var t = dstr(new Date()), d = S.days[t], rows = Task.planRows(d), tm = S.timer && S.timer.kind === "work" ? S.timer : null;
-    var pp = !rows.length && !tm ? ppFor(t) : null;
+    var pp = !rows.length && !tm && !S.plans.some(function (p) { return p.on && Plans.active(p, t, Sched.to(p)); }) ? ppFor(t) : null;
     if (pp && !pp.length) pp = null;
     var all = rows.concat(Task.extra(rows)), wait = all.filter(function (r) { return !r.ok; });
     var next = wait.filter(function (r) { return Task.key(r) === picked; })[0] || wait[0] || null;
@@ -2563,7 +3470,7 @@ window.Notifier = (function () {
   }
   function meta(r) {
     var u = Task.unit(r), left = r.amt - r.done;
-    return (r.h != null ? r.h + "時 ・ " : "") + (r.done > 0 ? fmt(r.done) + "/" + fmt(r.amt) + u : fmt(r.amt) + u) + " ・ " + hm(left * (r.per || perOf(r.el, r.tool)));
+    return (r.h != null ? r.h + "時 ・ " : "") + (r.done > 0 ? fmt(r.done) + "/" + fmt(r.amt) + u : fmt(r.amt) + u) + " ・ " + hm(left * (r.per || perOf(r.el, r.tool))) + (goalOfRow(r) ? " ・ " + goalOfRow(r).name : "");
   }
   function renderHome() {
     var h = homeState(), list = [];
@@ -2585,7 +3492,7 @@ window.Notifier = (function () {
     }
     var d = S.days[h.t], hb = bSrc().map[h.t];
     Seg.set("freeseg", "free", freeOf(h.t)); Seg.set("moodseg", "mood", d ? d.mood : 0); Seg.set("fatseg", "fat", d && d.fat ? d.fat : hb ? Math.max(hb.m, hb.p) : 0);
-    Ui.show($("tm-brk"), !S.timer); Ui.show($("otherbtn"), !h.tm); Ui.show($("other"), otherOpen && !h.tm);
+    Ui.show($("morepp"), !h.pp && !h.tm); Ui.show($("tm-brk"), !S.timer); Ui.show($("otherbtn"), !h.tm); Ui.show($("other"), otherOpen && !h.tm);
     if (otherOpen) $("other").innerHTML = '<div class="chips u-mt0">' + S.els.map(function (e) { return Btn.html(esc(e.name), { kind: "raw", icon: false, attr: 'data-tk="el:' + e.id + '"' }); }).join("") + "</div>";
     renderLsum(); renderTsum(); renderGcal();
   }
@@ -2658,12 +3565,14 @@ window.Notifier = (function () {
     $("ad-un").textContent = e ? e.unit : "";
     var keep = $("ad-st").value;
     $("ad-st").innerHTML = Ui.opt("", "刺激") + (e ? Ui.opts(e.stims.map(function (s) { return [s, s]; }), keep) : "");
+    var kg = $("ad-g").value; $("ad-g").innerHTML = Ui.opts([["", "目標なし"]].concat(Aim.opts()), Goals.by(S.tg, kg) ? kg : ""); Ui.show($("ad-g"), AD.mode === "plan" && S.tg.length > 0);
     Ui.show($("ad-h"), AD.mode === "plan"); Ui.show($("ad-st"), AD.mode === "act");
   }
   function doAdd() {
     var a = num($("ad-amt").value); if (!AD.el || !a) return;
+    if (AD.mode === "plan") Sched.open(cur);
     var d = day(true), x;
-    if (AD.mode === "plan") { x = { el: AD.el, amt: a }; if ($("ad-h").value !== "") x.h = +$("ad-h").value; $("ad-h").value = ""; }
+    if (AD.mode === "plan") { x = { el: AD.el, amt: a }; if ($("ad-g").value) x.g = $("ad-g").value; if ($("ad-h").value !== "") x.h = +$("ad-h").value; $("ad-h").value = ""; }
     else x = { el: AD.el, amt: a, stim: $("ad-st").value };
     var date = cur, md0 = AD.mode; d[md0].push(x); saveNow(); render(true);
     Toast.show(elName(x.el) + " " + fmt(a) + elUnit(x.el) + " を足しました", { undo: function () { dropRow(date, md0, x); } });
@@ -2672,6 +3581,17 @@ window.Notifier = (function () {
     var l = S.days[date] ? S.days[date][f] : [], i = l.indexOf(x), s = JSON.stringify(x);
     if (i < 0) l.forEach(function (y, j) { if (JSON.stringify(y) === s) i = j; });
     if (i >= 0) { l.splice(i, 1); saveNow(); render(true); }
+  }
+
+  /* 計画から出た行を外したとき、その日はもう出さない */
+  function skipRow(d, r) { if (r && r.pl) d.sk = (d.sk || []).concat([r.pl + "|" + r.el]); }
+  /* まだの予定を翌日へ */
+  function moveRow(i) {
+    Sched.open(cur); var to = shiftDay(cur, 1), from = cur; Sched.open(to);
+    var d = S.days[from], n = day(true, to), r = d && d.plan[i]; if (!r) return;
+    var old = JSON.stringify([d.plan, d.sk || [], n.plan]);
+    d.plan.splice(i, 1); skipRow(d, r); delete r.h; n.plan.push(r); saveNow(); render(true);
+    Toast.show(Task.name(r) + " を " + md(to) + " へ", { undo: function () { var o = JSON.parse(old); S.days[from].plan = o[0]; S.days[from].sk = o[1]; S.days[to].plan = o[2]; saveNow(); render(true); } });
   }
 
   /* ===== タイマーと記録。25分で知らせ、そのまま続けられる。記録は1回押すだけ ===== */
@@ -2729,7 +3649,7 @@ window.Notifier = (function () {
   var lastDay = "";
   function tickTimer() {
     var t = S.timer, ch = false, now = dstr(new Date());
-    if (lastDay && now !== lastDay) { if (cur === lastDay) { cur = now; viewAnchor = now; } ch = true; }
+    if (lastDay && now !== lastDay) { if (cur === lastDay) { cur = now; viewAnchor = now; } Sched.fill(); ch = true; }
     lastDay = now;
     if (t && Date.now() >= t.end) {
       if (t.kind === "break") { S.timer = null; saveNow(); notifyDone(); Toast.show("休み終わり"); ch = true; }
@@ -2762,6 +3682,15 @@ window.Notifier = (function () {
       if (!AD.el) return null;
       return { left: side("−", "ad-", "量を減らす"), right: side("＋", "ad+", "量を増やす"), label: (AD.mode === "plan" ? "予定に " : "実績に ") + esc(elName(AD.el)) + " " + esc($("ad-amt").value || "0") + esc(elUnit(AD.el)), act: "add", icon: "plus" };
     }
+    if (tab === "days" || tab === "stat") return { label: tab === "days" ? "計画を足す" : "目標と計画を直す", act: tab === "days" ? "newplan" : "toedit", icon: tab === "days" ? "plus" : "gear" };
+    if (tab === "next") {
+      if (!S.tg.length) return { label: "大目標を足す", act: "newgoal", icon: "plus" };
+      var nr = nextRow(); if (nr) return { label: esc(Task.name(nr)) + " を始める", act: "gonext", icon: "play" };
+      return nextGoals().length ? { label: "この目標の計画を足す", act: "nextplan", icon: "plus" } : null;
+    }
+    if (tab === "edit") return S.tg.length ? { label: "計画を足す", act: "newplan", icon: "plus" } : { label: "大目標を足す", act: "newgoal", icon: "plus" };
+    if (tab === "goal" || tab === "pf") return { label: "保存", act: tab === "goal" ? "savegoal" : "saveplan", icon: "check" };
+    if (tab === "review") return { label: "見直しを終える", act: "reviewed", icon: "check" };
     if (tab === "past") return ygSel ? { label: esc(Task.kpText(ygSel)) + " を起案", act: "kpgo", icon: "play", right: side("＋", "kpadd", "今日の予定に足す") } : null;
     if (tab === "anal") return { label: "AI に渡す", act: "ai", icon: "ai" };
     if (tab === "start") return { label: "判定して始める", act: "fxgo", icon: "play" };
@@ -2785,6 +3714,14 @@ window.Notifier = (function () {
       case "ppgo": h = dstr(new Date()); var from = ppApply(h), r = Task.planRows(S.days[h])[from]; if (r) startTask(r); else render(true); break;
       case "next": h = homeState(); if (h.next) startTask(h.next); break;
       case "toplan": gotoDay(dstr(new Date())); showTab("plan"); break;
+      case "newplan": openPlan(null, ""); break;
+      case "nextplan": openPlan(null, nextGoals()[0].id); break;
+      case "newgoal": openGoal(null, { lv: 3 }); break;
+      case "toedit": showTab("edit"); break;
+      case "gonext": var nr = nextRow(); if (nr) startTask(nr); break;
+      case "savegoal": saveGoal(); break;
+      case "saveplan": savePlan(); break;
+      case "reviewed": S.rv = { at: dstr(new Date()) }; saveNow(); showTab("home"); Toast.show("見直しました", { ok: true }); break;
       case "add": doAdd(); break;
       case "ad-": case "ad+": $("ad-amt").value = fmt(Math.max(1, bump(num($("ad-amt").value), a === "ad+" ? 1 : -1))); renderDock(); break;
       case "kpgo": startTask(kpTask(ygSel)); break;
@@ -2827,7 +3764,7 @@ window.Notifier = (function () {
 
   /* ===== 朝・夜の知らせの文面(部品 Notifier)。数字は L・T の要約にあるものだけ。2日より先は古くなるので復習の数を出さない ===== */
   function ntfBuild(kind, ds, ahead) {
-    var d = S.days[ds], rows = Task.planRows(d), a = [];
+    var d = S.days[ds], rows = dayRows(ds), a = [];
     if (kind === "m") {
       a.push(rows.length ? "予定 " + rows.length + "件" : "予定はまだありません");
       var kian = [];
@@ -2843,7 +3780,7 @@ window.Notifier = (function () {
     }
     var mins = d ? dayMin(d) : 0;
     if (rows.length) {
-      var ok = rows.filter(function (r) { return r.ok; }).length, none = rows.filter(function (r) { return r.done <= 0; }).length, rt = dayRate(d);
+      var ok = rows.filter(function (r) { return r.ok; }).length, none = rows.filter(function (r) { return r.done <= 0; }).length, rt = d && d.plan.length ? dayRate(d) : 0;
       a.push("予定 " + ok + "/" + rows.length + "件" + (rt == null ? "" : "(" + Math.round(rt * 100) + "%)"));
       if (mins > 0) a.push(hm(mins));
       if (none) a.push("未記録 " + none + "件");
@@ -2866,8 +3803,12 @@ window.Notifier = (function () {
     FilePick.block({ id: "imp-p", title: "過去問の進み", accept: ".csv,.txt,text/csv", msg: "imp-pm" }) +
     FilePick.block({ id: "imp-b", title: "B の日ごとの記録", accept: ".json,application/json", msg: "imp-bm" }) +
     FilePick.block({ id: "csvfile", title: "日ごとの記録(CSV)", accept: ".csv,.txt,text/csv", msg: "csvmsg", after: '<div id="csvmap"></div>' });
-  /* 入力の行(Row) */
-  Row.mount("row-tp", Row.add({ first: '<select id="tp-el"></select>', amt: "tp-amt", un: "tp-un", btn: Btn.html("足す", { size: "sm", attr: 'id="tp-add"' }) }));
+  /* 目標と計画の入力欄 */
+  GF = GoalForm.mount($("goalform"), { subj: KP_SUBJ, today: function () { return dstr(new Date()); }, reqs: goalReqs, kids: function (d) { return Goals.kids(S.tg, d.id).length; }, change: renderDock,
+    ups: function (d) { var no = Goals.under(S.tg, d.id).concat([d.id]); return Aim.opts(d.lv).filter(function (x) { return no.indexOf(x[0]) < 0; }); } });
+  PF = PlanForm.mount($("planform"), { els: function () { return S.els.map(function (e) { return [e.id, e.name, e.unit]; }); }, goals: function () { return Aim.opts(); }, due: function (id) { var g = Goals.by(S.tg, id); return g ? g.due : ""; },
+    lib: function () { return S.sets; }, libPut: function (it) { it = Plans.items(it); if (!it.length) return; S.sets.push({ id: newId("s"), name: Sched.items(it), items: it }); saveNow(); }, libDel: function (id) { S.sets = S.sets.filter(function (x) { return x.id !== id; }); saveNow(); },
+    amt: amtGuess, name: Sched.name, preview: pfPreview, change: renderDock });
   Btn.decorate(document);
   $("ad-h").innerHTML = Ui.opt("", "時刻") + (function () { var o = []; for (var q = 5; q <= 23; q++) o.push([q, q + "時"]); return Ui.opts(o); })();
   /* 選ぶボタン(Seg) */
@@ -2880,7 +3821,6 @@ window.Notifier = (function () {
   Seg.mount("ad-mode", "admode", [["plan", "予定"], ["act", "実績"]]);
   Seg.mount("themeseg", "theme", [["auto", "自動"], ["light", "明るい"], ["dark", "暗い"]]); Seg.set("themeseg", "theme", Theme.get());
   Seg.mount("calmode", "calmode", [["week", "週"], ["month", "月"]]);
-  Seg.mount("anrange", "andays", [[0, "週"], [7, "7日"], [30, "30日"]]);
   Seg.mount("kg-mode", "kgmode", [["week", "今週"], ["month", "今月"], ["due", "期限つき"]]);
 
   document.addEventListener("click", function (ev) {
@@ -2889,6 +3829,13 @@ window.Notifier = (function () {
     var a, td = dstr(new Date());
     if ((a = b.getAttribute("data-tab"))) { showTab(a); return; }
     if ((a = b.getAttribute("data-dock"))) { onDock(a); return; }
+    if ((a = b.getAttribute("data-dl"))) { gotoDay(a); showTab("plan"); return; }
+    if ((a = b.getAttribute("data-gs"))) { stOpen[a] = !stOpen[a]; renderStat(); return; }
+    if ((a = b.getAttribute("data-ga"))) { onGoalAct(a); return; }
+    if ((a = b.getAttribute("data-pl"))) { openPlan(Plans.by(S.plans, a)); return; }
+    if ((a = b.getAttribute("data-pa"))) { if (a === "new") openPlan(null, ""); else onPlanAct(a); return; }
+    if ((a = b.getAttribute("data-rv"))) { onReview(a); return; }
+    if ((a = b.getAttribute("data-mv"))) { moveRow(+a); return; }
     if ((a = b.getAttribute("data-tk"))) { onTask(a); return; }
     if ((a = b.getAttribute("data-yg"))) { ygSel = a; renderPast(); renderDock(); return; }
     if ((a = b.getAttribute("data-free"))) { day(true, td).free = +a; saveNow(); render(true); return; }
@@ -2904,12 +3851,13 @@ window.Notifier = (function () {
     if ((a = b.getAttribute("data-mood"))) { var dm = day(true, td); dm.mood = dm.mood === +a ? 0 : +a; saveNow(); render(true); return; }
     if ((a = b.getAttribute("data-fat"))) { var df = day(true, td); df.fat = df.fat === +a ? 0 : +a; saveNow(); render(true); return; }
     if ((a = b.getAttribute("data-done"))) {
-      var dr = Task.planRows(S.days[cur])[+a]; if (dr) markDone(cur, dr);
+      var dr = dayRows(cur)[+a]; if (dr) markDone(cur, dr);
       return;
     }
     if ((a = b.getAttribute("data-del"))) {
-      var ps = a.split(":"), dl = S.days[cur];
-      if (dl && Array.isArray(dl[ps[0]])) { dl[ps[0]].splice(+ps[1], 1); picked = ""; saveNow(); render(true); }
+      var ps = a.split(":"); if (ps[0] === "plan") Sched.open(cur);
+      var dl = S.days[cur];
+      if (dl && Array.isArray(dl[ps[0]])) { if (ps[0] === "plan") skipRow(dl, dl.plan[+ps[1]]); dl[ps[0]].splice(+ps[1], 1); picked = ""; saveNow(); render(true); }
       return;
     }
     if ((a = b.getAttribute("data-csv"))) {
@@ -2941,26 +3889,6 @@ window.Notifier = (function () {
       return;
     }
     if ((a = b.getAttribute("data-stgcur"))) { S.stage.cur = +a; saveNow(); renderStage(); return; }
-    if ((a = b.getAttribute("data-tpldel"))) { var tq = a.split(":"); if (S.tpl[tq[0]]) { S.tpl[tq[0]].splice(+tq[1], 1); saveNow(); renderTpl(); } return; }
-    if ((a = b.getAttribute("data-tpl"))) {
-      if (a === "cancel") { $("tplpre").innerHTML = ""; return; }
-      var wk = weekDates(cur), tn = 0, tow = 0, tdays = [];
-      wk.forEach(function (ds) {
-        var L = (S.tpl[wdOf(ds)] || []).filter(function (x) { return elById(x.el); });
-        if (!L.length) return;
-        tn++; tdays.push([ds, L]);
-        var d0 = S.days[ds]; if (d0 && d0.plan.length) tow++;
-      });
-      if (a === "check") {
-        $("tplpre").innerHTML = tn ? Ui.card(Row.kv("入れる", tn + " 日") + Row.kv("上書き", tow + " 日") + Row.okno("適用", 'data-tpl="apply"', "やめる", 'data-tpl="cancel"')) : '<div class="msg w">週の型が空です</div>';
-        return;
-      }
-      if (a === "apply") {
-        tdays.forEach(function (x) { day(true, x[0]).plan = x[1].map(function (y) { return { el: y.el, amt: +y.amt }; }); });
-        saveNow(); $("tplpre").innerHTML = ""; render(true);
-      }
-      return;
-    }
     if ((a = b.getAttribute("data-imp"))) {
       if (a === "tno") { impSt.t = null; impTantoPre(); renderImp(); return; }
       if (a === "kno") { impSt.k = null; impSt.kpl = null; impKianPre(); renderImp(); return; }
@@ -2977,13 +3905,14 @@ window.Notifier = (function () {
     if ((a = b.getAttribute("data-heavy"))) { fx.heavy = +a; renderStart(); return; }
     if ((a = b.getAttribute("data-conf"))) { fx.conf = +a; renderStart(); return; }
     if ((a = b.getAttribute("data-time"))) { fx.time = +a; renderStart(); return; }
-    if ((a = b.getAttribute("data-andays"))) { anWeek = a === "0"; anDays = +a || 7; renderAnal(); return; }
     if (b.getAttribute("data-eldel") != null) {
       var ei = +b.getAttribute("data-eldel"), el = S.els[ei];
       if (!el) return;
-      var used = Object.keys(S.days).some(function (k) { var d = S.days[k]; return d.plan.concat(d.act, d.fr).some(function (x) { return x.el === el.id; }); });
+      var used = Object.keys(S.days).some(function (k) { var d = S.days[k]; return d.plan.concat(d.act, d.fr).some(function (x) { return x.el === el.id; }); }) || S.plans.some(function (p) { return Plans.has(p, el.id); });
       if (used && !window.confirm("この要素の予定・実績・チェックも消えます。")) return;
       S.els.splice(ei, 1);
+      S.plans = S.plans.filter(function (p) { if (!Plans.has(p, el.id)) return true; p.sets.forEach(function (s) { s.items = s.items.filter(function (x) { return x.el !== el.id; }); }); return p.sets.some(function (s) { return s.items.length; }); });
+      S.sets.forEach(function (s) { s.items = s.items.filter(function (x) { return x.el !== el.id; }); }); S.sets = S.sets.filter(function (s) { return s.items.length; });
       for (var tw = 0; tw < 7; tw++) S.tpl[tw] = S.tpl[tw].filter(function (x) { return x.el !== el.id; });
       Object.keys(S.days).forEach(function (k) { var d = S.days[k]; ["plan", "act", "fr"].forEach(function (f) { d[f] = d[f].filter(function (x) { return x.el !== el.id; }); }); });
       saveNow(); render(); return;
@@ -2999,25 +3928,23 @@ window.Notifier = (function () {
       case "tm-brk": if (!S.timer) { startTimer("break"); render(true); tickTimer(); } break;
       case "otherbtn": otherOpen = !otherOpen; renderHome(); break;
       case "ppbtn": PP.open = PP.open === cur ? "" : cur; if (PP.open) PP.key = ""; render(true); break;
-      case "planels": ensurePlanEls(); saveNow(); render(); say("msg-set", "計画の要素を入れました", false); break;
-      case "tp-add":
-        var te = $("tp-el").value, ta = num($("tp-amt").value), tw2 = +$("tp-wd").value;
-        if (!te || !ta) return;
-        S.tpl[tw2].push({ el: te, amt: ta }); $("tp-amt").value = ""; saveNow(); renderTpl(); break;
+      case "planels": ensurePlanEls(); saveNow(); Sched.fill(); render(); say("msg-set", "計画の要素を入れました", false); break;
+      case "morepp": gotoDay(td); PP.open = td; PP.key = ""; showTab("plan"); break;
+      case "quobtn": $("quobox").classList.toggle("u-hide"); break;
+      case "pfback": showTab(pfBack); break;
       case "fx-go": fxGo(false); break;
       case "addel":
         S.els.push({ id: newElId(), name: "新しい要素", unit: "分", stims: [], stale: 0, cat: "" }); saveNow(); render(); break;
       case "bkup":
         download("accomplish_backup_" + stamp() + ".json", JSON.stringify(S), "application/json").then(function (where) { say("msg2", "バックアップを保存しました" + (where ? "(" + where + ")" : ""), false); }, function (e) { say("msg2", (e && e.message) || "保存できませんでした", true); });
         break;
-      case "dummy": putDummy(); saveNow(); render(); say("msg3", "ダミーを入れました", false); break;
+      case "dummy": putDummy(); saveNow(); Sched.fill(); render(); say("msg3", "ダミーを入れました", false); break;
       case "wipe": S = seed(); fixS(); DriveSync.stamps(S); snapPrev = DriveSync.snap(S, SYNC_KEYS); saveNow(); render(); say("msg3", "全部消しました", false); break;
       case "cloud": doSync(false); break;
       case "gcal-put": calPut(); break;
     }
   });
   $("ad-amt").addEventListener("input", renderDock);
-  $("tp-el").addEventListener("change", function () { $("tp-un").textContent = elUnit($("tp-el").value); });
   $("date").addEventListener("change", function () { if (validDate(this.value)) gotoDay(this.value); });
   FilePick.bind("impfile", function (fs) { importBackup(fs[0].text); });
   FilePick.bind("imp-l", function (fs) {
@@ -3086,7 +4013,7 @@ window.Notifier = (function () {
   $("gcal-on").checked = lsGet(GR_KEY) === "1"; $("gcal-wr").checked = lsGet(GW_KEY) === "1";
   window.addEventListener("storage", function (e) { if (e.key === LS_KEY || e.key === TS_KEY) { Src.keep(); if (tab === "home" || tab === "past") render(true); } });
   GAuth.preload();
-  Src.keep();
+  Src.keep(); Sched.fill();
   showTab("home");
   tickTimer();
   autoSync();
@@ -3095,7 +4022,7 @@ window.Notifier = (function () {
     Notifier.mount($("ntfbox")); Ui.show($("ntfset"), true);
   }
   setInterval(tickTimer, 1000);
-  document.addEventListener("visibilitychange", function () { tickTimer(); if (!document.hidden) { Src.keep(); if (tab === "home") render(true); } });
+  document.addEventListener("visibilitychange", function () { tickTimer(); if (!document.hidden) { Rev++; Src.keep(); if (tab === "home") render(true); } });
 })();
 </script>
 </body>

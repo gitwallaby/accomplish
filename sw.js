@@ -1,5 +1,5 @@
-// accomplish 版 202612252228 : 控えからすぐ開く(電波が無くても開ける)。新しい版は、このファイルが変わったときに裏で全部取り直す。古い入れ物の掃除は accomplish- で始まるものだけ(他のアプリの入れ物は消さない)
-var CACHE = "accomplish-202612252228";
+// accomplish 版 202612260952 : 控えからすぐ開く(電波が無くても開ける)。新しい版は、このファイルが変わったときに裏で全部取り直す。古い入れ物の掃除は accomplish- で始まるものだけ(他のアプリの入れ物は消さない)
+var CACHE = "accomplish-202612260952";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 var OWN = FILES.map(function (f) { return new URL(f, self.location).pathname; });
 self.addEventListener("install", function (e) {
