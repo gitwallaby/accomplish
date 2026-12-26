@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202612261120</title>
+<title>accomplish 版 202612261652</title>
 <style>
 /* 大きさと色はここだけで決める(部品と画面には直接書かない)。
    文字3段 --f1 小・--f2 本文・--f3 大(--num は時計の数字だけ) / 余白3段 --s1・--s2・--s3 / 角の丸み --r1 押すもの・--r2 囲み(--r0 は細い棒と小さな印)
@@ -141,7 +141,7 @@ window.Theme = (function () {
 /* /part:Theme */
 </script>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202612261120</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202612261652</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
 <div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
 <main>
 <div id="nudge"></div>
@@ -156,6 +156,7 @@ window.Theme = (function () {
   </div>
   <div class="btns u-mb10"><button class="btn sub" id="tm-brk" data-ico="pause">5分休む</button><button class="btn sub" id="otherbtn" data-ico="play">ほかを始める</button></div>
   <div class="card u-hide" id="other"></div>
+  <div class="card" id="todocard"></div>
   <div class="card u-hide" id="gcal-home"></div>
   <div class="card u-hide" id="lsumcard"></div>
   <div class="card u-hide" id="tsumcard"></div>
@@ -1752,9 +1753,9 @@ window.Notifier = (function () {
 })();
 </script>
 <!-- /part:Notifier -->
-<!-- part:Shape v202612261120 needs:Dates,Goals,Plans,(流れの直し方 FlowUI.fix) -->
+<!-- part:Shape v202612261652 needs:Dates,Goals,Plans,(流れの直し方 FlowUI.fix) -->
 <script>
-/* Shape: 記録の形(何がどこに入るか)と、古い形・壊れた形からいまの形への移し替え。画面も保存の場所も知らない。
+/* Shape: 記録の形(何がどこに入るか。TODO は todos:[{id, t, d}])と、古い形・壊れた形からいまの形への移し替え。画面も保存の場所も知らない。
    Shape.seed()=空の記録 / Shape.valid(d)=記録として読めるか / Shape.fix(d)=欠けた値を足し、古い形を読み替える(d そのものを直す)
    Shape.day(d, 日付, 作る) / Shape.elById・newElId・elByName(無ければ足す) / Shape.goalOf・setGoal(週・月の量) / Shape.keep(d, 要素の一覧)=記録が使っている要素を戻す / Shape.isDummy(d)
    Shape.UNITS・LOGIC_URL・SUBJ(科目)・CODE(ファイル名の科目)・years(科目)=その科目の年度・year(年度の書き方をそろえる) */
@@ -1818,6 +1819,7 @@ window.Shape = (function () {
     });
     S.bimp = { at: typeof bi0.at === "string" ? bi0.at : "", days: bd };
     if (typeof S.gcalId !== "string") S.gcalId = "";
+    S.todos = (Array.isArray(S.todos) ? S.todos : []).filter(function (x) { return x && typeof x.t === "string" && x.t.trim(); }).map(function (x, i) { return { id: typeof x.id === "string" && x.id ? x.id : "t" + i, t: x.t, d: x.d ? 1 : 0 }; });
     var t0 = S.timer;
     if (t0 && typeof t0 === "object" && (t0.kind === "work" || t0.kind === "break") && isFinite(+t0.end) && +t0.end > 0) { t0.end = +t0.end; t0.el = String(t0.el || ""); t0.cat = (t0.cat === "desk" || t0.cat === "active") ? t0.cat : ""; t0.date = validDate(t0.date) ? t0.date : Dates.str(new Date(t0.end)); t0.counted = !!t0.counted; } else S.timer = null;
     S.goals = S.goals.filter(function (g) { return g && (g.period === "week" || g.period === "month") && +g.amt > 0; });
@@ -2360,9 +2362,281 @@ window.StageCard = (function () {
 })();
 </script>
 <!-- /part:StageCard -->
+<!-- part:DayLog v202612261652 needs:Dates,Shape -->
+<script>
+/* DayLog: 日ごとの記録(予定・実績・着手チェック・気分・疲労・使える時間)の出し入れ。記録の入れ物は get() で受け取る(画面は知らない。保存は呼ぶ側がする)。
+   DayLog.on(get) = {at(日付)=その日(無ければ undefined) / make(日付)=無ければ作る / keys()=記録のある日 / each(fn(日, 日付)) / list(日付, "plan"|"act"|"fr")=無ければ [] / past(日付)=その日までの日(新しい順)
+     add(日付, 欄, 行) / remove(日付, 欄, 番号)→消せたか(計画から出た予定は、その日はもう出さない) / drop(日付, 欄, 行)=同じ行を1つ消す→消せたか / move(日付, 番号, 先の日)=予定を移す→{row, undo()} か null
+     set(日付, 名, 値) / toggle(日付, 名, 値)=同じ値なら 0 に戻す / free(日付)=使える時間(分)の初期値 / last(欄, 要素)=一番新しい量(無ければ 0)} */
+window.DayLog = { on: function (get) {
+  function all() { return get().days; }
+  function at(date) { return all()[date]; }
+  function make(date) { return Shape.day(get(), date, true); }
+  function keys() { return Object.keys(all()); }
+  function each(fn) { var m = all(); Object.keys(m).forEach(function (k) { fn(m[k], k); }); }
+  function list(date, f) { var d = at(date); return d ? d[f] : []; }
+  function past(to) { return keys().filter(function (k) { return k <= to; }).sort().reverse(); }
+  function skip(d, r) { if (r && r.pl) d.sk = (d.sk || []).concat([r.pl + "|" + r.el]); }
+  function add(date, f, row) { make(date)[f].push(row); return row; }
+  function remove(date, f, i) {
+    var d = at(date); if (!d || !Array.isArray(d[f])) return false;
+    if (f === "plan") skip(d, d.plan[i]);
+    d[f].splice(i, 1); return true;
+  }
+  function drop(date, f, x) {
+    var l = list(date, f), i = l.indexOf(x), s = JSON.stringify(x);
+    if (i < 0) l.forEach(function (y, j) { if (JSON.stringify(y) === s) i = j; });
+    if (i < 0) return false;
+    l.splice(i, 1); return true;
+  }
+  function move(from, i, to) {
+    var d = at(from), n = make(to), r = d && d.plan[i]; if (!r) return null;
+    var old = JSON.stringify([d.plan, d.sk || [], n.plan]);
+    d.plan.splice(i, 1); skip(d, r); delete r.h; n.plan.push(r);
+    return { row: r, undo: function () { var o = JSON.parse(old); at(from).plan = o[0]; at(from).sk = o[1]; at(to).plan = o[2]; } };
+  }
+  function set(date, k, v) { make(date)[k] = v; }
+  function toggle(date, k, v) { var d = make(date); d[k] = d[k] === v ? 0 : v; }
+  /* この日に選んだもの→同じ曜日の前回→一番新しいもの→3時間 */
+  function free(date) {
+    var d = at(date); if (d && +d.free > 0) return +d.free;
+    var ks = keys().filter(function (k) { return k < date && +at(k).free > 0; }).sort().reverse(), w = Dates.wd(date);
+    var same = ks.filter(function (k) { return Dates.wd(k) === w; })[0], k0 = same || ks[0];
+    return k0 ? +at(k0).free : 180;
+  }
+  function last(f, el) { var n = 0; keys().sort().forEach(function (k) { at(k)[f].forEach(function (x) { if (x.el === el && +x.amt > 0) n = +x.amt; }); }); return n; }
+  return { at: at, make: make, keys: keys, each: each, list: list, past: past, add: add, remove: remove, drop: drop, move: move, set: set, toggle: toggle, free: free, last: last };
+} };
+</script>
+<!-- /part:DayLog -->
+<!-- part:Elements v202612261652 needs:Shape,Plans -->
+<script>
+/* Elements: 要素(勉強の種類)の出し入れと直し。要素を消すときは、その要素の予定・実績・計画・量の目標も一緒に消す。画面と保存は知らない。
+   Elements.on(get) = {list() / at(番号) / byId / name(id) / unit(id) / cat(id) / options()=[[id, 名前]] / find(名前)=最初の1つ / ensure(名前, 単位, 区分, 刺激)=無ければ足す / add(名前, 単位, 区分, 刺激)
+     edit(番号, "name"|"unit"|"stims"|"cat"|"stale", 値)→直せたか / used(id)=記録か計画が使っているか / removeAt(番号) / anyNoCat()=区分の無い要素があるか
+     goal(id, "week"|"month") / setGoal(id, 期間, 量) / ensureAll([[名前, 単位, 刺激, 区分]…])=同じ名前があれば使う(区分が空なら足す)→ id の並び} */
+window.Elements = { on: function (get) {
+  function list() { return get().els; }
+  function at(i) { return list()[i]; }
+  function byId(id) { return Shape.elById(get(), id); }
+  function name(id) { var e = byId(id); return e ? e.name : "(消した要素)"; }
+  function unit(id) { var e = byId(id); return e ? e.unit : ""; }
+  function cat(id) { var e = byId(id); return e ? e.cat || "" : ""; }
+  function options() { return list().map(function (e) { return [e.id, e.name]; }); }
+  function find(nm) { return list().filter(function (y) { return y.name === nm; })[0] || null; }
+  function ensure(nm, u, c, stims) { return Shape.elByName(get(), nm, u, c, stims); }
+  function add(nm, u, c, stims) { var e = { id: Shape.newElId(get()), name: nm, unit: u, stims: stims.slice(), stale: 0, cat: c }; list().push(e); return e; }
+  function edit(i, key, v) {
+    var e = at(i); if (!e) return false;
+    if (key === "name") e.name = v.trim() || e.name;
+    else if (key === "stims") e.stims = v.split(/[,、]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    else e[key] = v;
+    return true;
+  }
+  function used(id) {
+    var S = get();
+    return Object.keys(S.days).some(function (k) { var d = S.days[k]; return d.plan.concat(d.act, d.fr).some(function (x) { return x.el === id; }); }) || S.plans.some(function (p) { return Plans.has(p, id); });
+  }
+  function removeAt(i) {
+    var S = get(), el = S.els[i]; if (!el) return;
+    function other(x) { return x.el !== el.id; }
+    S.els.splice(i, 1);
+    S.plans = S.plans.filter(function (p) { if (!Plans.has(p, el.id)) return true; p.sets.forEach(function (s) { s.items = s.items.filter(other); }); return p.sets.some(function (s) { return s.items.length; }); });
+    S.sets.forEach(function (s) { s.items = s.items.filter(other); }); S.sets = S.sets.filter(function (s) { return s.items.length; });
+    for (var w = 0; w < 7; w++) S.tpl[w] = S.tpl[w].filter(other);
+    Object.keys(S.days).forEach(function (k) { var d = S.days[k]; ["plan", "act", "fr"].forEach(function (f) { d[f] = d[f].filter(other); }); });
+  }
+  function anyNoCat() { return list().some(function (e) { return !e.cat; }); }
+  function goal(el, per) { return Shape.goalOf(get(), el, per); }
+  function setGoal(el, per, amt) { Shape.setGoal(get(), el, per, amt); }
+  function ensureAll(defs) {
+    return defs.map(function (x) {
+      var e = null;
+      list().forEach(function (y) { if (y.name === x[0]) e = y; });
+      if (!e) e = add(x[0], x[1], x[3], x[2]); else if (!e.cat) e.cat = x[3];
+      return e.id;
+    });
+  }
+  return { list: list, at: at, byId: byId, name: name, unit: unit, cat: cat, options: options, find: find, ensure: ensure, add: add, edit: edit, used: used, removeAt: removeAt, anyNoCat: anyNoCat, goal: goal, setGoal: setGoal, ensureAll: ensureAll };
+} };
+</script>
+<!-- /part:Elements -->
+<!-- part:Pomo v202612261652 needs:Shape -->
+<script>
+/* Pomo: 25分の時計と、休みの時計。動いている時計の出し入れと、実績にする所。画面・音・保存は知らない。
+   Pomo.MIN / Pomo.clock(t)=残り(過ぎたら +) / Pomo.elapsed(t)=かかった分(3時間を超えたら押し忘れとみて25分) / Pomo.pct(t)=25分のうち進んだ割合
+   Pomo.on(get) = {now() / work()=勉強の時計なら返す / start("work"|"break", 要素, 始める1件, 道具の今日の数) / stop()=止めて返す / resume(t)=止めた時計を戻す
+     due()=時間になっていれば "break"(消す)か "pomo"(25分を1回だけ数える)。ほかは "" / finish(量)=実績にする→{row, date, min, undo()} か null} */
+window.Pomo = (function () {
+  var MIN = 25, BREAK = 5, MAX = 180;
+  function fmtClock(ms) { var x = Math.max(0, Math.ceil(ms / 1000)); return Dates.p2(Math.floor(x / 60)) + ":" + Dates.p2(x % 60); }
+  function clock(t) { var left = t.end - Date.now(); return left > 0 ? fmtClock(left) : "+" + fmtClock(-left); }
+  function elapsed(t) { var m = (Date.now() - (t.st || t.end - MIN * 60000)) / 60000; return m > MAX ? MIN : Math.max(1, Math.round(m)); }
+  function pct(t) { return Math.min(100, Math.max(0, 100 - (t.end - Date.now()) / (MIN * 600))); }
+  function on(get) {
+    function now() { return get().timer; }
+    function work() { var t = now(); return t && t.kind === "work" ? t : null; }
+    function start(kind, e, x, base) {
+      var t0 = Date.now(), t = get().timer = { kind: kind, st: t0, end: t0 + (kind === "work" ? MIN : BREAK) * 60000, el: e ? e.id : "", cat: e ? e.cat || "" : "", date: Dates.str(new Date()), counted: false };
+      if (kind === "work") {
+        ["tool", "rev", "kp", "sj", "nw", "row"].forEach(function (k) { if (x[k]) t[k] = x[k]; });
+        t.amt = x.amt > 0 ? x.amt : 0; t.base = base;
+      }
+      return t;
+    }
+    function stop() { var t = now(); get().timer = null; return t; }
+    function resume(t) { if (now()) return false; get().timer = t; return true; }
+    function due() {
+      var t = now(); if (!t || Date.now() < t.end) return "";
+      if (t.kind === "break") { get().timer = null; return "break"; }
+      if (t.counted) return "";
+      t.counted = true; var d = Shape.day(get(), t.date, true); d.pomo = (d.pomo || 0) + 1; return "pomo";
+    }
+    function finish(amt) {
+      var t = work(); if (!t) return null;
+      var min = elapsed(t), d = Shape.day(get(), t.date, true), a = { el: t.el, amt: amt, stim: "", min: min }, more = Math.max(0, Math.floor(min / MIN) - (t.counted ? 1 : 0));
+      ["kp", "sj", "tool", "rev", "nw"].forEach(function (k) { if (t[k]) a[k] = t[k]; });
+      d.act.push(a); d.pomo = (d.pomo || 0) + more; get().timer = null;
+      return { row: a, date: t.date, min: min, undo: function () {
+        var dd = get().days[t.date]; if (dd) dd.pomo = Math.max(0, (dd.pomo || 0) - more);
+        var c = now(); if (!c || c.kind === "break") get().timer = t;
+      } };
+    }
+    return { now: now, work: work, start: start, stop: stop, resume: resume, due: due, finish: finish };
+  }
+  return { MIN: MIN, clock: clock, elapsed: elapsed, pct: pct, on: on };
+})();
+</script>
+<!-- /part:Pomo -->
+<!-- part:Tally v202612261652 needs:Dates -->
+<script>
+/* Tally: 分析の数え上げだけ(画面・保存は知らない。記録は get() で受け取り、書き換えない)。
+   Tally.sumOf(行, 要素) / Tally.minutes(日, 1ポモの分) / Tally.rate(日)=要素ごとの達成の平均(予定が無ければ null) / Tally.avgPct([割合…])
+   Tally.on(get) = {sum(要素, 始め, 終わり)=実績の合計 / pomo(始め, 終わり) / lastAct(要素, 今日)=最後に実績のある日 / byUnit(区分, 始め, 終わり)={単位: 量}
+     over(要素, [日…])={plan, act} / span(要素, 始め, 終わり)={plan, act} / values(名, [日…])=0 でない値 / imported(始め, 終わり, 取り込み元)={要素: 量}(元を省くと全部)
+     daily(要素, [日…])=日ごとの実績 / dailyStim(要素, 刺激, [日…]) / grown(名, [始め, 終わり])=道具の数がその間に増えた分(控えが無ければ null)} */
+window.Tally = (function () {
+  function sumOf(list, el) { var t = 0; list.forEach(function (x) { if (x.el === el) t += +x.amt || 0; }); return t; }
+  function minutes(d, per) { var m = 0; d.act.forEach(function (a) { m += +a.min || 0; }); return Math.max(m, (d.pomo || 0) * per); }
+  function rate(d) {
+    var pl = {}, ac = {}, n = 0, sum = 0;
+    d.plan.forEach(function (x) { pl[x.el] = (pl[x.el] || 0) + (+x.amt || 0); });
+    d.act.forEach(function (x) { ac[x.el] = (ac[x.el] || 0) + (+x.amt || 0); });
+    Object.keys(pl).forEach(function (k) { if (pl[k] > 0) { n++; sum += Math.min(1, (ac[k] || 0) / pl[k]); } });
+    return n ? sum / n : null;
+  }
+  function avgPct(a) { return a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length * 100) : null; }
+  function on(get) {
+    function days() { return get().days; }
+    function keys() { return Object.keys(days()); }
+    function sum(el, from, to) { var t = 0; keys().forEach(function (k) { if (k >= from && k <= to) t += sumOf(days()[k].act, el); }); return t; }
+    function pomo(from, to) { var t = 0; keys().forEach(function (k) { if (k >= from && k <= to) t += days()[k].pomo || 0; }); return t; }
+    function lastAct(el, t) { var last = ""; keys().forEach(function (k) { if (k <= t && k > last && sumOf(days()[k].act, el) > 0) last = k; }); return last; }
+    function byUnit(cat, from, to) {
+      var o = {};
+      get().els.forEach(function (e) { if ((e.cat || "") !== cat) return; var a = sum(e.id, from, to); if (a > 0) o[e.unit] = (o[e.unit] || 0) + a; });
+      return o;
+    }
+    function over(el, dates) { var o = { plan: 0, act: 0 }; dates.forEach(function (k) { var d = days()[k]; if (d) { o.plan += sumOf(d.plan, el); o.act += sumOf(d.act, el); } }); return o; }
+    function span(el, from, to) { return over(el, keys().filter(function (k) { return k >= from && k <= to; })); }
+    function values(name, dates) { var o = []; dates.forEach(function (k) { var d = days()[k]; if (d && d[name]) o.push(d[name]); }); return o; }
+    function imported(from, to, src) {
+      var o = {};
+      keys().forEach(function (k) {
+        if (k < from || k > to) return;
+        days()[k].act.forEach(function (x) { if (src ? x.src === src : x.src) o[x.el] = (o[x.el] || 0) + (+x.amt || 0); });
+      });
+      return o;
+    }
+    function daily(el, dates) { return dates.map(function (k) { var d = days()[k]; return d ? sumOf(d.act, el) : 0; }); }
+    function dailyStim(el, stim, dates) { return dates.map(function (k) { var d = days()[k], t = 0; if (d) d.act.forEach(function (a) { if (a.el === el && (a.stim || "") === stim) t += +a.amt || 0; }); return t; }); }
+    /* 期間の中で増えた数 = 終わりまでの最後の控え − 始めより前の最後の控え(無ければ期間の中の最初) */
+    function grown(name, r) {
+      var a = null, b = null; keys().sort().forEach(function (k) { var s = days()[k].sn && days()[k].sn[name]; if (!s || k > r[1]) return; if (k < r[0] || !a) a = s; b = s; });
+      var o = {}; if (a && b) Object.keys(b).forEach(function (n) { o[n] = Math.max(0, (+b[n] || 0) - (+a[n] || 0)); }); return b ? o : null;
+    }
+    return { sum: sum, pomo: pomo, lastAct: lastAct, byUnit: byUnit, over: over, span: span, values: values, imported: imported, daily: daily, dailyStim: dailyStim, grown: grown };
+  }
+  return { sumOf: sumOf, minutes: minutes, rate: rate, avgPct: avgPct, on: on };
+})();
+</script>
+<!-- /part:Tally -->
+<!-- part:Todo v202612261652 needs:Ui,Btn,Toast -->
+<style>
+/* Todo の見た目: 見出し(たたむ・ひらく)・入力の行・項目の行。終えたものは線で消して下に */
+.todo-r{display:flex;align-items:center;gap:var(--s2)}
+.todo-f{display:grid;grid-template-columns:1fr auto;gap:var(--s1);align-items:center;margin-top:var(--s2)}
+.todo-f .btn.sm{min-height:40px}
+.todo-l:not(:empty){margin-top:var(--s1)}
+.todo-i{display:flex;align-items:center;gap:var(--s1);border-top:1px solid var(--line)}
+.todo-i:first-child{border-top:0}
+.todo-i label{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);cursor:pointer}
+.todo-i input{flex:none;margin:0}
+.todo-i label span{min-width:0;overflow-wrap:anywhere}
+.todo-i.done label span{color:var(--sub);text-decoration:line-through}
+.todo-x{flex:none;width:var(--tap);height:var(--tap);background:none;border:0;padding:0;color:var(--sub);display:flex;align-items:center;justify-content:center}
+.todo-x .ic{width:18px;height:18px}
+.todo-c:not(:empty){margin-top:var(--s2)}
+</style>
+<script>
+/* Todo: たためる TODO の欄(足す・チェック・消す・元に戻す・終えたものをまとめて消す)。記録の形と保存の場所は知らない。
+   項目 = {id, t(文), d(終えたら 1)}
+   Todo.add(並び, 文)=足した並び(空の文ならそのまま) / Todo.toggle(並び, id) / Todo.take(並び, 選ぶ関数)={list(残り), n(消した数), back(いまの並び)=消したものを元の位置へ} / Todo.shown(並び)=終えたものを下に
+   Todo.mount(置き場の要素, {list()=並び, set(並び), save(), open()=ひらいているか, setOpen(真偽)}) = {render()} */
+window.Todo = (function () {
+  var seq = 0;
+  function newId() { return "t" + Date.now().toString(36) + (seq++).toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+  function add(list, text) { var t = String(text == null ? "" : text).trim(); return t ? list.concat([{ id: newId(), t: t, d: 0 }]) : list; }
+  function toggle(list, id) { return list.map(function (x) { return x.id === id ? { id: x.id, t: x.t, d: x.d ? 0 : 1 } : x; }); }
+  function take(list, pick) {
+    var gone = [], rest = list.filter(function (x, i) { if (!pick(x)) return true; gone.push([i, x]); return false; });
+    return { list: rest, n: gone.length, back: function (cur) {
+      var o = cur.slice();
+      gone.forEach(function (g) { if (!o.some(function (x) { return x.id === g[1].id; })) o.splice(Math.min(g[0], o.length), 0, g[1]); });
+      return o;
+    } };
+  }
+  function shown(list) { return list.filter(function (x) { return !x.d; }).concat(list.filter(function (x) { return x.d; })); }
+  function mount(box, o) {
+    box.innerHTML = '<div class="todo-h"></div><div class="todo-b"><form class="todo-f"><input type="text" maxlength="200" autocomplete="off" aria-label="TODO を足す">' + Btn.html("追加", { kind: "sub", size: "sm", icon: "plus", attr: 'type="submit"' }) + '</form><div class="todo-l"></div><div class="todo-c"></div></div>';
+    var head = box.querySelector(".todo-h"), body = box.querySelector(".todo-b"), input = box.querySelector("input"), rows = box.querySelector(".todo-l"), foot = box.querySelector(".todo-c");
+    function render() {
+      var list = o.list(), open = o.open(), left = list.filter(function (x) { return !x.d; }).length;
+      head.innerHTML = Ui.row("TODO", '<span class="todo-r">' + (left ? Ui.sub(left + "件") : "") + Btn.html(open ? "たたむ" : "ひらく", { kind: "sub", size: "sm", icon: open ? "up" : "down", attr: 'data-todo="fold" aria-expanded="' + !!open + '"' }) + "</span>");
+      Ui.show(body, open);
+      rows.innerHTML = shown(list).map(function (x) {
+        return '<div class="todo-i' + (x.d ? " done" : "") + '"><label><input type="checkbox" data-todo="check" data-id="' + Ui.esc(x.id) + '"' + (x.d ? " checked" : "") + "><span>" + Ui.esc(x.t) + "</span></label>" +
+          Btn.html(Btn.icon("trash"), { kind: "raw", icon: false, cls: "todo-x", attr: 'data-todo="del" data-id="' + Ui.esc(x.id) + '" aria-label="消す"' }) + "</div>";
+      }).join("");
+      foot.innerHTML = list.some(function (x) { return x.d; }) ? Btn.html("完了したものを全部消す", { kind: "sub", size: "sm", icon: "trash", wide: true, attr: 'data-todo="clear"' }) : "";
+    }
+    function commit(list) { o.set(list); o.save(); render(); }
+    function remove(pick, msg) {
+      var r = take(o.list(), pick); if (!r.n) return;
+      commit(r.list); Toast.show(msg, { undo: function () { commit(r.back(o.list())); } });
+    }
+    box.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var list = o.list(), next = add(list, input.value); if (next === list) return;
+      input.value = ""; commit(next); input.focus();
+    });
+    box.addEventListener("change", function (ev) { var t = ev.target; if (t.getAttribute("data-todo") === "check") commit(toggle(o.list(), t.getAttribute("data-id"))); });
+    box.addEventListener("click", function (ev) {
+      var b = ev.target.closest("button[data-todo]"); if (!b) return;
+      var a = b.getAttribute("data-todo"), id = b.getAttribute("data-id");
+      if (a === "fold") { o.setOpen(!o.open()); render(); }
+      else if (a === "del") remove(function (x) { return x.id === id; }, "消しました");
+      else if (a === "clear") remove(function (x) { return x.d; }, "完了したものを消しました");
+    });
+    return { render: render };
+  }
+  return { add: add, toggle: toggle, take: take, shown: shown, mount: mount };
+})();
+</script>
+<!-- /part:Todo -->
 <script>
 (function () {
-  var VER = "202612261120";
+  var VER = "202612261652";
   var S = null;
   var UNITS = Shape.UNITS, KP_SUBJ = Shape.SUBJ, kpYears = Shape.years, kpYear = Shape.year;
   var CATS = [["", "未設定"], ["desk", "デスク"], ["active", "アクティブ"]];
@@ -2377,7 +2651,7 @@ window.StageCard = (function () {
   function fmt(n) { return Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1); }
 
   var Rev = 0;   /* 記録が変わるたびに増える(計算の使い回しの目印) */
-  var SYNC_KEYS = ["tg", "plans", "sets", "won", "rv", "els", "goals", "links", "tpl", "stage", "kg", "flows", "kp", "imp", "bimp", "gcalId"];
+  var SYNC_KEYS = ["tg", "plans", "sets", "won", "rv", "els", "goals", "links", "tpl", "stage", "kg", "flows", "kp", "imp", "bimp", "gcalId", "todos"];
   /* 記録の読み書きは部品 Store(保存)と Shape(形・古い形からの移し替え)。本体は読み込んだ記録 S を受け取って使い、直したら saveNow() を呼ぶ */
   var rec = Store.open({ key: "benkyo_data_v1", shape: Shape, keys: SYNC_KEYS, sync: DriveSync,
     use: function (d) { S = d; }, touch: function () { Rev++; }, settle: function () { Aim.settle(); },
@@ -2388,27 +2662,22 @@ window.StageCard = (function () {
 
   var cur = dstr(new Date());
   var viewY = +cur.slice(0, 4), viewM = +cur.slice(5, 7);
-  var FL = null, IC = null, SC = null, tab = "home", calMode = "week", viewAnchor = cur, anDays = 7, anWeek = true;
+  var FL = null, IC = null, SC = null, TODO = null, tab = "home", calMode = "week", viewAnchor = cur, anDays = 7, anWeek = true;
   var fx = { heavy: 0, conf: 0, time: -1 };
   var WD = ["日", "月", "火", "水", "木", "金", "土"];
 
-  function elById(id) { return Shape.elById(S, id); }
-  function elList() { return S.els.map(function (e) { return [e.id, e.name]; }); }
-  function elName(id) { var e = elById(id); return e ? e.name : "(消した要素)"; }
-  function elUnit(id) { var e = elById(id); return e ? e.unit : ""; }
-  function newElId() { return Shape.newElId(S); }
-  function elByName(nm, unit, cat, stims) { return Shape.elByName(S, nm, unit, cat, stims); }
+  /* 記録の出し入れは部品に頼む(日ごと=DayLog・要素=Elements・時計=Pomo・数え上げ=Tally) */
+  function state() { return S; }
+  var LOG = DayLog.on(state), ELS = Elements.on(state), CLOCK = Pomo.on(state), TALLY = Tally.on(state);
+  var elById = ELS.byId, elList = ELS.options, elName = ELS.name, elUnit = ELS.unit, catOf = ELS.cat, goalOf = ELS.goal, setGoal = ELS.setGoal, sumOf = Tally.sumOf, dayRate = Tally.rate, avgPct = Tally.avgPct, actIn = TALLY.sum, pomoIn = TALLY.pomo;
   function day(create, date) { return Shape.day(S, date || cur, create); }
   function elOptions(sel, keep) {
     sel.innerHTML = Ui.opts(elList());
     if (keep && elById(keep)) sel.value = keep;
   }
-  function sumOf(list, el) { var t = 0; list.forEach(function (x) { if (x.el === el) t += +x.amt || 0; }); return t; }
-
   /* 予定と実績の点: 予定の要素が全部量に届いた=done、一部=part、過去日で何もない=miss、これから=plan、予定なしで実績あり=done */
   function planState(date) {
-    var d = S.days[date];
-    var plan = Sched.plan(date), act = d ? d.act : [];
+    var plan = Sched.plan(date), act = LOG.list(date, "act");
     var anyAct = act.some(function (a) { return +a.amt > 0; });
     if (!plan.length) return anyAct ? "done" : "";
     var need = {};
@@ -2421,12 +2690,12 @@ window.StageCard = (function () {
   }
   /* 状態の点: 精神的疲労 1〜2 緑・3 黄・4〜5 赤。モチベだけ入れた日は青 */
   function moodState(date) {
-    var d = S.days[date];
+    var d = LOG.at(date);
     if (!d) return "";
     if (d.fat) return d.fat <= 2 ? "c-ok" : d.fat === 3 ? "c-mid" : "c-hi";
     return d.mood ? "c-in" : "";
   }
-  function frState(date) { var d = S.days[date]; return d && d.fr.length ? "k-on" : ""; }
+  function frState(date) { return LOG.list(date, "fr").length ? "k-on" : ""; }
 
   function dayCell(ds, label, t) {
     var a = planState(ds), b = moodState(ds), c = frState(ds);
@@ -2455,7 +2724,7 @@ window.StageCard = (function () {
   function progress(done, need) { var met = need > 0 && done >= need; return { pct: need > 0 ? Math.min(100, Math.round(done / need * 100)) : 0, met: met, tone: met ? "ok" : "", mark: met ? Btn.icon("check") + " " : "" }; }
 
   function renderPlan() {
-    var d = { plan: Sched.plan(cur), act: S.days[cur] ? S.days[cur].act : [] }, h = "", tb = "", hh, rows = Task.planRows(d), now = dstr(new Date());
+    var d = { plan: Sched.plan(cur), act: LOG.list(cur, "act") }, h = "", tb = "", hh, rows = Task.planRows(d), now = dstr(new Date());
     for (hh = 5; hh <= 23; hh++) {
       var cls = "", cc = "";
       d.plan.forEach(function (p) { if (p.h === hh) { var c1 = catOf(p.el); if (c1 === "desk") cc = "desk"; else if (c1 === "active" && cc !== "desk") cc = "active"; } });
@@ -2492,8 +2761,8 @@ window.StageCard = (function () {
     elOptions($("fx-el"), $("fx-el").value);
     Seg.set("fx-heavy", "heavy", fx.heavy); Seg.set("fx-conf", "conf", fx.conf);
     Seg.set("fx-time", "time", fx.time);
-    var d = S.days[cur], h = "";
-    if (d) d.fr.forEach(function (f, i) {
+    var h = "";
+    LOG.list(cur, "fr").forEach(function (f, i) {
       h += Row.rw({ html: esc(elName(f.el)) + " 重さ" + f.heavy + " 自信" + f.conf + " 時間" + esc(TIMES[f.time] || "") + (f.first ? '<br><span class="rs">' + esc(f.first) + "</span>" : "") + '<br>' + (f.tips || []).map(function (x) { return '<span class="tip">' + esc(x) + "</span>"; }).join(""), acts: Btn.html(Btn.icon("trash"), { kind: "warn", size: "sm", icon: false, cls: "io", attr: 'aria-label="消す" data-del="fr:' + i + '"' }) });
     });
     $("fx-hist").innerHTML = h || Ui.empty("チェックなし");
@@ -2504,13 +2773,8 @@ window.StageCard = (function () {
     if (anWeek) { renderWeekly(); return; }
     var t = dstr(new Date()), from = shiftDay(t, -(anDays - 1));
     var h = Prog.row({ kind: "at h", cells: ["<span>要素</span>", "<span>予定</span>", "<span>実績</span>", "<span>最後から</span>"] });
-    S.els.forEach(function (e) {
-      var p = 0, a = 0, last = "";
-      Object.keys(S.days).forEach(function (k) {
-        var d = S.days[k];
-        if (k >= from && k <= t) { p += sumOf(d.plan, e.id); a += sumOf(d.act, e.id); }
-        if (k <= t && sumOf(d.act, e.id) > 0 && k > last) last = k;
-      });
+    ELS.list().forEach(function (e) {
+      var x = TALLY.span(e.id, from, t), p = x.plan, a = x.act, last = TALLY.lastAct(e.id, t);
       var pc = p > 0 ? Math.min(100, Math.round(a / p * 100)) : 0;
       h += Prog.row({ kind: "at", cells: ["<b>" + esc(e.name) + "</b>", "<span>" + fmt(p) + esc(e.unit) + "</span>", "<span>" + fmt(a) + esc(e.unit) + "</span>", lastCell(e, last, t)], pct: p > 0 ? pc : null });
     });
@@ -2532,7 +2796,7 @@ window.StageCard = (function () {
   }
   function renderSet() {
     var h = "";
-    S.els.forEach(function (e, i) {
+    ELS.list().forEach(function (e, i) {
       h += '<div class="el"><div class="elr"><input type="text" data-elname="' + i + '" value="' + esc(e.name) + '" aria-label="要素名"><select data-elunit="' + i + '" aria-label="単位">' + UNITS.map(function (u) { return Ui.opt(null, u, u === e.unit); }).join("") + '</select>' + Btn.html("消す", { kind: "warn", size: "sm", attr: 'data-eldel="' + i + '"' }) + '</div>' +
         '<div class="el2"><input type="text" data-elstim="' + i + '" value="' + esc(e.stims.join(",")) + '" placeholder="刺激(カンマ区切り)" aria-label="刺激"><select data-elcat="' + i + '" aria-label="区分">' + Ui.opts(CATS, e.cat || "") + '</select></div><div class="el3"><input type="number" inputmode="numeric" data-stale="' + i + '" value="' + (e.stale || "") + '" placeholder="空き日数" aria-label="空き日数"></div></div>';
     });
@@ -2607,13 +2871,7 @@ window.StageCard = (function () {
   /* 計画の要素(区分つき)と初期の目標・週の型。同じ名前の要素があればそれを使う */
   var PEL = [["ロジックチャート編集", "枚", ["新規", "見直し"], "desk"], ["起案", "問", ["時間内", "時間外", "見直し"], "desk"], ["短答 年度別", "科目", ["初見", "復習"], "desk"], ["ロジックチャート演習", "枚", ["音声", "カード", "白紙で再現"], "active"], ["短答 肢別", "問", ["初見", "復習", "弱点つぶし"], "active"]];
   function ensurePlanEls() {
-    var ids = PEL.map(function (x) {
-      var e = null;
-      S.els.forEach(function (y) { if (y.name === x[0]) e = y; });
-      if (!e) { e = { id: newElId(), name: x[0], unit: x[1], stims: x[2].slice(), stale: 0, cat: x[3] }; S.els.push(e); }
-      else if (!e.cat) e.cat = x[3];
-      return e.id;
-    });
+    var ids = ELS.ensureAll(PEL);
     if (!goalOf(ids[1], "week")) setGoal(ids[1], "week", 6);
     if (!goalOf(ids[2], "week")) setGoal(ids[2], "week", 2);
     if (!S.plans.length) { var t = dstr(new Date()); S.plans = Plans.fix([{ id: newId("p"), name: "週の型", kind: "week", sets: [{ items: [{ el: ids[1], amt: 1 }] }, { items: [{ el: ids[2], amt: 2 }] }], wd: [0, 1, 0, 0, 0, 0, 0], from: t, st: t }]); }
@@ -2666,16 +2924,13 @@ window.StageCard = (function () {
       { id: "b4", text: "起案スプシに記録する", br: [] }] });
   }
 
-  function goalOf(el, per) { return Shape.goalOf(S, el, per); }
-  function setGoal(el, per, amt) { Shape.setGoal(S, el, per, amt); }
   function staleOf(e) { return +e.stale > 0 ? +e.stale : 7; }
-  function actIn(el, from, to) { var t = 0; Object.keys(S.days).forEach(function (k) { if (k >= from && k <= to) t += sumOf(S.days[k].act, el); }); return t; }
   function monthRange(date) { var y = +date.slice(0, 4), m = +date.slice(5, 7); return [y + "-" + p2(m) + "-01", y + "-" + p2(m) + "-" + p2(new Date(y, m, 0).getDate())]; }
   function weekRange(date) { var w = weekDates(date); return [w[0], w[6]]; }
   /* 目標の色: 届いた=緑、半分以上=黄、半分未満=赤 */
   function goalRows(date) {
     var h = "", any = false;
-    S.els.forEach(function (e) {
+    ELS.list().forEach(function (e) {
       [["week", "週", weekRange(date)], ["month", "月", monthRange(date)]].forEach(function (p) {
         var g = goalOf(e.id, p[0]);
         if (!g) return;
@@ -2686,11 +2941,10 @@ window.StageCard = (function () {
     });
     return any ? Prog.row({ kind: "gd h", cells: ["<span></span>", "<span>目標</span>", "<span>実績</span>", "<span>差</span>"] }) + h : "";
   }
-  function lastActOf(elId, t) { var last = ""; Object.keys(S.days).forEach(function (k) { if (k <= t && k > last && sumOf(S.days[k].act, elId) > 0) last = k; }); return last; }
   function staleRows() {
     var t = dstr(new Date()), out = [];
-    S.els.forEach(function (e) {
-      var l = lastActOf(e.id, t);
+    ELS.list().forEach(function (e) {
+      var l = TALLY.lastAct(e.id, t);
       if (!l) { if (goalOf(e.id, "week") || goalOf(e.id, "month")) out.push({ e: e, d: null }); return; }
       var d = between(l, t);
       if (d >= staleOf(e)) out.push({ e: e, d: d });
@@ -2711,12 +2965,10 @@ window.StageCard = (function () {
     var t = dstr(new Date()), dates = [], rows = [], i;
     for (i = 27; i >= 0; i--) dates.push(shiftDay(t, -i));
     if (!sel.value) {
-      S.els.forEach(function (e) { rows.push({ name: e.name, unit: e.unit, vals: dates.map(function (ds) { var d = S.days[ds]; return d ? sumOf(d.act, e.id) : 0; }) }); });
+      ELS.list().forEach(function (e) { rows.push({ name: e.name, unit: e.unit, vals: TALLY.daily(e.id, dates) }); });
     } else {
       var e = elById(sel.value);
-      e.stims.concat([""]).forEach(function (st) {
-        rows.push({ name: st || "刺激なし", unit: e.unit, vals: dates.map(function (ds) { var d = S.days[ds], tt = 0; if (d) d.act.forEach(function (a) { if (a.el === e.id && (a.stim || "") === st) tt += +a.amt || 0; }); return tt; }) });
-      });
+      e.stims.concat([""]).forEach(function (st) { rows.push({ name: st || "刺激なし", unit: e.unit, vals: TALLY.dailyStim(e.id, st, dates) }); });
     }
     var gmax = 0;
     rows.forEach(function (r) { r.vals.forEach(function (v) { if (v > gmax) gmax = v; }); });
@@ -2738,20 +2990,18 @@ window.StageCard = (function () {
     L.push("次の記録を見て、勉強の計画と実績のずれ、要素ごとの偏り、精神的疲労とモチベの傾向、着手でつまずく傾向と、来週の調整案を出してください。");
     L.push("期間: " + md(dates[0]) + "〜" + md(t) + "(" + n + "日)");
     var gs = [];
-    S.els.forEach(function (e) {
+    ELS.list().forEach(function (e) {
       [["week", "今週", weekRange(t)], ["month", "今月", monthRange(t)]].forEach(function (p) {
         var g = goalOf(e.id, p[0]);
         if (g) gs.push(e.name + " " + p[1] + ": 目標 " + fmt(g) + e.unit + " 実績 " + fmt(actIn(e.id, p[2][0], p[2][1])) + e.unit);
       });
     });
     if (gs.length) L.push("目標と実績: " + gs.join(" / "));
-    L.push("要素ごと(期間内): " + S.els.map(function (e) {
-      var pp = 0, aa = 0, l = lastActOf(e.id, t);
-      dates.forEach(function (ds) { var d = S.days[ds]; if (d) { pp += sumOf(d.plan, e.id); aa += sumOf(d.act, e.id); } });
-      return e.name + " 予定 " + fmt(pp) + e.unit + " 実績 " + fmt(aa) + e.unit + " 最後から " + (l ? between(l, t) + "日" : "なし");
+    L.push("要素ごと(期間内): " + ELS.list().map(function (e) {
+      var x = TALLY.over(e.id, dates), l = TALLY.lastAct(e.id, t);
+      return e.name + " 予定 " + fmt(x.plan) + e.unit + " 実績 " + fmt(x.act) + e.unit + " 最後から " + (l ? between(l, t) + "日" : "なし");
     }).join(" / "));
-    var ms = [], fs = [];
-    dates.forEach(function (ds) { var d = S.days[ds]; if (d && d.mood) ms.push(d.mood); if (d && d.fat) fs.push(d.fat); });
+    var ms = TALLY.values("mood", dates), fs = TALLY.values("fat", dates);
     function avg(a) { return a.length ? (a.reduce(function (x, y) { return x + y; }, 0) / a.length).toFixed(1) : "なし"; }
     L.push("モチベの平均: " + avg(ms) + " / 精神的疲労の平均: " + avg(fs));
     L.push("区分ごと(期間内): " + [["desk", "デスク"], ["active", "アクティブ"], ["", "未設定"]].map(function (c) { return c[1] + " " + sumByUnit(c[0], dates[0], t); }).join(" / ") + " / ポモ " + pomoIn(dates[0], t));
@@ -2762,7 +3012,7 @@ window.StageCard = (function () {
     L.push("段階: 段階" + sg.cur + " 重要度1の編集 " + fmt(sg.s1e) + "/" + fmt(sg.s1eg) + " 覚えかけ以上 " + fmt(sg.s1m) + "/" + fmt(sg.s1mg));
     L.push("");
     dates.forEach(function (ds) {
-      var d = S.days[ds];
+      var d = LOG.at(ds);
       if (!d || !(d.plan.length || d.act.length || d.mood || d.fat || d.fr.length || d.pomo)) return;
       var parts = [];
       if (d.plan.length) parts.push("予定: " + d.plan.map(function (p) { return elName(p.el) + " " + fmt(+p.amt) + elUnit(p.el); }).join("、"));
@@ -2783,19 +3033,15 @@ window.StageCard = (function () {
     } catch (e) { show(); }
   }
 
-  function catOf(id) { var e = elById(id); return e ? e.cat || "" : ""; }
   function sumByUnit(cat, from, to) {
-    var o = {};
-    S.els.forEach(function (e) { if ((e.cat || "") !== cat) return; var a = actIn(e.id, from, to); if (a > 0) o[e.unit] = (o[e.unit] || 0) + a; });
-    var ks = Object.keys(o);
+    var o = TALLY.byUnit(cat, from, to), ks = Object.keys(o);
     return ks.length ? ks.map(function (u) { return fmt(o[u]) + u; }).join(" ") : "—";
   }
-  function pomoIn(from, to) { var t = 0; Object.keys(S.days).forEach(function (k) { if (k >= from && k <= to) t += S.days[k].pomo || 0; }); return t; }
   function catCard(r1, r2, l1, l2) {
     function line(kind, a, b, c) { return Prog.row({ kind: kind, cls: "g-cat", cells: [a, "<span>" + b + "</span>", "<span>" + c + "</span>"] }); }
     var h = line("gd h", "<span></span>", l1, l2);
     [["desk", "デスク"], ["active", "アクティブ"], ["", "未設定"]].forEach(function (c) {
-      if (c[0] === "" && !S.els.some(function (e) { return !e.cat; })) return;
+      if (c[0] === "" && !ELS.anyNoCat()) return;
       h += line("gd", "<b>" + c[1] + "</b>", sumByUnit(c[0], r1[0], r1[1]), sumByUnit(c[0], r2[0], r2[1]));
     });
     return h + line("gd", "<b>ポモ</b>", pomoIn(r1[0], r1[1]), pomoIn(r2[0], r2[1]));
@@ -2831,16 +3077,9 @@ window.StageCard = (function () {
   function fatLevel(ds, bm) {
     var b = bm[ds];
     if (b && (b.m || b.p)) return { lv: Math.max(b.m, b.p), by: "B" };
-    var d = S.days[ds];
+    var d = LOG.at(ds);
     if (d && d.fat) return { lv: d.fat, by: "A" };
     return null;
-  }
-  function dayRate(d) {
-    var pl = {}, ac = {}, n = 0, sum = 0;
-    d.plan.forEach(function (x) { pl[x.el] = (pl[x.el] || 0) + (+x.amt || 0); });
-    d.act.forEach(function (x) { ac[x.el] = (ac[x.el] || 0) + (+x.amt || 0); });
-    Object.keys(pl).forEach(function (k) { if (pl[k] > 0) { n++; sum += Math.min(1, (ac[k] || 0) / pl[k]); } });
-    return n ? sum / n : null;
   }
   function highRun(ds) {
     var bm = bSrc().map, n = 0, i, k;
@@ -2848,24 +3087,19 @@ window.StageCard = (function () {
     return n >= 2;
   }
   function impWeekLine(date) {
-    var r = weekRange(date), o = {};
-    Object.keys(S.days).forEach(function (k) {
-      if (k < r[0] || k > r[1]) return;
-      S.days[k].act.forEach(function (x) { if (x.src) o[x.el] = (o[x.el] || 0) + (+x.amt || 0); });
-    });
+    var r = weekRange(date), o = TALLY.imported(r[0], r[1]);
     var ks = Object.keys(o).filter(function (k) { return elById(k); });
     return ks.length ? "うち取り込み: " + ks.map(function (k) { return elName(k) + " " + fmt(o[k]) + elUnit(k); }).join("・") : "";
   }
 
   /* 起案の進捗: 目標(今週・今月・期限つき)に対して 終えた・あと・達成率 */
-  function kEl() { var e = S.kg.el ? elById(S.kg.el) : null; if (e) return e; S.els.forEach(function (y) { if (!e && y.name === "起案") e = y; }); return e; }
+  function kEl() { var e = S.kg.el ? elById(S.kg.el) : null; return e || ELS.find("起案"); }
   function kRange(date) { var k = S.kg; if (k.mode === "month") return monthRange(date); if (k.mode === "due") return [k.from || k.due, k.due]; return weekRange(date); }
   function kGoal(e) { return S.kg.mode === "due" ? S.kg.amt : goalOf(e.id, S.kg.mode); }
   function kianHtml(date) {
     var e = kEl(); if (!e) return "";
     var k = S.kg, g = kGoal(e); if (!g || (k.mode === "due" && !k.due)) return "";
-    var r = kRange(date), a = actIn(e.id, r[0], r[1]), left = Math.max(0, g - a), rate = Math.round(a / g * 100), imp = 0, t = dstr(new Date()), sub = [md(r[0]) + "〜" + md(r[1])];
-    Object.keys(S.days).forEach(function (ds) { if (ds < r[0] || ds > r[1]) return; S.days[ds].act.forEach(function (x) { if (x.el === e.id && x.src === "kian") imp += +x.amt || 0; }); });
+    var r = kRange(date), a = actIn(e.id, r[0], r[1]), left = Math.max(0, g - a), rate = Math.round(a / g * 100), imp = TALLY.imported(r[0], r[1], "kian")[e.id] || 0, t = dstr(new Date()), sub = [md(r[0]) + "〜" + md(r[1])];
     if (imp > 0) sub.push("うち取り込み " + fmt(imp) + e.unit);
     if (t > r[1]) sub.push("期間は終わっています");
     else if (t >= r[0] && left > 0) { var dl = between(t, r[1]); sub.push("残り " + dl + "日(1日 " + fmt(left / (dl + 1)) + e.unit + ")"); }
@@ -3007,6 +3241,7 @@ window.StageCard = (function () {
   }
 
   /* カレンダー(部品 GCal)。表示と書き出しのボタンは端末ごとの設定。既定はどちらもオフ */
+  var TODO_KEY = "accomplish_todo_open_v1";   /* TODO の欄をたたんだか(端末ごと) */
   var GR_KEY = "accomplish_gcal_read", GW_KEY = "accomplish_gcal_write";
   var evs = {}, evBusy = "";
   function calRead(date, byButton) {
@@ -3046,10 +3281,10 @@ window.StageCard = (function () {
   var Task = {
     /* 道具ごとの受け皿の要素。無ければ create のときだけ作る */
     elOf: function (tool, create) {
-      if (tool === "K") { var k = kEl(); return k || (create ? elByName("起案", "本", "desk", ["時間内", "時間外", "見直し"]) : null); }
+      if (tool === "K") { var k = kEl(); return k || (create ? ELS.ensure("起案", "本", "desk", ["時間内", "時間外", "見直し"]) : null); }
       var names = tool === "L" ? ["ロジックチャート演習", "論文論証記憶"] : ["短答 肢別", "短答演習"], e = null;
-      names.forEach(function (n) { S.els.forEach(function (y) { if (!e && y.name === n) e = y; }); });
-      return e || (!create ? null : tool === "L" ? elByName("ロジックチャート演習", "枚", "active", ["音声", "カード", "白紙で再現"]) : elByName("短答 肢別", "問", "active", ["初見", "復習", "弱点つぶし"]));
+      names.forEach(function (n) { e = e || ELS.find(n); });
+      return e || (!create ? null : tool === "L" ? ELS.ensure("ロジックチャート演習", "枚", "active", ["音声", "カード", "白紙で再現"]) : ELS.ensure("短答 肢別", "問", "active", ["初見", "復習", "弱点つぶし"]));
     },
     toolOf: function (id) {
       var e = elById(id), k = kEl(); if (!e) return "";
@@ -3090,7 +3325,7 @@ window.StageCard = (function () {
   function perOf(elId, tool) {
     var e = elById(elId), m = 0, a = 0, n = 0;
     if (e && e.unit === "分") return 1;
-    if (e) Object.keys(S.days).sort().reverse().some(function (ds) { S.days[ds].act.forEach(function (x) { if (x.el === elId && +x.min > 0 && +x.amt > 0 && n < 10) { m += +x.min; a += +x.amt; n++; } }); return n >= 10; });
+    if (e) LOG.keys().sort().reverse().some(function (ds) { LOG.list(ds, "act").forEach(function (x) { if (x.el === elId && +x.min > 0 && +x.amt > 0 && n < 10) { m += +x.min; a += +x.amt; n++; } }); return n >= 10; });
     if (n >= 2) return Math.max(.1, Math.round(m / a * 10) / 10);
     if (tool === "K") return 70;
     var name = e ? e.name : "";
@@ -3098,7 +3333,7 @@ window.StageCard = (function () {
     return { "問": tool === "T" ? 1 : 2, "枚": 1, "本": 70, "科目": 30 }[e ? e.unit : tool === "T" ? "問" : "枚"] || 1;
   }
   function hm(min) { min = Math.round(min); return min < 60 ? min + "分" : Math.floor(min / 60) + "時間" + (min % 60 ? min % 60 + "分" : ""); }
-  function dayMin(d) { var m = 0; d.act.forEach(function (a) { m += +a.min || 0; }); return Math.max(m, (d.pomo || 0) * TM_MIN); }
+  function dayMin(d) { return Tally.minutes(d, Pomo.MIN); }
 
   /* ほかの道具の数(要約から)。今日の数でなければ「今日したこと」は 0 と数える */
   var Src = {
@@ -3154,7 +3389,7 @@ window.StageCard = (function () {
       var o = lsum(), g = o && o["過去問の進み"], ys = g && Array.isArray(g["年度別"]) ? g["年度別"] : [], nw = ys.length > 0 && lsumHasKian();
       ys.forEach(function (x) { if (!x) return; var s = fullSubj(x["科目"]), y = kpYear(x["年度"]), k = s + "|" + y; if (KP_SUBJ.indexOf(s) >= 0 && kpYears(s).indexOf(y) >= 0 && (nw || !m[k])) m[k] = { k: +x["起案"] ? 1 : 0, r: +x["論証"] ? 1 : 0 }; });
       Object.keys(lk).forEach(function (k) { (m[k] || (m[k] = { k: 0, r: 0 })).k = lk[k]; });
-      Object.keys(S.days).forEach(function (ds) { S.days[ds].act.forEach(function (a) { if (a.kp && +a.amt > 0) (m[a.kp] || (m[a.kp] = { k: 0, r: 0 })).k = 1; }); });
+      LOG.each(function (d) { d.act.forEach(function (a) { if (a.kp && +a.amt > 0) (m[a.kp] || (m[a.kp] = { k: 0, r: 0 })).k = 1; }); });
       return m;
     },
     /* 科目ごとの数。印の数と、道具から来た合計の多い方 */
@@ -3186,7 +3421,7 @@ window.StageCard = (function () {
   };
   var ygSel = "";
   function renderPast() {
-    var cs = Past.counts(), t = dstr(new Date()), d = S.days[t], pl = {}, K = 0, R = 0, N = 0;
+    var cs = Past.counts(), t = dstr(new Date()), d = LOG.at(t), pl = {}, K = 0, R = 0, N = 0;
     if (d) d.plan.forEach(function (p) { if (p.kp) pl[p.kp] = 1; });
     if (!ygSel) ygSel = Past.next(1, [])[0] || "";
     cs.forEach(function (c) { K += c.k; R += c.r; N += c.n; });
@@ -3217,9 +3452,9 @@ window.StageCard = (function () {
       return memo("cred", function () {
         var by = {}, one = {}, t = dstr(new Date());
         S.plans.forEach(function (p) { by[p.id] = {}; });
-        Object.keys(S.days).sort().forEach(function (ds) {
+        LOG.keys().sort().forEach(function (ds) {
           if (ds > t) return;
-          var rows = Task.planRows(S.days[ds]);
+          var rows = Task.planRows(LOG.at(ds));
           function owner(el) { for (var i = 0; i < S.plans.length; i++) { var p = S.plans[i]; if (Plans.has(p, el) && Plans.active(p, ds, Sched.to(p))) return p.id; } return ""; }
           function put(id, el, n) { if (id) (by[id][el] || (by[id][el] = [])).push([ds, n]); }
           rows.forEach(function (r) {
@@ -3236,17 +3471,17 @@ window.StageCard = (function () {
     hist: function (p, date, ahead) {
       var c = Sched.credits().by[p.id] || {}, sun = shiftDay(date, -wdOf(date)), t = dstr(new Date()), o = { done: {}, week: 0, next: 0 }, days = {};
       Object.keys(c).forEach(function (el) { c[el].forEach(function (x) { if (x[0] >= date) return; o.done[el] = (o.done[el] || 0) + x[1]; if (x[0] >= sun) days[x[0]] = 1; }); });
-      if (ahead) Task.planRows(S.days[t]).forEach(function (r) { if (r.pl !== p.id) return; o.done[r.el] = (o.done[r.el] || 0) + r.amt - r.done; if (t >= sun) days[t] = 1; });
+      if (ahead) Task.planRows(LOG.at(t)).forEach(function (r) { if (r.pl !== p.id) return; o.done[r.el] = (o.done[r.el] || 0) + r.amt - r.done; if (t >= sun) days[t] = 1; });
       o.week = Object.keys(days).length;
-      if (p.kind === "rot") Object.keys(S.days).filter(function (k) { return k < date && k <= t; }).sort().reverse().some(function (k) {
-        var rs = Task.planRows(S.days[k]).filter(function (r) { return r.pl === p.id; }); if (!rs.length) return false;
+      if (p.kind === "rot") LOG.keys().filter(function (k) { return k < date && k <= t; }).sort().reverse().some(function (k) {
+        var rs = Task.planRows(LOG.at(k)).filter(function (r) { return r.pl === p.id; }); if (!rs.length) return false;
         o.next = rs[0].st + (Records.ok(rs) || (ahead && k === t) ? 1 : 0); return true;
       });
       return o;
     },
     /* 計画の1日分を、予定の行にする。起案は1本ずつ、年度も決める */
     rows: function (p, x, skip, pick) {
-      var o = [], sk = (S.days[x.date] && S.days[x.date].sk) || [];
+      var o = [], sk = (LOG.at(x.date) && LOG.at(x.date).sk) || [];
       x.items.forEach(function (it) {
         if (!elById(it.el) || sk.indexOf(p.id + "|" + it.el) >= 0) return;
         if (Task.toolOf(it.el) === "K" && elUnit(it.el) !== "分" && it.amt <= 5 && it.amt % 1 === 0) {
@@ -3270,7 +3505,7 @@ window.StageCard = (function () {
       S.plans.forEach(function (p) {
         if (!p.on) return;
         for (var d = [p.from, p.st, shiftDay(t, -13)].sort().pop(); d <= t; d = shiftDay(d, 1)) {
-          if (S.days[d] && (S.days[d].fl || []).indexOf(p.id) >= 0) continue;
+          if (LOG.at(d) && (LOG.at(d).fl || []).indexOf(p.id) >= 0) continue;
           var x = Plans.run(p, d, d, Sched.to(p), Sched.hist(p, d))[0]; if (!x) continue;
           Sched.put(p, x, d === t); Rev++; ch = true;
         }
@@ -3285,15 +3520,15 @@ window.StageCard = (function () {
         var m = {}, list = [], skip = [], t1 = shiftDay(t, 1);
         S.plans.forEach(function (p, i) {
           if (!p.on) return;
-          Plans.run(p, p.st > t1 ? p.st : t1, shiftDay(t, H), Sched.to(p), Sched.hist(p, t1, true)).forEach(function (x) { var d = S.days[x.date]; if (!d || (d.fl || []).indexOf(p.id) < 0) list.push([x, p, i]); });
+          Plans.run(p, p.st > t1 ? p.st : t1, shiftDay(t, H), Sched.to(p), Sched.hist(p, t1, true)).forEach(function (x) { var d = LOG.at(x.date); if (!d || (d.fl || []).indexOf(p.id) < 0) list.push([x, p, i]); });
         });
-        Object.keys(S.days).forEach(function (k) { if (k >= t) S.days[k].plan.forEach(function (r) { if (r.kp) skip.push(r.kp); }); });
+        LOG.each(function (d, k) { if (k >= t) d.plan.forEach(function (r) { if (r.kp) skip.push(r.kp); }); });
         list.sort(function (a, b) { return a[0].date < b[0].date ? -1 : a[0].date > b[0].date ? 1 : a[2] - b[2]; });
         list.forEach(function (y) { var k = y[0].date; m[k] = (m[k] || []).concat(Sched.rows(y[1], y[0], skip, between(t, k) <= 14)); });
         return m;
       })[date] || [];
     },
-    plan: function (date) { var d = S.days[date]; return (d ? d.plan : []).concat(Sched.virt(date)); },
+    plan: function (date) { return LOG.list(date, "plan").concat(Sched.virt(date)); },
     /* 先の日を手で直すとき: 計算だけの行を、記録の行にする(並びは同じ) */
     open: function (date) {
       var v = Sched.virt(date); if (!v.length) return;
@@ -3304,8 +3539,8 @@ window.StageCard = (function () {
     /* 計画を変えたとき: 今日から先の、まだやっていない行を外して作り直す */
     renew: function (id) {
       var t = dstr(new Date());
-      Object.keys(S.days).forEach(function (k) {
-        var d = S.days[k]; if (k < t || !d.fl || d.fl.indexOf(id) < 0) return;
+      LOG.each(function (d, k) {
+        if (k < t || !d.fl || d.fl.indexOf(id) < 0) return;
         var rows = Task.planRows(d);
         d.plan = d.plan.filter(function (r, i) { return r.pl !== id || rows[i].done > 0; });
         d.fl = d.fl.filter(function (x) { return x !== id; });
@@ -3317,9 +3552,9 @@ window.StageCard = (function () {
     /* 最近の予定の日(7回分)に、できたか */
     hits: function (p) {
       var t = dstr(new Date()), o = [];
-      Object.keys(S.days).filter(function (k) { return k <= t && k > shiftDay(t, -60); }).sort().reverse().some(function (k) {
-        if ((S.days[k].fl || []).indexOf(p.id) < 0) return false;
-        var rs = Task.planRows(S.days[k]).filter(function (r) { return r.pl === p.id; }); if (!rs.length) return false;
+      LOG.keys().filter(function (k) { return k <= t && k > shiftDay(t, -60); }).sort().reverse().some(function (k) {
+        if ((LOG.at(k).fl || []).indexOf(p.id) < 0) return false;
+        var rs = Task.planRows(LOG.at(k)).filter(function (r) { return r.pl === p.id; }); if (!rs.length) return false;
         if (k === t && !Records.ok(rs)) return false;
         o.unshift({ d: k, ok: Records.ok(rs) ? 1 : 0 }); return o.length >= 7;
       });
@@ -3328,7 +3563,7 @@ window.StageCard = (function () {
     /* 1日の重さ(分)。これから14日の、予定のある日の平均 */
     load: function (runs) { var m = {}, s = 0; runs.forEach(function (x) { x.items.forEach(function (i) { var v = i.amt * perOf(i.el, Task.toolOf(i.el)); m[x.date] = (m[x.date] || 0) + v; s += v; }); }); var n = Object.keys(m).length; return n ? s / n : 0; }
   };
-  function dayRows(date) { return Task.planRows({ plan: Sched.plan(date), act: S.days[date] ? S.days[date].act : [] }); }
+  function dayRows(date) { return Task.planRows({ plan: Sched.plan(date), act: LOG.list(date, "act") }); }
   function goalOfRow(r) { var p = r.pl ? Plans.by(S.plans, r.pl) : null; return Goals.by(S.tg, r.g || (p ? p.g : "")); }
 
   /* 目標の達成の見積もり。達成した日は S.won に控える(目標を消しても残る) */
@@ -3439,7 +3674,7 @@ window.StageCard = (function () {
     }));
     if (free.length) h += "<h2>目標なしの計画</h2>" + Ui.card(free.map(function (p) { return GoalTree.line(Aim.pline(p, 1)); }).join(""));
     $("editbox").innerHTML = h;
-    $("quota").innerHTML = S.els.map(function (e, i) { return '<div class="qr"><span>' + esc(e.name) + '</span><input type="number" inputmode="numeric" data-goal="' + i + ':week" value="' + (goalOf(e.id, "week") || "") + '" placeholder="週" aria-label="' + esc(e.name) + ' 週の量"><input type="number" inputmode="numeric" data-goal="' + i + ':month" value="' + (goalOf(e.id, "month") || "") + '" placeholder="月" aria-label="' + esc(e.name) + ' 月の量"><span class="sub">' + esc(e.unit) + "</span></div>"; }).join("");
+    $("quota").innerHTML = ELS.list().map(function (e, i) { return '<div class="qr"><span>' + esc(e.name) + '</span><input type="number" inputmode="numeric" data-goal="' + i + ':week" value="' + (goalOf(e.id, "week") || "") + '" placeholder="週" aria-label="' + esc(e.name) + ' 週の量"><input type="number" inputmode="numeric" data-goal="' + i + ':month" value="' + (goalOf(e.id, "month") || "") + '" placeholder="月" aria-label="' + esc(e.name) + ' 月の量"><span class="sub">' + esc(e.unit) + "</span></div>"; }).join("");
     renderKg();
   }
   function onGoalAct(v) {
@@ -3506,7 +3741,7 @@ window.StageCard = (function () {
     PF.open(n); showTab("pf");
     $("pfmore").innerHTML = p ? Ui.btns(Btn.html("写して新しく", { kind: "sub", size: "sm", icon: "copy", attr: 'data-pa="copy"' }) + Btn.html(p.on ? "休む" : "また使う", { kind: "sub", size: "sm", icon: p.on ? "pause" : "play", attr: 'data-pa="onoff"' }) + Btn.html("消す", { kind: "warn", size: "sm", attr: 'data-pa="del"' })) : "";
   }
-  function amtGuess(id) { var last = 0; Object.keys(S.days).sort().forEach(function (ds) { S.days[ds].plan.forEach(function (x) { if (x.el === id && +x.amt > 0) last = +x.amt; }); }); return last || { "分": 25, "枚": 10, "問": 20 }[elUnit(id)] || 1; }
+  function amtGuess(id) { return LOG.last("plan", id) || { "分": 25, "枚": 10, "問": 20 }[elUnit(id)] || 1; }
   function pfPreview(d) {
     var p = Plans.fix([d])[0], t = dstr(new Date()), to = Sched.to(p), a = p.from > t ? p.from : t, old = pe ? Sched.hist(p, a) : {}, runs = Plans.run(p, a, shiftDay(a, 13), to, old), h = runs.slice(0, 7).map(function (x) {
       return '<div class="pvr"><span>' + md(x.date) + "(" + WD[wdOf(x.date)] + ")</span><span>" + esc(Sched.items(x.items)) + "</span></div>";
@@ -3551,7 +3786,7 @@ window.StageCard = (function () {
   function renderReview() {
     var ms = Aim.misses(), h = "", l = S.plans.filter(function (p) { return p.on && Plans.active(p, dstr(new Date()), Sched.to(p)); });
     if (ms.length) h += "<h2>届かなかった日</h2>" + Ui.card(ms.map(function (d) {
-      var rows = dayRows(d), rt = dayRate(S.days[d]) || 0;
+      var rows = dayRows(d), rt = dayRate(LOG.at(d)) || 0;
       return Prog.row({ kind: "gd", cls: "g-day", cells: ["<span>" + md(d) + "(" + WD[wdOf(d)] + ") " + esc(rows.filter(function (r) { return !r.ok; }).map(Task.name).slice(0, 3).join("・")) + "</span>", "<b>" + Math.round(rt * 100) + "%</b>"], pct: rt * 100, tone: rt >= .5 ? "mid" : "bad" });
     }).join(""));
     l.map(function (p) { var b = Sched.hits(p); return { p: p, bad: b.filter(function (x) { return !x.ok; }).length }; }).sort(function (a, b) { return b.bad - a.bad; }).forEach(function (x, i) {
@@ -3570,9 +3805,9 @@ window.StageCard = (function () {
   /* ----- 実績・達成 ----- */
   function renderWon() {
     var t = dstr(new Date()), ks = Object.keys(S.won).sort(function (a, b) { return S.won[a].d < S.won[b].d ? 1 : S.won[a].d > S.won[b].d ? -1 : (S.won[b].lv || 0) - (S.won[a].lv || 0); }), full = 0, run = 0, cut = false, h, mo = "", tot = {}, min = 0;
-    Object.keys(S.days).filter(function (k) { return k <= t; }).sort().reverse().forEach(function (k) {
-      var rs = Task.planRows(S.days[k]), ok = Records.ok(rs); min += dayMin(S.days[k]);
-      S.days[k].act.forEach(function (a) { tot[a.el] = (tot[a.el] || 0) + (+a.amt || 0); });
+    LOG.past(t).forEach(function (k) {
+      var d = LOG.at(k), rs = Task.planRows(d), ok = Records.ok(rs); min += dayMin(d);
+      d.act.forEach(function (a) { tot[a.el] = (tot[a.el] || 0) + (+a.amt || 0); });
       if (!rs.length) return; if (ok) { full++; if (!cut) run++; } else if (k !== t) cut = true;
     });
     h = Ui.card('<div class="wsum big"><div><b>' + ks.filter(function (k) { return S.won[k].lv; }).length + "</b><span>達成した目標</span></div><div><b>" + full + "</b><span>計画どおりの日</span></div><div><b>" + run + "</b><span>続いている日</span></div></div>");
@@ -3581,7 +3816,7 @@ window.StageCard = (function () {
       h += '<div class="wn"><span class="dt">' + md(w.d) + "</span>" + (w.lv ? GoalTree.badge(w.lv) : '<span class="lvb l1">' + Btn.icon("cal") + "</span>") + '<span class="nm">' + esc(w.n || "") + "</span>" + Btn.icon("check") + "</div>";
     });
     if (mo) h += "</div>";
-    var ts = S.els.filter(function (e) { return tot[e.id] > 0; });
+    var ts = ELS.list().filter(function (e) { return tot[e.id] > 0; });
     if (ts.length) h += "<h2>これまでの量</h2>" + Ui.card(Row.kv("時間", hm(min)) + ts.map(function (e) { return Row.kv(esc(e.name), fmt(tot[e.id]) + esc(e.unit)); }).join(""));
     $("wonbox").innerHTML = h;
   }
@@ -3590,7 +3825,7 @@ window.StageCard = (function () {
   var NDG = ["home", "days", "plan", "next", "stat", "edit"];
   function renderNudge() {
     var h = "", t = dstr(new Date()), ms = NDG.indexOf(tab) >= 0 ? Aim.misses() : [];
-    if (ms.length >= 3) h += Nudge.html({ title: ms.length + "日続けて計画に届いていません", sub: ms.slice(0, 3).reverse().map(function (d) { return md(d) + " " + Math.round((dayRate(S.days[d]) || 0) * 100) + "%"; }).join(" ・ "), label: "計画を見直す", attr: 'data-tab="review"' });
+    if (ms.length >= 3) h += Nudge.html({ title: ms.length + "日続けて計画に届いていません", sub: ms.slice(0, 3).reverse().map(function (d) { return md(d) + " " + Math.round((dayRate(LOG.at(d)) || 0) * 100) + "%"; }).join(" ・ "), label: "計画を見直す", attr: 'data-tab="review"' });
     if (tab === "home") {
       var w = Object.keys(S.won).filter(function (k) { return S.won[k].d === t && S.won[k].lv; }).map(function (k) { return S.won[k]; }).sort(function (a, b) { return b.lv - a.lv; });
       if (w.length) h += Nudge.html({ ok: 1, title: w[0].n, sub: Goals.LV[w[0].lv] + "目標を達成" + (w.length > 1 ? " ・ ほか" + (w.length - 1) + "件" : "") });
@@ -3600,13 +3835,6 @@ window.StageCard = (function () {
 
   /* ===== 今日の計画の案 ===== */
   var FREE = [60, 120, 180, 240, 360];
-  /* 使える時間の初期値: この日に選んだもの→同じ曜日の前回→一番新しいもの→3時間 */
-  function freeOf(date) {
-    var d = S.days[date]; if (d && +d.free > 0) return +d.free;
-    var ks = Object.keys(S.days).filter(function (k) { return k < date && +S.days[k].free > 0; }).sort().reverse(), w = wdOf(date);
-    var same = ks.filter(function (k) { return wdOf(k) === w; })[0], k0 = same || ks[0];
-    return k0 ? +S.days[k0].free : 180;
-  }
   function fatOf(date) { var f = fatLevel(date, bSrc().map); return f ? f.lv : 0; }
   function planInput(date) {
     var have = {}, used = 0, today = dstr(new Date()), rows = dayRows(date);
@@ -3635,7 +3863,7 @@ window.StageCard = (function () {
     }
     var L = rev("L", eL, date === today ? l.due : 0, "枚", "期限 " + l.due + "枚"), T = rev("T", eT, date === today ? Math.min(T_ONCE, t.weak) : 0, t.unit, "間違い " + t.weak + t.unit);
     /* 週の目標: 残りを、週の残りの日数で割る。遅れ(今日までに終えているはずの割合との差)が大きい順 */
-    S.els.forEach(function (e) {
+    ELS.list().forEach(function (e) {
       var g2 = goalOf(e.id, "week"); if (!g2 || seen[e.id] || have[e.id]) return;
       var a = actIn(e.id, wr[0], wr[1]), rem2 = g2 - a; if (rem2 <= 0) return;
       others.push({ n: Math.ceil(rem2 / left), per: perOf(e.id, Task.toolOf(e.id)), why: "今週まで あと" + fmt(rem2) + e.unit, late: (8 - left) / 7 - a / g2, item: { el: e.id, tool: Task.toolOf(e.id) } });
@@ -3646,7 +3874,7 @@ window.StageCard = (function () {
       var lag = (o.subjects || []).filter(function (x) { return x && +x.total > +x.solved; }).sort(function (a, b) { return a.solved / a.total - b.solved / b.total; })[0];
       if (lag) fresh = { n: T_ONCE, per: perOf(eT ? eT.id : "", "T"), why: "解いた数が少ない科目", item: { tool: "T", el: eT ? eT.id : "", nw: 1, sj: lag.name, unit: t.unit } };
     }
-    return { free: freeOf(date), kps: k ? nx : [], used: used, fat: fatOf(date), run: highRun(date), k: k, l: L, t: T, others: others, fresh: fresh };
+    return { free: LOG.free(date), kps: k ? nx : [], used: used, fat: fatOf(date), run: highRun(date), k: k, l: L, t: T, others: others, fresh: fresh };
   }
   /* 案の状態。条件が変わったら組み直す。手で直した案は、条件が同じ間そのまま */
   var PP = { date: "", key: "", items: [], open: "" };
@@ -3669,7 +3897,7 @@ window.StageCard = (function () {
       ["rev", "kp", "sj", "nw"].forEach(function (k) { if (x[k]) p[k] = x[k]; });
       d.plan.push(p);
     });
-    if (!(+d.free > 0)) d.free = freeOf(date);
+    if (!(+d.free > 0)) d.free = LOG.free(date);
     PP.open = ""; PP.key = ""; saveNow();
     return from;
   }
@@ -3677,7 +3905,7 @@ window.StageCard = (function () {
   /* ===== 今日の画面 ===== */
   var picked = "", lOpen = false, tOpen = false, otherOpen = false;
   function homeState() {
-    var t = dstr(new Date()), d = S.days[t], rows = Task.planRows(d), tm = S.timer && S.timer.kind === "work" ? S.timer : null;
+    var t = dstr(new Date()), rows = Task.planRows(LOG.at(t)), tm = CLOCK.work();
     var pp = !rows.length && !tm && !S.plans.some(function (p) { return p.on && Plans.active(p, t, Sched.to(p)); }) ? ppFor(t) : null;
     if (pp && !pp.length) pp = null;
     var all = rows.concat(Task.extra(rows)), wait = all.filter(function (r) { return !r.ok; });
@@ -3691,7 +3919,7 @@ window.StageCard = (function () {
   function renderHome() {
     var h = homeState(), list = [];
     $("view-home").classList.toggle("pp", !!h.pp);
-    var head = md(h.t) + "(" + WD[wdOf(h.t)] + ")", mins = S.days[h.t] ? dayMin(S.days[h.t]) : 0;
+    var head = md(h.t) + "(" + WD[wdOf(h.t)] + ")", d = LOG.at(h.t), mins = d ? dayMin(d) : 0;
     $("hhead").innerHTML = Ui.row(head, Ui.sub((h.rows.length ? '<b class="' + (h.ok === h.rows.length ? "okt" : "") + '">' + h.ok + "/" + h.rows.length + "</b> ・ " : "") + hm(mins))) + (h.rows.length ? Prog.bar(h.ok / h.rows.length * 100, { mt: 1, tone: h.ok === h.rows.length ? "ok" : "" }) : "");
     if (h.pp) $("tasks").innerHTML = ppRows(h.pp);
     else {
@@ -3706,11 +3934,11 @@ window.StageCard = (function () {
       h.rows.more.forEach(function (a) { list.push({ state: "done", name: Task.name(a), meta: fmt(a.left) + elUnit(a.el) }); });
       $("tasks").innerHTML = list.length ? TaskList.html(list) : "";
     }
-    var d = S.days[h.t], hb = bSrc().map[h.t];
-    Seg.set("freeseg", "free", freeOf(h.t)); Seg.set("moodseg", "mood", d ? d.mood : 0); Seg.set("fatseg", "fat", d && d.fat ? d.fat : hb ? Math.max(hb.m, hb.p) : 0);
-    Ui.show($("morepp"), !h.pp && !h.tm); Ui.show($("tm-brk"), !S.timer); Ui.show($("otherbtn"), !h.tm); Ui.show($("other"), otherOpen && !h.tm);
-    if (otherOpen) $("other").innerHTML = '<div class="chips u-mt0">' + S.els.map(function (e) { return Btn.html(esc(e.name), { kind: "raw", icon: false, attr: 'data-tk="el:' + e.id + '"' }); }).join("") + "</div>";
-    renderLsum(); renderTsum(); renderGcal();
+    var hb = bSrc().map[h.t]; d = LOG.at(h.t);
+    Seg.set("freeseg", "free", LOG.free(h.t)); Seg.set("moodseg", "mood", d ? d.mood : 0); Seg.set("fatseg", "fat", d && d.fat ? d.fat : hb ? Math.max(hb.m, hb.p) : 0);
+    Ui.show($("morepp"), !h.pp && !h.tm); Ui.show($("tm-brk"), !CLOCK.now()); Ui.show($("otherbtn"), !h.tm); Ui.show($("other"), otherOpen && !h.tm);
+    if (otherOpen) $("other").innerHTML = '<div class="chips u-mt0">' + ELS.list().map(function (e) { return Btn.html(esc(e.name), { kind: "raw", icon: false, attr: 'data-tk="el:' + e.id + '"' }); }).join("") + "</div>";
+    TODO.render(); renderLsum(); renderTsum(); renderGcal();
   }
 
   /* 振り返り(週) */
@@ -3718,19 +3946,13 @@ window.StageCard = (function () {
   function weekStat(r, bm) {
     var t = dstr(new Date()), o = { rate: [], min: 0, days: 0, np: 0, nd: 0, list: [] };
     weekDates(r[0]).forEach(function (ds) {
-      var d = S.days[ds], f = fatLevel(ds, bm), rt = d && ds <= t ? dayRate(d) : null, m = d ? dayMin(d) : 0;
+      var d = LOG.at(ds), f = fatLevel(ds, bm), rt = d && ds <= t ? dayRate(d) : null, m = d ? dayMin(d) : 0;
       if (rt != null) o.rate.push(rt);
       if (d && ds <= t) Task.planRows(d).forEach(function (x) { o.np++; if (x.ok) o.nd++; });
       o.min += m; if (d && (m > 0 || d.act.length)) o.days++;
       o.list.push({ label: WD[wdOf(ds)], pct: rt == null ? null : Math.round(rt * 100), fat: f ? f.lv : 0, note: m ? (m < 60 ? m + "分" : (Math.round(m / 6) / 10) + "h") : "", today: ds === t });
     });
     o.pct = avgPct(o.rate); return o;
-  }
-  function avgPct(a) { return a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length * 100) : null; }
-  /* 週の中で増えた数 = 週の終わりまでの最後の控え − 週の前の最後の控え(無ければ週の中の最初) */
-  function snDiff(k, r) {
-    var a = null, b = null; Object.keys(S.days).sort().forEach(function (ds) { var s = S.days[ds].sn && S.days[ds].sn[k]; if (!s || ds > r[1]) return; if (ds < r[0] || !a) a = s; b = s; });
-    var o = {}; if (a && b) Object.keys(b).forEach(function (n) { o[n] = Math.max(0, (+b[n] || 0) - (+a[n] || 0)); }); return b ? o : null;
   }
   function renderWeekly() {
     var t = dstr(new Date()), r = weekRange(wkBase || t), bm = bSrc().map, w = weekStat(r, bm), pr = weekRange(shiftDay(r[0], -7)), p = weekStat(pr, bm), h = "";
@@ -3739,24 +3961,24 @@ window.StageCard = (function () {
       '<div class="wsum big u-mt8"><div><b>' + (w.pct == null ? "–" : w.pct + "%") + "</b><span>計画の達成" + dl(w.pct, p.pct, function (x) { return x + "pt"; }) + "</span></div><div><b>" + (Math.round(w.min / 6) / 10) + "h</b><span>時間" + (p.min ? dl(w.min, p.min, function (x) { return (Math.round(x / 6) / 10) + "h"; }) : "") + "</span></div><div><b>" + w.nd + "/" + w.np + "</b><span>終えた予定</span></div></div>" + WeekChart.days(w.list));
     /* 計画と実績の差(要素ごと。今日より先の予定は数えない) */
     var rows = "";
-    S.els.forEach(function (e) {
-      var pl = 0, ac = 0, end = r[1] < t ? r[1] : t;
-      weekDates(r[0]).forEach(function (ds) { var d = S.days[ds]; if (!d || ds > end) return; pl += sumOf(d.plan, e.id); ac += sumOf(d.act, e.id); });
+    var done = weekDates(r[0]).filter(function (ds) { return ds <= (r[1] < t ? r[1] : t); });
+    ELS.list().forEach(function (e) {
+      var x = TALLY.over(e.id, done), pl = x.plan, ac = x.act;
       if (!pl && !ac) return;
       var df = ac - pl, c = !pl ? "" : ac >= pl ? "ok" : ac >= pl / 2 ? "mid" : "bad";
       rows += Prog.row({ kind: "gd", cells: ["<b>" + esc(e.name) + "</b>", "<span>" + fmt(pl) + esc(e.unit) + "</span>", "<span>" + fmt(ac) + esc(e.unit) + "</span>", '<span class="' + c + '">' + (df > 0 ? "+" : df < 0 ? "−" : "±") + fmt(Math.abs(df)) + "</span>"], pct: pl ? Math.min(100, Math.round(ac / pl * 100)) : null, tone: c });
     });
     h += "<h2>計画と実績</h2>" + Ui.card(rows ? Prog.row({ kind: "gd h", cells: ["<span></span>", "<span>計画</span>", "<span>実績</span>", "<span>差</span>"] }) + rows : Ui.empty("記録なし"));
     /* 科目のかたより */
-    var kn = {}, any = false, dt = snDiff("t", r), dlg = snDiff("l", r);
-    weekDates(r[0]).forEach(function (ds) { var d = S.days[ds]; if (d) d.act.forEach(function (a) { if (a.kp && +a.amt > 0) { var s = a.kp.split("|")[0]; kn[s] = (kn[s] || 0) + +a.amt; any = true; } }); });
+    var kn = {}, any = false, dt = TALLY.grown("t", r), dlg = TALLY.grown("l", r);
+    weekDates(r[0]).forEach(function (ds) { LOG.list(ds, "act").forEach(function (a) { if (a.kp && +a.amt > 0) { var s = a.kp.split("|")[0]; kn[s] = (kn[s] || 0) + +a.amt; any = true; } }); });
     var cols = ["起案"]; if (dt) cols.push("短答"); if (dlg) cols.push("論証");
     if (any || dt || dlg) h += "<h2>科目</h2>" + Ui.card(WeekChart.table(cols, KP_SUBJ.map(function (s) { var v = [kn[s] || 0]; if (dt) v.push(dt[s] || 0); if (dlg) v.push(dlg[s] || 0); return { name: s, vals: v }; })));
     /* 疲労との関係(直近28日) */
     var hi = { r: [], m: 0, n: 0 }, lo = { r: [], m: 0, n: 0 }, from = shiftDay(r[1] < t ? r[1] : t, -27);
-    Object.keys(S.days).forEach(function (ds) {
+    LOG.each(function (d, ds) {
       if (ds < from || ds > r[1] || ds > t) return; var f = fatLevel(ds, bm); if (!f) return;
-      var g = f.lv >= 4 ? hi : lo, rt = dayRate(S.days[ds]); g.n++; g.m += dayMin(S.days[ds]); if (rt != null) g.r.push(rt);
+      var g = f.lv >= 4 ? hi : lo, rt = dayRate(d); g.n++; g.m += dayMin(d); if (rt != null) g.r.push(rt);
     });
     function fr(name, g) { var a = avgPct(g.r); return Prog.row({ kind: "gd", cells: ["<b>" + name + "</b>", "<span>" + g.n + "日</span>", "<span>" + (g.n ? (Math.round(g.m / g.n / 6) / 10) + "h" : "–") + "</span>", "<span>" + (a == null ? "–" : a + "%") + "</span>"], pct: a }); }
     h += "<h2>疲労(28日)</h2>" + Ui.card(hi.n || lo.n ? Prog.row({ kind: "gd h", cells: ["<span></span>", "<span>日数</span>", "<span>1日の時間</span>", "<span>達成</span>"] }) + fr("疲労 4〜5", hi) + fr("疲労 1〜3", lo) : Ui.empty("記録なし"));
@@ -3768,14 +3990,12 @@ window.StageCard = (function () {
   /* ===== 足す欄(予定の画面) ===== */
   var AD = { mode: "plan", el: "" };
   function adDefault() {
-    var u = elUnit(AD.el), last = 0;
-    Object.keys(S.days).sort().forEach(function (ds) { S.days[ds][AD.mode].forEach(function (x) { if (x.el === AD.el && +x.amt > 0) last = +x.amt; }); });
-    return last || { "分": 25, "枚": 10, "問": 20 }[u] || 1;
+    return LOG.last(AD.mode, AD.el) || { "分": 25, "枚": 10, "問": 20 }[elUnit(AD.el)] || 1;
   }
   function renderAdd(reset) {
-    if (!elById(AD.el)) { AD.el = S.els.length ? S.els[0].id : ""; reset = true; }
+    if (!elById(AD.el)) { AD.el = ELS.at(0) ? ELS.at(0).id : ""; reset = true; }
     var e = elById(AD.el);
-    $("ad-els").innerHTML = S.els.map(function (x) { return Btn.html(esc(x.name), { kind: "raw", icon: false, cls: x.id === AD.el ? "on" : "", attr: 'data-adel="' + x.id + '"' }); }).join("");
+    $("ad-els").innerHTML = ELS.list().map(function (x) { return Btn.html(esc(x.name), { kind: "raw", icon: false, cls: x.id === AD.el ? "on" : "", attr: 'data-adel="' + x.id + '"' }); }).join("");
     Seg.set("ad-mode", "admode", AD.mode);
     if (reset || !num($("ad-amt").value)) $("ad-amt").value = e ? fmt(adDefault()) : "";
     $("ad-un").textContent = e ? e.unit : "";
@@ -3793,42 +4013,27 @@ window.StageCard = (function () {
     var date = cur, md0 = AD.mode; d[md0].push(x); saveNow(); render(true);
     Toast.show(elName(x.el) + " " + fmt(a) + elUnit(x.el) + " を足しました", { undo: function () { dropRow(date, md0, x); } });
   }
-  function dropRow(date, f, x) {
-    var l = S.days[date] ? S.days[date][f] : [], i = l.indexOf(x), s = JSON.stringify(x);
-    if (i < 0) l.forEach(function (y, j) { if (JSON.stringify(y) === s) i = j; });
-    if (i >= 0) { l.splice(i, 1); saveNow(); render(true); }
-  }
+  function dropRow(date, f, x) { if (LOG.drop(date, f, x)) { saveNow(); render(true); } }
 
-  /* 計画から出た行を外したとき、その日はもう出さない */
-  function skipRow(d, r) { if (r && r.pl) d.sk = (d.sk || []).concat([r.pl + "|" + r.el]); }
   /* まだの予定を翌日へ */
   function moveRow(i) {
-    Sched.open(cur); var to = shiftDay(cur, 1), from = cur; Sched.open(to);
-    var d = S.days[from], n = day(true, to), r = d && d.plan[i]; if (!r) return;
-    var old = JSON.stringify([d.plan, d.sk || [], n.plan]);
-    d.plan.splice(i, 1); skipRow(d, r); delete r.h; n.plan.push(r); saveNow(); render(true);
-    Toast.show(Task.name(r) + " を " + md(to) + " へ", { undo: function () { var o = JSON.parse(old); S.days[from].plan = o[0]; S.days[from].sk = o[1]; S.days[to].plan = o[2]; saveNow(); render(true); } });
+    Sched.open(cur); var to = shiftDay(cur, 1); Sched.open(to);
+    var m = LOG.move(cur, i, to); if (!m) return;
+    saveNow(); render(true);
+    Toast.show(Task.name(m.row) + " を " + md(to) + " へ", { undo: function () { m.undo(); saveNow(); render(true); } });
   }
 
   /* ===== タイマーと記録。25分で知らせ、そのまま続けられる。記録は1回押すだけ ===== */
-  var TM_MIN = 25, BR_MIN = 5, TM_MAX = 180, runAmt = null;
-  function fmtClock(ms) { var x = Math.max(0, Math.ceil(ms / 1000)); return p2(Math.floor(x / 60)) + ":" + p2(x % 60); }
-  function clockOf(t) { var left = t.end - Date.now(); return left > 0 ? fmtClock(left) : "+" + fmtClock(-left); }
-  /* かかった分。3時間を超えたら「押し忘れ」とみて25分にする */
-  function elapsed(t) { var m = (Date.now() - (t.st || t.end - TM_MIN * 60000)) / 60000; return m > TM_MAX ? TM_MIN : Math.max(1, Math.round(m)); }
+  var TM_MIN = Pomo.MIN, runAmt = null, clockOf = Pomo.clock, elapsed = Pomo.elapsed;
   function startTimer(kind, x) {
-    var now = Date.now(), e = null; x = x || {};
+    var e = null; x = x || {};
     if (kind === "work") { e = elById(x.el) || Task.elOf(x.tool, true); if (!e) return; }
-    S.timer = { kind: kind, st: now, end: now + (kind === "work" ? TM_MIN : BR_MIN) * 60000, el: e ? e.id : "", cat: e ? e.cat || "" : "", date: dstr(new Date()), counted: false };
-    if (kind === "work") {
-      ["tool", "rev", "kp", "sj", "nw", "row"].forEach(function (k) { if (x[k]) S.timer[k] = x[k]; });
-      S.timer.amt = x.amt > 0 ? x.amt : 0; S.timer.base = { l: Src.l().today, t: Src.t().today };
-    }
+    CLOCK.start(kind, e, x, kind === "work" ? { l: Src.l().today, t: Src.t().today } : null);
     runAmt = null; otherOpen = false; saveNow();
   }
   /* 1件を始める: タイマーを動かし、その道具のページを開く */
   function startTask(x) {
-    if (S.timer && S.timer.kind === "work") { Toast.show("動いています"); return; }
+    if (CLOCK.work()) { Toast.show("動いています"); return; }
     startTimer("work", { el: x.el, tool: x.tool, rev: x.rev, kp: x.kp, sj: x.sj, nw: x.nw, amt: x.amt - (x.done || 0), row: Task.key(x) });
     showTab("home"); Src.open(x.tool);
   }
@@ -3842,17 +4047,12 @@ window.StageCard = (function () {
   function amtOf(t) { return runAmt == null ? autoAmt(t) : runAmt; }
   function runRow(t) {
     var left = t.end - Date.now();
-    return { state: "run", name: Task.name(t), clock: clockOf(t), over: left <= 0, meta: elapsed(t) + "分", side: "ポモ " + pomoIn(t.date, t.date), pct: Math.min(100, Math.max(0, 100 - left / (TM_MIN * 600))), tone: left <= 0 ? "ok" : "", acts: (Src.url(t.tool) ? Btn.html("開く", { kind: "sub", size: "sm", icon: "ext", attr: 'data-tk="open"' }) : "") + Btn.html("中止", { kind: "sub", size: "sm", icon: "stop", attr: 'data-tk="stop"' }) };
+    return { state: "run", name: Task.name(t), clock: clockOf(t), over: left <= 0, meta: elapsed(t) + "分", side: "ポモ " + pomoIn(t.date, t.date), pct: Pomo.pct(t), tone: left <= 0 ? "ok" : "", acts: (Src.url(t.tool) ? Btn.html("開く", { kind: "sub", size: "sm", icon: "ext", attr: 'data-tk="open"' }) : "") + Btn.html("中止", { kind: "sub", size: "sm", icon: "stop", attr: 'data-tk="stop"' }) };
   }
   function finish() {
-    var t = S.timer; if (!t || t.kind !== "work") return;
-    var amt = amtOf(t), min = elapsed(t), d = day(true, t.date), a = { el: t.el, amt: amt, stim: "", min: min }, more = Math.max(0, Math.floor(min / TM_MIN) - (t.counted ? 1 : 0));
-    ["kp", "sj", "tool", "rev", "nw"].forEach(function (k) { if (t[k]) a[k] = t[k]; });
-    d.act.push(a); d.pomo = (d.pomo || 0) + more; S.timer = null; runAmt = null; picked = ""; saveNow(); render(true);
-    Toast.show(fmt(amt) + elUnit(a.el) + " ・ " + hm(min), { ok: true, undo: function () {
-      var dd = S.days[t.date]; if (dd) dd.pomo = Math.max(0, (dd.pomo || 0) - more);
-      if (!S.timer || S.timer.kind === "break") S.timer = t; dropRow(t.date, "act", a); render(true);
-    } });
+    var t = CLOCK.work(); if (!t) return;
+    var f = CLOCK.finish(amtOf(t)), a = f.row; runAmt = null; picked = ""; saveNow(); render(true);
+    Toast.show(fmt(a.amt) + elUnit(a.el) + " ・ " + hm(f.min), { ok: true, undo: function () { f.undo(); LOG.drop(f.date, "act", a); saveNow(); render(true); } });
   }
   function notifyDone() {
     try { if (navigator.vibrate) navigator.vibrate([300, 120, 300]); } catch (e) {}
@@ -3864,18 +4064,19 @@ window.StageCard = (function () {
   /* 1秒ごと。動く文字だけを書き換える(ボタンは作り直さない) */
   var lastDay = "";
   function tickTimer() {
-    var t = S.timer, ch = false, now = dstr(new Date());
+    var ch = false, now = dstr(new Date());
     if (lastDay && now !== lastDay) { if (cur === lastDay) { cur = now; viewAnchor = now; } Sched.fill(); ch = true; }
     lastDay = now;
-    if (t && Date.now() >= t.end) {
-      if (t.kind === "break") { S.timer = null; saveNow(); notifyDone(); Toast.show("休み終わり"); ch = true; }
-      else if (!t.counted) { t.counted = true; var dd = day(true, t.date); dd.pomo = (dd.pomo || 0) + 1; saveNow(); notifyDone(); Toast.show("25分たちました", { ok: true }); ch = true; }
+    var ev = CLOCK.due(), t;
+    if (ev) {
+      saveNow(); notifyDone(); ch = true;
+      if (ev === "break") Toast.show("休み終わり"); else Toast.show("25分たちました", { ok: true });
     }
     if (ch) { render(true); Notifier.flush(); }
-    t = S.timer;
+    t = CLOCK.now();
     $("nav-home").textContent = t ? (t.kind === "break" ? "休み " : "") + clockOf(t) : "今日";
     if (t && t.kind === "work") {
-      if ($("tl-clk")) { $("tl-clk").textContent = clockOf(t); Prog.set($("tl-bar"), Math.min(100, Math.max(0, 100 - (t.end - Date.now()) / (TM_MIN * 600))), t.end <= Date.now()); }
+      if ($("tl-clk")) { $("tl-clk").textContent = clockOf(t); Prog.set($("tl-bar"), Pomo.pct(t), t.end <= Date.now()); }
       if ($("dk-fin")) { var s = finLabel(t); if ($("dk-fin").textContent !== s) $("dk-fin").textContent = s; }
     }
   }
@@ -3885,7 +4086,7 @@ window.StageCard = (function () {
   function side(label, act, name) { return { label: label, act: act, name: name }; }
   function ppDock(items) { return { info: [items.length + "件", hm(Planner.total(items))], label: "予定に入れる", act: "ppok", icon: "check" }; }
   function dockOf() {
-    var t = S.timer, o;
+    var t = CLOCK.now(), o;
     if (t && t.kind === "work" && (tab === "home" || tab === "past" || tab === "start")) return { left: side("−", "amt-", "量を減らす"), right: side("＋", "amt+", "量を増やす"), label: '<span id="dk-fin">' + esc(finLabel(t)) + "</span>", act: "fin", icon: "check" };
     if (tab === "home") {
       var h = homeState();
@@ -3922,7 +4123,7 @@ window.StageCard = (function () {
   function bump(v, dir) { var s = dir > 0 ? Planner.step(v + 1) : Planner.step(v); return Math.max(0, v % s ? (dir > 0 ? Math.ceil(v / s) : Math.floor(v / s)) * s : v + dir * s); }
   function kpTask(kp) { var e = Task.elOf("K", true); return { el: e.id, tool: "K", kp: kp, amt: 1, done: 0, i: -1 }; }
   function onDock(a) {
-    var t = S.timer, h;
+    var t = CLOCK.now(), h;
     switch (a) {
       case "fin": finish(); break;
       case "amt-": case "amt+": if (t) { runAmt = bump(amtOf(t), a === "amt+" ? 1 : -1); $("dk-fin").textContent = finLabel(t); } break;
@@ -3951,8 +4152,8 @@ window.StageCard = (function () {
     var p = v.split(":"), a = p[0], k = p.slice(1).join(":"), x = PP.items[+k], h = null, r = null;
     if (a === "dec" || a === "inc") { if (!x) return; x.amt = Math.max(1, bump(x.amt, a === "inc" ? 1 : -1)); render(true); return; }
     if (a === "del") { PP.items.splice(+k, 1); render(true); return; }
-    if (a === "stop") { var t0 = S.timer; S.timer = null; runAmt = null; saveNow(); render(true); Toast.show("中止しました", { undo: function () { if (!S.timer) { S.timer = t0; saveNow(); render(true); } } }); return; }
-    if (a === "open") { if (S.timer) Src.open(S.timer.tool); return; }
+    if (a === "stop") { var t0 = CLOCK.stop(); runAmt = null; saveNow(); render(true); Toast.show("中止しました", { undo: function () { if (CLOCK.resume(t0)) { saveNow(); render(true); } } }); return; }
+    if (a === "open") { if (CLOCK.now()) Src.open(CLOCK.now().tool); return; }
     if (a === "el") { var e = elById(k); if (e) startTask({ el: e.id, tool: Task.toolOf(e.id), amt: 0, done: 0, i: -1 }); return; }
     if (a === "pick") { picked = k; render(true); return; }
     h = homeState(); r = h.all.filter(function (y) { return Task.key(y) === k; })[0]; if (!r) return;
@@ -3980,7 +4181,7 @@ window.StageCard = (function () {
 
   /* ===== 朝・夜の知らせの文面(部品 Notifier)。数字は L・T の要約にあるものだけ。2日より先は古くなるので復習の数を出さない ===== */
   function ntfBuild(kind, ds, ahead) {
-    var d = S.days[ds], rows = dayRows(ds), a = [];
+    var d = LOG.at(ds), rows = dayRows(ds), a = [];
     if (kind === "m") {
       a.push(rows.length ? "予定 " + rows.length + "件" : "予定はまだありません");
       var kian = [];
@@ -4006,7 +4207,7 @@ window.StageCard = (function () {
   }
   /* 時計(25分・休み)の終わり。画面を見ているときは、鳴る前(4秒の間)に取り消される */
   function ntfTimer() {
-    var t = S.timer; if (!t || (t.kind === "work" && t.counted)) return [];
+    var t = CLOCK.now(); if (!t || (t.kind === "work" && t.counted)) return [];
     return [{ at: t.end + 4000, kind: "timer", title: t.kind === "break" ? "休み終わり" : TM_MIN + "分たちました", body: t.kind === "break" ? "" : Task.name(t) }];
   }
 
@@ -4022,6 +4223,8 @@ window.StageCard = (function () {
   PF = PlanForm.mount($("planform"), { els: function () { return S.els.map(function (e) { return [e.id, e.name, e.unit]; }); }, goals: function () { return Aim.opts(); }, due: function (id) { var g = Goals.by(S.tg, id); return g ? g.due : ""; },
     lib: function () { return S.sets; }, libPut: function (it) { it = Plans.items(it); if (!it.length) return; S.sets.push({ id: newId("s"), name: Sched.items(it), items: it }); saveNow(); }, libDel: function (id) { S.sets = S.sets.filter(function (x) { return x.id !== id; }); saveNow(); },
     amt: amtGuess, name: Sched.name, preview: pfPreview, change: renderDock });
+  TODO = Todo.mount($("todocard"), { list: function () { return S.todos; }, set: function (v) { S.todos = v; }, save: saveNow,
+    open: function () { return Store.read(TODO_KEY) !== "0"; }, setOpen: function (v) { Store.write(TODO_KEY, v ? "1" : "0"); } });
   Btn.decorate(document);
   $("ad-h").innerHTML = Ui.opt("", "時刻") + (function () { var o = []; for (var q = 5; q <= 23; q++) o.push([q, q + "時"]); return Ui.opts(o); })();
   /* 選ぶボタン(Seg) */
@@ -4051,7 +4254,7 @@ window.StageCard = (function () {
     if ((a = b.getAttribute("data-mv"))) { moveRow(+a); return; }
     if ((a = b.getAttribute("data-tk"))) { onTask(a); return; }
     if ((a = b.getAttribute("data-yg"))) { ygSel = a; renderPast(); renderDock(); return; }
-    if ((a = b.getAttribute("data-free"))) { day(true, td).free = +a; saveNow(); render(true); return; }
+    if ((a = b.getAttribute("data-free"))) { LOG.set(td, "free", +a); saveNow(); render(true); return; }
     if ((a = b.getAttribute("data-admode"))) { AD.mode = a; renderAdd(true); renderDock(); return; }
     if ((a = b.getAttribute("data-adel"))) { AD.el = a; renderAdd(true); renderDock(); return; }
     if ((a = b.getAttribute("data-theme"))) { Theme.set(a); Seg.set("themeseg", "theme", a); return; }
@@ -4061,31 +4264,25 @@ window.StageCard = (function () {
     if ((a = b.getAttribute("data-kgmode"))) { S.kg.mode = a; if (a === "due" && !S.kg.from) S.kg.from = dstr(new Date()); saveNow(); renderKg(); return; }
     if ((a = b.getAttribute("data-calmode"))) { calMode = a; viewAnchor = cur; viewY = +cur.slice(0, 4); viewM = +cur.slice(5, 7); render(true); return; }
     if (b.getAttribute("data-gcal")) { calRead(tab === "home" ? td : cur, true); return; }
-    if ((a = b.getAttribute("data-mood"))) { var dm = day(true, td); dm.mood = dm.mood === +a ? 0 : +a; saveNow(); render(true); return; }
-    if ((a = b.getAttribute("data-fat"))) { var df = day(true, td); df.fat = df.fat === +a ? 0 : +a; saveNow(); render(true); return; }
+    if ((a = b.getAttribute("data-mood"))) { LOG.toggle(td, "mood", +a); saveNow(); render(true); return; }
+    if ((a = b.getAttribute("data-fat"))) { LOG.toggle(td, "fat", +a); saveNow(); render(true); return; }
     if ((a = b.getAttribute("data-done"))) {
       var dr = dayRows(cur)[+a]; if (dr) markDone(cur, dr);
       return;
     }
     if ((a = b.getAttribute("data-del"))) {
       var ps = a.split(":"); if (ps[0] === "plan") Sched.open(cur);
-      var dl = S.days[cur];
-      if (dl && Array.isArray(dl[ps[0]])) { if (ps[0] === "plan") skipRow(dl, dl.plan[+ps[1]]); dl[ps[0]].splice(+ps[1], 1); picked = ""; saveNow(); render(true); }
+      if (LOG.remove(cur, ps[0], +ps[1])) { picked = ""; saveNow(); render(true); }
       return;
     }
     if ((a = b.getAttribute("data-heavy"))) { fx.heavy = +a; renderStart(); return; }
     if ((a = b.getAttribute("data-conf"))) { fx.conf = +a; renderStart(); return; }
     if ((a = b.getAttribute("data-time"))) { fx.time = +a; renderStart(); return; }
     if (b.getAttribute("data-eldel") != null) {
-      var ei = +b.getAttribute("data-eldel"), el = S.els[ei];
+      var ei = +b.getAttribute("data-eldel"), el = ELS.at(ei);
       if (!el) return;
-      var used = Object.keys(S.days).some(function (k) { var d = S.days[k]; return d.plan.concat(d.act, d.fr).some(function (x) { return x.el === el.id; }); }) || S.plans.some(function (p) { return Plans.has(p, el.id); });
-      if (used && !window.confirm("この要素の予定・実績・チェックも消えます。")) return;
-      S.els.splice(ei, 1);
-      S.plans = S.plans.filter(function (p) { if (!Plans.has(p, el.id)) return true; p.sets.forEach(function (s) { s.items = s.items.filter(function (x) { return x.el !== el.id; }); }); return p.sets.some(function (s) { return s.items.length; }); });
-      S.sets.forEach(function (s) { s.items = s.items.filter(function (x) { return x.el !== el.id; }); }); S.sets = S.sets.filter(function (s) { return s.items.length; });
-      for (var tw = 0; tw < 7; tw++) S.tpl[tw] = S.tpl[tw].filter(function (x) { return x.el !== el.id; });
-      Object.keys(S.days).forEach(function (k) { var d = S.days[k]; ["plan", "act", "fr"].forEach(function (f) { d[f] = d[f].filter(function (x) { return x.el !== el.id; }); }); });
+      if (ELS.used(el.id) && !window.confirm("この要素の予定・実績・チェックも消えます。")) return;
+      ELS.removeAt(ei);
       saveNow(); render(); return;
     }
     switch (b.id) {
@@ -4096,7 +4293,7 @@ window.StageCard = (function () {
         if (calMode === "week") { viewAnchor = shiftDay(viewAnchor, 7 * k); }
         else { viewM += k; if (viewM < 1) { viewM = 12; viewY--; } if (viewM > 12) { viewM = 1; viewY++; } }
         renderCal(); break;
-      case "tm-brk": if (!S.timer) { startTimer("break"); render(true); tickTimer(); } break;
+      case "tm-brk": if (!CLOCK.now()) { startTimer("break"); render(true); tickTimer(); } break;
       case "otherbtn": otherOpen = !otherOpen; renderHome(); break;
       case "ppbtn": PP.open = PP.open === cur ? "" : cur; if (PP.open) PP.key = ""; render(true); break;
       case "planels": ensurePlanEls(); saveNow(); Sched.fill(); render(); say("msg-set", "計画の要素を入れました", false); break;
@@ -4105,7 +4302,7 @@ window.StageCard = (function () {
       case "pfback": showTab(pfBack); break;
       case "fx-go": fxGo(false); break;
       case "addel":
-        S.els.push({ id: newElId(), name: "新しい要素", unit: "分", stims: [], stale: 0, cat: "" }); saveNow(); render(); break;
+        ELS.add("新しい要素", "分", "", []); saveNow(); render(); break;
       case "bkup":
         download("accomplish_backup_" + stamp() + ".json", JSON.stringify(S), "application/json").then(function (where) { say("msg2", "バックアップを保存しました" + (where ? "(" + where + ")" : ""), false); }, function (e) { say("msg2", (e && e.message) || "保存できませんでした", true); });
         break;
@@ -4121,9 +4318,9 @@ window.StageCard = (function () {
   document.addEventListener("change", function (ev) {
     var t = ev.target, a;
     if (!t.getAttribute) return;
-    if ((a = t.getAttribute("data-elname")) != null && S.els[+a]) { S.els[+a].name = t.value.trim() || S.els[+a].name; saveNow(); render(true); return; }
-    if ((a = t.getAttribute("data-elunit")) != null && S.els[+a]) { S.els[+a].unit = t.value; saveNow(); render(true); return; }
-    if ((a = t.getAttribute("data-elstim")) != null && S.els[+a]) { S.els[+a].stims = t.value.split(/[,、]/).map(function (x) { return x.trim(); }).filter(Boolean); saveNow(); render(true); return; }
+    if ((a = t.getAttribute("data-elname")) != null && ELS.edit(+a, "name", t.value)) { saveNow(); render(true); return; }
+    if ((a = t.getAttribute("data-elunit")) != null && ELS.edit(+a, "unit", t.value)) { saveNow(); render(true); return; }
+    if ((a = t.getAttribute("data-elstim")) != null && ELS.edit(+a, "stims", t.value)) { saveNow(); render(true); return; }
     if (t.id === "gcid") { GAuth.setClientId(t.value.trim()); say("sync-msg", "", false); renderSync(); return; }
     if (t.id === "gcal-on" || t.id === "gcal-wr") { Store.write(t.id === "gcal-on" ? GR_KEY : GW_KEY, t.checked ? "1" : ""); if (t.checked) GAuth.preload(); evs = {}; return; }
     if (t.id === "kg-el") { S.kg.el = t.value; saveNow(); renderKg(); return; }
@@ -4131,9 +4328,9 @@ window.StageCard = (function () {
     if (t.id === "kg-from") { S.kg.from = validDate(t.value) ? t.value : ""; saveNow(); return; }
     if (t.id === "kg-until") { S.kg.due = validDate(t.value) ? t.value : ""; saveNow(); return; }
     if (t.id === "hm-el") { renderHeat(); return; }
-    if ((a = t.getAttribute("data-elcat")) != null && S.els[+a]) { S.els[+a].cat = t.value; saveNow(); render(true); return; }
-    if ((a = t.getAttribute("data-goal")) != null) { var gp = a.split(":"), ge = S.els[+gp[0]]; if (ge) { setGoal(ge.id, gp[1], num(t.value)); saveNow(); render(true); } return; }
-    if ((a = t.getAttribute("data-stale")) != null && S.els[+a]) { S.els[+a].stale = num(t.value); saveNow(); render(true); return; }
+    if ((a = t.getAttribute("data-elcat")) != null && ELS.edit(+a, "cat", t.value)) { saveNow(); render(true); return; }
+    if ((a = t.getAttribute("data-goal")) != null) { var gp = a.split(":"), ge = ELS.at(+gp[0]); if (ge) { setGoal(ge.id, gp[1], num(t.value)); saveNow(); render(true); } return; }
+    if ((a = t.getAttribute("data-stale")) != null && ELS.edit(+a, "stale", num(t.value))) { saveNow(); render(true); return; }
     if ((a = t.getAttribute("data-link")) != null) { S.links[a] = t.value.trim(); saveNow(); renderLinks(); }
   });
 
