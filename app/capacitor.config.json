@@ -2,6 +2,6 @@
   "appId": "com.gitwallaby.accomplish",
   "appName": "accomplish",
   "webDir": "www",
-  "backgroundColor": "#11131f",
+  "backgroundColor": "#232536",
   "plugins": { "SystemBars": { "style": "DARK" }, "LocalNotifications": { "smallIcon": "ic_stat_ac", "iconColor": "#2f6fed" } }
 }

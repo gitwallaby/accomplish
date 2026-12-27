@@ -9,7 +9,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * ロジックチャートのアプリを「logicchart://open?…」で開く部品。
+ * 自作のアプリを開く部品。ロジックチャートは「logicchart://open?…」、body_make は「bodymake://…」。
  * open({url}) → { opened }(アプリが入っていない・受け付けないときは false。ページ側がサイトで開く)
  */
 @CapacitorPlugin(name = "AcOpen")
@@ -18,7 +18,7 @@ public class AcOpenPlugin extends Plugin {
     @PluginMethod
     public void open(PluginCall call) {
         String url = call.getString("url");
-        if (url == null || !url.startsWith("logicchart://")) {
+        if (url == null || !(url.startsWith("logicchart://") || url.startsWith("bodymake://"))) {
             call.reject("開けない住所です");
             return;
         }

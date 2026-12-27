@@ -1,13 +1,13 @@
 {
   "name": "accomplish",
   "short_name": "accomplish",
-  "description": "予備試験の計画・実績・コンディション管理(版 202612271432)",
+  "description": "予備試験の計画・実績・コンディション管理(版 202612272017)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f1419",
-  "theme_color": "#0f1419",
+  "background_color": "#232536",
+  "theme_color": "#232536",
   "lang": "ja",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
