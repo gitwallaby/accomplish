@@ -1,7 +1,7 @@
 {
   "name": "accomplish",
   "short_name": "accomplish",
-  "description": "予備試験の計画・実績・コンディション管理(版 202612270633)",
+  "description": "予備試験の計画・実績・コンディション管理(版 202612271122)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
