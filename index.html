@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202612271122</title>
+<title>accomplish 版 202612271432</title>
 <style>
 /* 大きさと色はここだけで決める(部品と画面には直接書かない)。
    文字3段 --f1 小・--f2 本文・--f3 大 / 余白3段 --s1・--s2・--s3 / 角の丸み --r1 押すもの・--r2 囲み(--r0 は細い棒と小さな印)
@@ -136,7 +136,7 @@ window.Theme = (function () {
 /* /part:Theme */
 </script>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202612271122</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202612271432</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
 <div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
 <main>
 <div id="nudge"></div>
@@ -379,7 +379,7 @@ window.Dates = (function () {
 })();
 </script>
 <!-- /part:Dates -->
-<!-- part:ReqTree v202612271122 needs:Dates -->
+<!-- part:ReqTree v202612271432 needs:Dates -->
 <script>
 /* ReqTree: 最終目標と要件の木の計算だけの部品(画面・保存・達成の状態は知らない)。
    節 = {id, up(上の節の id。無ければ "" = 最終目標), name, from, due(期限。無ければ ""), lv, chk:[…]}。up のある節が要件で、何段でも下に分かれる。
@@ -430,7 +430,7 @@ window.ReqTree = (function () {
 })();
 </script>
 <!-- /part:ReqTree -->
-<!-- part:ReqState v202612271122 needs:Dates,ReqTree -->
+<!-- part:ReqState v202612271432 needs:Dates,ReqTree -->
 <script>
 /* ReqState: 木の節の状態(未達・一部達成・達成)と、達成の割合の計算だけの部品。画面・保存は知らない。
    状態は人が決める。下の要件が全部達成でも、親は勝手に達成にしない(ready=「達成にする」を出してよい、だけを返す)。上が達成なら、その下は達成とみる。
@@ -473,7 +473,7 @@ window.ReqState = (function () {
 })();
 </script>
 <!-- /part:ReqState -->
-<!-- part:ReqLink v202612271122 needs:ReqTree -->
+<!-- part:ReqLink v202612271432 needs:ReqTree -->
 <script>
 /* ReqLink: 計画と要件の結び付けの計算だけの部品。1つの計画は、1つの最終目標の、いくつもの要件に役立つ。
    計画の欄: rq:[要件の id…](役立つ先)、g = 役立つ先の最初の1つ(無ければ最終目標)。g だけの古い計画は、g が要件ならそれが役立つ先
@@ -504,7 +504,7 @@ window.ReqLink = (function () {
 })();
 </script>
 <!-- /part:ReqLink -->
-<!-- part:Plans v202612271122 needs:Dates -->
+<!-- part:Plans v202612271432 needs:Dates -->
 <script>
 /* Plans: 計画の型の計算だけの部品(画面・保存・目標の中身は知らない。目標は id だけ持つ)。
    計画 = {id, name, g(最終目標か要件の id。読み方は ReqLink), how・note(前の版の「要件か支えか」「どう役立つか」の記録), kind, sets:[{items:[{el, amt}]}], wd:[日〜土。-1=休み、0〜=セットの番号], n(週の回数), from, to(無ければ ""), ln(達成とみなす割合), on, st(この日から予定に入れる), off(休みにした日), sj(起案の科目を固定するときだけ。無ければ欄を持たない), rq(役立つ先の要件の id の並び。読み方は ReqLink。無い計画は欄を持たない)}
@@ -1163,11 +1163,14 @@ window.DayList = { html: function (days) {
 } };
 </script>
 <!-- /part:DayList -->
-<!-- part:ReqNode v202612271122 needs:Ui,Btn,Prog -->
+<!-- part:ReqNode v202612271432 needs:Ui,Btn,Prog -->
 <style>
 /* ReqNode の見た目: 最終目標=1つの囲み。その中に、要件が線で枝分かれして並ぶ */
 .rq{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s2);margin-bottom:var(--s2)}
 .rq .hd{display:flex;align-items:center;gap:var(--s1)}
+.rq .tg{flex:none;width:0;height:0;border-left:8px solid var(--sub);border-top:6px solid transparent;border-bottom:6px solid transparent;transition:transform .15s ease}
+.rq .tg.on{transform:rotate(90deg)}
+@media (prefers-reduced-motion:reduce){.rq .tg{transition:none}}
 .rq .tx{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s2);background:none;border:0;padding:0;text-align:left;min-height:var(--tap)}
 .rq .tx>span{min-width:0}
 .rq .tx b{display:block;overflow-wrap:anywhere;font-size:var(--f2);line-height:1.35}
@@ -1211,8 +1214,9 @@ button.gl{min-height:var(--tap)}
 </style>
 <script>
 /* ReqNode: 最終目標と要件の見せ方だけの部品(押した印は data-rq。何が起きるかはアプリ側が決める)。
-   ReqNode.html([節…]) = 木。節 = {id, name, st("ok"|"part"|"no"), own(自分に達成の印), ready, val, meta, tone, top(最終目標だけ {rate, ok, part, no}), kids:[節…], more(開いたときに下に出す HTML), act(達成のボタンを出すか)}
-     印: open:id(名前) / done:id(達成・達成にする・取り消す) / part:id(→一部達成)
+   ReqNode.html([節…]) = 木。節 = {id, name, st("ok"|"part"|"no"), own(自分に達成の印), ready, val, meta, tone, top(最終目標だけ {rate, ok, part, no}), kids:[節…], more(開いたときに下に出す HTML), act(達成のボタンを出すか), fold(""|"open"|"shut")}
+     fold のある節(最終目標)は名前で開閉する。"shut" の間は、名前・割合・3つの数だけを出す(ボタン・more・kids は出さない)
+     印: fold:id(開閉) / open:id(名前) / done:id(達成・達成にする・取り消す) / part:id(→一部達成)
    ReqNode.sum({name, rate, ok, part, no, meta, attr}) = 最終目標1つの割合と数の1行(ホーム) / ReqNode.count({ok, part, no}) = 3つの数 / ReqNode.mark(状態) = 小さな四角 / ReqNode.badge(最終目標か)
    ReqNode.line({name, sub, val, ok, icon, mark(状態), hits:[できた 1・できない 0…], attr(あれば押せる), stop(休み中)}) = 計画や要件の1行 */
 window.ReqNode = (function () {
@@ -1228,9 +1232,11 @@ window.ReqNode = (function () {
   function act(label, a, n, kind, icon) { return Btn.html(label, { size: "sm", kind: kind, icon: icon || false, cls: kind === "done" ? "ok" : "", attr: 'data-rq="' + a + ":" + esc(n.id) + '" aria-label="' + esc(n.name) + " " + label + '"' }); }
   function node(n) {
     var ok = n.st === "ok", t = n.top, right = t ? '<span class="pc' + (ok ? " ok" : "") + '">' + Math.round(t.rate) + "%</span>" : n.val ? '<span class="vl">' + esc(n.val) + "</span>" : "";
-    return '<div class="n"><div class="hd">' + Btn.html((t ? "" : mark(n.st)) + "<span><b>" + esc(n.name) + "</b>" + (n.meta ? '<small class="' + (n.tone || "") + '">' + esc(n.meta) + "</small>" : "") + "</span>", { kind: "raw", icon: false, cls: "tx", attr: 'data-rq="open:' + esc(n.id) + '" aria-expanded="' + !!n.more + '"' }) + right +
-      (ok && n.own && n.act ? act("達成", "done", n, "done", "check") : "") + "</div>" + (t ? Prog.bar(t.rate, { tone: "ok" }) + count(t) : "") +
-      (!ok && n.act ? '<div class="ac">' + (n.ready ? act("達成にする", "done", n, "main", "check") : act("達成", "done", n, "sub")) + act("→一部達成", "part", n, "sub") + "</div>" : "") +
+    var shut = n.fold === "shut", press = n.fold ? 'data-rq="fold:' + esc(n.id) + '" aria-expanded="' + !shut + '"' : 'data-rq="open:' + esc(n.id) + '" aria-expanded="' + !!n.more + '"';
+    var head = '<div class="n"><div class="hd">' + Btn.html((n.fold ? '<i class="tg' + (shut ? "" : " on") + '"></i>' : "") + (t ? "" : mark(n.st)) + "<span><b>" + esc(n.name) + "</b>" + (n.meta ? '<small class="' + (n.tone || "") + '">' + esc(n.meta) + "</small>" : "") + "</span>", { kind: "raw", icon: false, cls: "tx", attr: press }) + right +
+      (ok && n.own && n.act && !shut ? act("達成", "done", n, "done", "check") : "") + "</div>" + (t ? Prog.bar(t.rate, { tone: "ok" }) + count(t) : "");
+    if (shut) return head + "</div>";
+    return head + (!ok && n.act ? '<div class="ac">' + (n.ready ? act("達成にする", "done", n, "main", "check") : act("達成", "done", n, "sub")) + act("→一部達成", "part", n, "sub") + "</div>" : "") +
       (n.more ? '<div class="mr">' + n.more + "</div>" : "") + (n.kids && n.kids.length ? '<div class="ks">' + n.kids.map(node).join("") + "</div>" : "") + "</div>";
   }
   function sum(o) { return Btn.html('<span class="r"><b>' + esc(o.name) + "</b><b>" + Math.round(o.rate) + "%</b></span>" + (o.meta ? '<span class="sub">' + esc(o.meta) + "</span>" : "") + Prog.bar(o.rate, { mt: 1, tone: "ok" }) + count(o), { kind: "raw", icon: false, cls: "rqs", attr: o.attr }); }
@@ -1238,7 +1244,56 @@ window.ReqNode = (function () {
 })();
 </script>
 <!-- /part:ReqNode -->
-<!-- part:Field v202612271122 needs:(共通の色の変数 --line --sub、大きさの変数) -->
+<!-- part:ReqFold v202612271432 needs:(開閉の控えに使う読み書きは、始めるときに渡す) -->
+<script>
+/* ReqFold: 最終目標を開いているかの控えだけの部品(端末ごと。同期しない)。はじめは全部閉じ。次に開いたときは、前の開閉のまま。
+   ReqFold.on({read(名前)→文字, write(名前, 文字)}, 名前) = {has(id), open(id), toggle(id)} */
+window.ReqFold = { on: function (store, key) {
+  var ids = {};
+  try { [].concat(JSON.parse(store.read(key) || "[]")).forEach(function (id) { if (typeof id === "string") ids[id] = 1; }); } catch (e) {}
+  function put(id, v) { if (v) ids[id] = 1; else delete ids[id]; store.write(key, JSON.stringify(Object.keys(ids))); }
+  return { has: function (id) { return !!ids[id]; }, open: function (id) { if (!ids[id]) put(id, true); }, toggle: function (id) { put(id, !ids[id]); } };
+} };
+</script>
+<!-- /part:ReqFold -->
+<!-- part:ReqPath v202612271432 needs:Ui,Btn,ReqNode -->
+<style>
+/* ReqPath の見た目: 足す先までの道筋を、上から下へ ↓ でつなぐ */
+.rpt{margin-bottom:var(--s1)}
+.rpt:not(:first-child){margin-top:var(--s2)}
+.rpt .rpn{display:flex;align-items:center;gap:var(--s2)}
+.rpt .rpn b{min-width:0;overflow-wrap:anywhere;font-size:var(--f2);line-height:1.35}
+.rpt .rpa{display:block;width:3em;text-align:center;color:var(--sub);line-height:1.4}
+.rpt .mid{display:none}
+.rpt.all .mid{display:block}
+.rpt.all .cut{display:none}
+.rpt .rpx{min-height:var(--tap);min-width:5em;padding:0 var(--s2);background:var(--card2);border:1px dashed var(--line);border-radius:var(--r1);color:var(--sub);font-size:var(--f1)}
+</style>
+<script>
+/* ReqPath: 道筋の表示だけの部品(保存も、何を足すかも知らない)。要件を足す所はどこも、これを欄のすぐ上に置く。
+   ReqPath.html([名前…](最終目標 → 足す先), {self:true なら最後の名前を後から書き換えられる}) = 名前を上から並べて ↓ でつなぐ。一番下も ↓(この下に欄が来る)。
+   4つ以上のときは、最終目標と足す先だけを出して、間は「ほか N」に詰める(押すと広がる。描き直しても広がったまま) */
+window.ReqPath = (function () {
+  var esc = Ui.esc, open = {};
+  function step(cls, body) { return '<div class="' + cls + '">' + body + '<span class="rpa" aria-hidden="true">↓</span></div>'; }
+  function html(names, o) {
+    if (!names.length) return "";
+    var key = names.slice(0, -1).join("\u0001"), cut = names.length > 3 ? names.length - 2 : 0;
+    return '<div class="rpt' + (open[key] ? " all" : "") + '" data-rpk="' + esc(key) + '">' + names.map(function (n, i) {
+      var last = i === names.length - 1, mid = cut && i > 0 && !last;
+      var row = step(mid ? "mid" : "", '<div class="rpn">' + ReqNode.badge(!i) + "<b" + (last && o && o.self ? " data-rpself" : "") + ">" + esc(n) + "</b></div>");
+      return cut && !i ? row + step("cut", Btn.html("ほか " + cut, { kind: "raw", icon: false, cls: "rpx", attr: 'data-rpx aria-label="間の' + cut + 'つを出す"' })) : row;
+    }).join("") + "</div>";
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest("button[data-rpx]") : null; if (!b) return;
+    var box = b.closest(".rpt"); open[box.getAttribute("data-rpk")] = 1; box.classList.add("all");
+  });
+  return { html: html };
+})();
+</script>
+<!-- /part:ReqPath -->
+<!-- part:Field v202612271432 needs:(共通の色の変数 --line --sub、大きさの変数) -->
 <style>
 /* Field の見た目: 入力欄の並び(2列の欄・1行の欄・外すボタン)。要件の入力(ReqForm・ReqPart)と計画の入力(PlanForm)が使う */
 .fr2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
@@ -1253,7 +1308,7 @@ window.ReqNode = (function () {
 .fi .x .ic{width:18px;height:18px}
 </style>
 <!-- /part:Field -->
-<!-- part:ReqPart v202612271122 needs:Ui,Btn,ReqNode,Field -->
+<!-- part:ReqPart v202612271432 needs:Ui,Btn,ReqNode,ReqPath,Field -->
 <style>
 /* ReqPart の見た目: 「→一部達成」を押した節の下に開く欄 */
 .rqp{border:1px solid var(--mark);border-radius:var(--r1);padding:var(--s2);background:var(--bg)}
@@ -1264,7 +1319,7 @@ window.ReqNode = (function () {
 </style>
 <script>
 /* ReqPart: 一部達成の中身を決める欄。(1)いまある下の要件から、できたものを選ぶ (2)できた分・まだの分を新しい下の要件として足す。保存は知らない(下書きを持つだけ)。
-   ReqPart.mount(押した印を受ける要素, {kids(id)→[{id, name, ok}…], flagged(id)=一部達成の印があるか, change()=描き直す}) = {open(id), close(), at()=開いている節の id("" なら閉じている), html(), value()→{id, ok:[できた要件の id…], made:[できた分…], left:[まだの分…]}}
+   ReqPart.mount(押した印を受ける要素, {path(id)→[最終目標の名前 … その節の名前], kids(id)→[{id, name, ok}…], flagged(id)=一部達成の印があるか, change()=描き直す}) = {open(id), close(), at()=開いている節の id("" なら閉じている), html(), value()→{id, ok:[できた要件の id…], made:[できた分…], left:[まだの分…]}}
    印は data-rp(押すもの)・data-ri(文字)。「未達に戻す」は data-rq="no:id" でアプリ側へ */
 window.ReqPart = (function () {
   var esc = Ui.esc;
@@ -1277,7 +1332,7 @@ window.ReqPart = (function () {
       if (!D) return "";
       var ks = o.kids(D.id);
       return '<div class="rqp">' + ks.map(function (k) { return '<label class="ck"><input type="checkbox" data-rp="ck:' + esc(k.id) + '"' + (D.ok[k.id] ? " checked" : "") + ">" + esc(k.name) + "</label>"; }).join("") +
-        rows("made", "できた分") + rows("left", "まだの分") + Ui.btns(Btn.html("やめる", { kind: "sub", size: "sm", attr: 'data-rp="close"' }) + (o.flagged(D.id) ? Btn.html("未達に戻す", { kind: "sub", size: "sm", icon: "undo", attr: 'data-rq="no:' + esc(D.id) + '"' }) : "")) + "</div>";
+        ReqPath.html(o.path(D.id)) + rows("made", "できた分") + rows("left", "まだの分") + Ui.btns(Btn.html("やめる", { kind: "sub", size: "sm", attr: 'data-rp="close"' }) + (o.flagged(D.id) ? Btn.html("未達に戻す", { kind: "sub", size: "sm", icon: "undo", attr: 'data-rq="no:' + esc(D.id) + '"' }) : "")) + "</div>";
     }
     function clean(a) { return a.map(function (x) { return x.trim(); }).filter(Boolean); }
     box.addEventListener("click", function (ev) {
@@ -1299,22 +1354,26 @@ window.ReqPart = (function () {
 })();
 </script>
 <!-- /part:ReqPart -->
-<!-- part:ReqForm v202612271122 needs:Ui,Btn,ReqTree,Field -->
+<!-- part:ReqForm v202612271432 needs:Ui,Btn,ReqTree,ReqPath,Field -->
 <script>
 /* ReqForm: 最終目標か要件を1つ入れる・直す欄。保存は知らない(下書きを持つだけ)。
-   ReqForm.mount(入れ物, {ups(下書き)→[[id, 名前]…](付け替えられる上の節。要件だけ), subj:[科目…], kids(下書き)→HTML(いまある下の要件), hasKids(下書き), change()})
-     = {open(節, 空の要件の行の数), value()→{goal, subs:[新しい下の要件の名前…]}, render()} */
+   要件を足すときは、道筋(ReqPath)を欄のすぐ上に出す。「上の要件」の付け替えは、前からある要件を直すときだけ(欄の下)。
+   ReqForm.mount(入れ物, {path(上の節の id)→[最終目標の名前 … その節の名前], ups(下書き)→[[id, 名前]…](付け替えられる上の節。要件だけ), subj:[科目…], kids(下書き)→HTML(いまある下の要件), hasKids(下書き), change()})
+     = {open(節, 空の要件の行の数, 新しく足すか), value()→{goal, subs:[新しい下の要件の名前…]}, render()} */
 window.ReqForm = (function () {
   var esc = Ui.esc;
   function mount(box, o) {
-    var D = null, subs = [];
+    var D = null, subs = [], isNew = false;
+    function selfName() { return D.name || (D.up ? "足す要件" : "最終目標"); }
     function x(act, name) { return Btn.html(Btn.icon("x"), { kind: "raw", icon: false, cls: "x", attr: 'data-gf="' + act + '" aria-label="' + name + '"' }); }
     function render() {
       if (!D) return;
-      var top = !D.up, m = ReqTree.measure(D), h = Ui.card('<input type="text" data-gi="name" value="' + esc(D.name) + '" placeholder="' + (top ? "最終目標" : "要件") + '" aria-label="' + (top ? "最終目標" : "要件") + '">' +
-        (top ? "" : '<label class="f">上の要件</label><select data-gi="up" aria-label="上の要件">' + Ui.opts(o.ups(D), D.up) + "</select>") +
-        '<div class="fr2 u-mt8"><div><label class="f">始め</label><input type="date" data-gi="from" value="' + D.from + '" aria-label="始め"></div><div><label class="f">期限</label><input type="date" data-gi="due" value="' + D.due + '" aria-label="期限"></div></div>');
-      h += "<h2>" + (top ? "要件" : "下の要件") + "</h2>" + Ui.card(o.kids(D) + subs.map(function (s, i) { return '<div class="fi tx"><span></span><input type="text" maxlength="100" data-gi="sub:' + i + '" value="' + esc(s) + '" placeholder="要件" aria-label="新しい要件">' + x("sdel:" + i, "外す") + "</div>"; }).join("") +
+      var top = !D.up, m = ReqTree.measure(D), label = top ? "最終目標" : isNew ? "足す要件" : "要件", up = top ? [] : o.path(D.up);
+      var h = Ui.card(ReqPath.html(up) + '<input type="text" data-gi="name" value="' + esc(D.name) + '" placeholder="' + label + '" aria-label="' + label + '">' +
+        '<div class="fr2 u-mt8"><div><label class="f">始め</label><input type="date" data-gi="from" value="' + D.from + '" aria-label="始め"></div><div><label class="f">期限</label><input type="date" data-gi="due" value="' + D.due + '" aria-label="期限"></div></div>' +
+        (top || isNew ? "" : '<label class="f">上の要件を付け替える</label><select data-gi="up" aria-label="上の要件">' + Ui.opts(o.ups(D), D.up) + "</select>"));
+      h += "<h2>" + (top ? "要件" : "下の要件") + "</h2>" + Ui.card(o.kids(D) + (subs.length ? ReqPath.html(up.concat([selfName()]), { self: true }) : "") +
+        subs.map(function (s, i) { return '<div class="fi tx"><span></span><input type="text" maxlength="100" data-gi="sub:' + i + '" value="' + esc(s) + '" placeholder="足す要件" aria-label="新しい要件">' + x("sdel:" + i, "外す") + "</div>"; }).join("") +
         (m ? '<div class="fi"><select data-gi="sj" aria-label="過去問の科目">' + Ui.opts([["", "過去問 全科目"]].concat(o.subj.map(function (s) { return [s, "過去問 " + s]; })), m.sj) + '</select><input type="number" inputmode="numeric" data-gi="n" value="' + m.n + '" aria-label="本数"><span class="un">本</span>' + x("mdel", "外す") + "</div>" : "") +
         Ui.btns(Btn.html("要件", { kind: "sub", size: "sm", icon: "plus", attr: 'data-gf="sadd"' }) + (m || top || o.hasKids(D) ? "" : Btn.html("過去問の本数で数える", { kind: "sub", size: "sm", icon: "grid", attr: 'data-gf="madd"' }))));
       box.innerHTML = h;
@@ -1327,20 +1386,21 @@ window.ReqForm = (function () {
       render(); o.change();
       if (p[0] === "sadd") { var f = box.querySelectorAll('[data-gi^="sub:"]'); f[f.length - 1].focus(); }
     });
-    box.addEventListener("input", function (ev) { var k = ev.target.getAttribute("data-gi"); if (!k || !D) return; if (k === "name") D.name = ev.target.value; else if (k.slice(0, 4) === "sub:") subs[+k.slice(4)] = ev.target.value; });
+    box.addEventListener("input", function (ev) { var k = ev.target.getAttribute("data-gi"); if (!k || !D) return; if (k === "name") { D.name = ev.target.value; Array.prototype.forEach.call(box.querySelectorAll("[data-rpself]"), function (e) { e.textContent = selfName(); }); } else if (k.slice(0, 4) === "sub:") subs[+k.slice(4)] = ev.target.value; });
     box.addEventListener("change", function (ev) {
       var t = ev.target, k = t.getAttribute("data-gi"), m; if (!k || !D) return; m = ReqTree.measure(D);
       if (k === "up") D.up = t.value; else if (k === "from" || k === "due") D[k] = Dates.valid(t.value) ? t.value : ""; else if (k === "sj") m.sj = t.value; else if (k === "n") m.n = Math.max(1, Math.round(+t.value) || 1);
+      if (k === "up") render();
       o.change();
     });
-    return { open: function (g, rows) { D = JSON.parse(JSON.stringify(g)); subs = []; for (var i = 0; i < (rows || 0); i++) subs.push(""); render(); },
+    return { open: function (g, rows, fresh) { D = JSON.parse(JSON.stringify(g)); isNew = !!fresh; subs = []; for (var i = 0; i < (rows || 0); i++) subs.push(""); render(); },
       value: function () { return D ? { goal: D, subs: subs.map(function (s) { return s.trim(); }).filter(Boolean) } : null; }, render: render };
   }
   return { mount: mount };
 })();
 </script>
 <!-- /part:ReqForm -->
-<!-- part:ReqPick v202612271122 needs:Ui,Btn,ReqNode -->
+<!-- part:ReqPick v202612271432 needs:Ui,Btn,ReqNode -->
 <style>
 /* ReqPick の見た目: 計画が役立つ先を、要件の木から選ぶ(いくつでも) */
 .rpk{margin-top:var(--s2)}
@@ -1359,7 +1419,7 @@ window.ReqPick = { html: function (nodes, ids, attr) {
 } };
 </script>
 <!-- /part:ReqPick -->
-<!-- part:PlanForm v202612271122 needs:Ui,Btn,Seg,Plans,Field,ReqPick -->
+<!-- part:PlanForm v202612271432 needs:Ui,Btn,Seg,Plans,Field,ReqPick -->
 <style>
 .wdb{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--s1)}
 .wdb button{min-width:0;min-height:52px;padding:0;border:1px solid var(--line);border-radius:var(--r1);background:var(--card2);color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--f1)}
@@ -1945,7 +2005,7 @@ window.AppLink = (function () {
 })();
 </script>
 <!-- /part:AppLink -->
-<!-- part:Shape v202612271122 needs:Dates,ReqTree,Plans,(流れの直し方 FlowUI.fix・席の記録の直し方 SeatBook) -->
+<!-- part:Shape v202612271432 needs:Dates,ReqTree,Plans,(流れの直し方 FlowUI.fix・席の記録の直し方 SeatBook) -->
 <script>
 /* Shape: 記録の形(何がどこに入るか。TODO は todos:[{id, t, d}]、1日の目安は dg:{s, m, l}(分。0 は自動)、最終目標と要件は tg、一部達成の印は pt:{id: 日付}、席の記録は 日ごとの seat と seat:{at, pl})と、古い形・壊れた形からいまの形への移し替え。画面も保存の場所も知らない。
    Shape.seed()=空の記録 / Shape.valid(d)=記録として読めるか / Shape.fix(d)=欠けた値を足し、古い形を読み替える(d そのものを直す)
@@ -2609,7 +2669,7 @@ window.DayLog = { on: function (get) {
 } };
 </script>
 <!-- /part:DayLog -->
-<!-- part:SeatCalc v202612271122 needs:Dates -->
+<!-- part:SeatCalc v202612271432 needs:Dates -->
 <script>
 /* SeatCalc: 席の記録の計算だけの部品(画面・保存は知らない)。「やった感」の積み重ねのための概算で、目標・計画の達成や1日の目安には使わない。
    行 = {id, d(入った日), a(入った時刻 "HH:MM"), b(出た時刻。a より前なら次の日), p(勉強できていた割合 0〜100), s(満足度 1〜5。まだなら 0), w(場所), j(科目)}
@@ -2636,7 +2696,7 @@ window.SeatCalc = (function () {
 })();
 </script>
 <!-- /part:SeatCalc -->
-<!-- part:SeatBook v202612271122 needs:Dates,DayLog -->
+<!-- part:SeatBook v202612271432 needs:Dates,DayLog -->
 <script>
 /* SeatBook: 席の記録の出し入れ。1回分は日ごとの記録の seat 欄(入った日)に、いま座っている時刻と場所の並びは記録の seat 欄 {at, pl:[…]} に置く。画面と保存は知らない。
    SeatBook.fixRow(行)=形をそろえる(読めなければ null) / SeatBook.fixOn(値)=いま座っている時刻と場所の形
@@ -2823,7 +2883,7 @@ window.AutoLog = (function () {
 })();
 </script>
 <!-- /part:AutoLog -->
-<!-- part:Sample v202612271122 needs:Dates,Shape,ReqBook -->
+<!-- part:Sample v202612271432 needs:Dates,Shape,ReqBook -->
 <script>
 /* Sample: ダミー(見本)と「計画の要素」を記録に入れる部品。画面と保存は知らない。
    Sample.on(get, {els, goals, plans(出し入れの部品), newId(頭の字), stamp()=今の時刻(版の形)}) = {planEls()=区分つきの要素と初期の週の量・週の型を入れる→要素の id の並び / fill()=見本の最終目標と要件・計画・席の記録・14日ぶんの記録(記録のある日は上書きしない)} */
@@ -2948,7 +3008,7 @@ window.KpBook = { on: function (get) {
 } };
 </script>
 <!-- /part:KpBook -->
-<!-- part:Slots v202612271122 needs:(なし) -->
+<!-- part:Slots v202612271432 needs:(なし) -->
 <script>
 /* Slots: 記録の中の、ひとつだけの欄の出し入れ(見直した日・カレンダーの番号・段階・取り込みの控え・1日の目安・TODO・勉強の流れ・B の疲労の控え)。画面と保存は知らない。
    Slots.on(get) = {reviewedAt() / reviewed(日付) / gcalId() / setGcalId(番号) / stage() / logicNote()=ロジックチャートの取り込みの控え(無ければ null) / dayGoal() / setDayGoal(値)
@@ -3125,7 +3185,7 @@ window.Stack = { html: function (o) {
 } };
 </script>
 <!-- /part:Stack -->
-<!-- part:SeatForm v202612271122 needs:Ui,Btn,Dates,SeatCalc -->
+<!-- part:SeatForm v202612271432 needs:Ui,Btn,Dates,SeatCalc -->
 <style>
 /* SeatForm の見た目: 入る・出るの帯と、出たときの1画面(時刻・割合・星・場所・科目) */
 .seatb{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s1) var(--s1) var(--s3);background:var(--card);border:1px solid var(--line);border-radius:var(--r2);margin-bottom:var(--s2);min-height:56px}
@@ -3201,7 +3261,7 @@ window.SeatForm = (function () {
 })();
 </script>
 <!-- /part:SeatForm -->
-<!-- part:SeatList v202612271122 needs:Ui,Btn,Dates,SeatCalc,Stack -->
+<!-- part:SeatList v202612271432 needs:Ui,Btn,Dates,SeatCalc,Stack -->
 <style>
 /* SeatList の見た目: 週ごとの囲みの中に、日ごとの合計と1回ずつの行 */
 .sw .wh{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);flex-wrap:wrap}
@@ -3293,7 +3353,7 @@ window.QuickAdd = (function () {
 })();
 </script>
 <!-- /part:QuickAdd -->
-<!-- part:ReqBook v202612271122 needs:Dates,ReqTree -->
+<!-- part:ReqBook v202612271432 needs:Dates,ReqTree -->
 <script>
 /* ReqBook: 最終目標と要件(tg)・一部達成の印(pt)の出し入れ。達成の印は WonBook に控える。画面は知らない。保存(saveNow)と描き直しは呼ぶ側。
    ReqBook.on(記録を返す関数, {won: WonBook, newId(頭の字)}) = {list(), any(), by(id), roots(), kids(id), under(id), path(id), root(id), flat(id), dueOn(日), parts()=一部達成の印,
@@ -3345,7 +3405,7 @@ window.ReqBook = { on: function (get, o) {
 } };
 </script>
 <!-- /part:ReqBook -->
-<!-- part:PlanBook v202612271122 needs:Plans -->
+<!-- part:PlanBook v202612271432 needs:Plans -->
 <script>
 /* PlanBook: 計画(plans)と保存したセット(sets)の出し入れ。画面は知らない。予定の作り直し・保存は呼ぶ側(Sched)。
    PlanBook.on(記録を返す関数) = {list(), by(id), any(), each(fn),
@@ -3370,7 +3430,7 @@ window.PlanBook = { on: function (get) {
 } };
 </script>
 <!-- /part:PlanBook -->
-<!-- part:WonBook v202612271122 -->
+<!-- part:WonBook v202612271432 -->
 <script>
 /* WonBook: 達成の控え(won)。{id: {d 日付, n 名前, lv 段(最終目標3・要件2。前の版の小目標は1。計画は0), m 手で達成}}。目標や計画を消しても残る。
    WonBook.on(記録を返す関数) = {all(), at(id), has(id), ids()=新しい順, goals()=達成した目標の数, onDay(日)=その日に達成した目標(大きい順),
@@ -3400,7 +3460,7 @@ window.WonBook = { on: function (get) {
 <!-- /part:WonBook -->
 <script>
 (function () {
-  var VER = "202612271122";
+  var VER = "202612271432";
   var S = null;
   var UNITS = Shape.UNITS, KP_SUBJ = Shape.SUBJ, kpYears = Shape.years, kpYear = Shape.year;
   var CATS = [["", "未設定"], ["desk", "デスク"], ["active", "アクティブ"]];
@@ -4386,9 +4446,9 @@ window.WonBook = { on: function (get) {
     },
     /* 木の節の見せ方。達成した要件の下は、開いたときだけ出す */
     node: function (g, o) {
-      var x = Aim.ev()[g.id], pc = ReqState.pace(g, x.pct, dstr(new Date())), on = o.open === g.id, ks = o.deep && (x.st !== "ok" || on || !g.up) ? REQ.kids(g.id) : [];
-      return { id: g.id, name: g.name, st: x.st, own: x.own, ready: x.ready, val: x.st === "ok" ? "" : x.val, act: 1, top: g.up || !o.deep ? null : { rate: x.rate, ok: x.ok, part: x.part, no: x.no },
-        meta: Aim.meta(g, x, pc), tone: x.st === "ok" ? "ok" : pc.st === "over" ? "over" : pc.st === "late" ? "late" : "", more: o.more ? o.more(g, on) : "", kids: ks.map(function (k) { return Aim.node(k, o); }) };
+      var x = Aim.ev()[g.id], pc = ReqState.pace(g, x.pct, dstr(new Date())), on = o.open === g.id, fold = o.fold && !g.up ? (o.fold.has(g.id) ? "open" : "shut") : "", ks = fold !== "shut" && o.deep && (x.st !== "ok" || on || !g.up) ? REQ.kids(g.id) : [];
+      return { fold: fold, id: g.id, name: g.name, st: x.st, own: x.own, ready: x.ready, val: x.st === "ok" ? "" : x.val, act: 1, top: g.up || !o.deep ? null : { rate: x.rate, ok: x.ok, part: x.part, no: x.no },
+        meta: Aim.meta(g, x, pc), tone: x.st === "ok" ? "ok" : pc.st === "over" ? "over" : pc.st === "late" ? "late" : "", more: o.more && fold !== "shut" ? o.more(g, on) : "", kids: ks.map(function (k) { return Aim.node(k, o); }) };
     }
   };
 
@@ -4420,16 +4480,18 @@ window.WonBook = { on: function (get) {
   /* 次の要件のための、今日のまだの予定 */
   function nextRow() { var g = nextReqs()[0]; return g ? homeState().rows.filter(function (r) { var a = r.ok ? null : aimOfRow(r); return a && (a.reqs.length ? a.reqs.indexOf(g) >= 0 : a.goal === g); })[0] || null : null; }
   /* ----- 目標・要件(木) ----- */
-  var rqOpen = "";
+  var rqOpen = "", FOLD = ReqFold.on(Store, "accomplish_rq_open_v1");   /* 最終目標の開閉(端末ごと) */
+  function unfold(id) { var r = REQ.root(id); if (r) FOLD.open(r.id); }
+  function reqPath(id) { var g = REQ.by(id); return g ? REQ.path(id).reverse().concat([g]).map(function (x) { return x.name; }) : []; }
   function rootSum(g, attr) { var x = Aim.ev()[g.id]; return ReqNode.sum({ name: g.name, rate: x.rate, ok: x.ok, part: x.part, no: x.no, meta: Aim.meta(g, x, ReqState.pace(g, x.pct, dstr(new Date()))), attr: attr }); }
   function rqMore(g, on) {
     if (PA.at() === g.id) return PA.html();
-    if (!on) return "";
+    if (!on && g.up) return "";   /* 開いた最終目標は、いつも下にボタンを出す */
     var b = [["要件", "kid", "plus"], ["計画", "plan", "plus"], ["直す", "edit", "gear"]]; if (g.due) b.push(["1週間遅く", "due", "skip"]);
     return Aim.lines(g, 1) + Ui.btns(b.map(function (x) { return Btn.html(x[0], { kind: "sub", size: "sm", icon: x[2], attr: 'data-rq="' + x[1] + ":" + g.id + '"' }); }).join(""));
   }
   function renderStat() {
-    $("statbox").innerHTML = REQ.any() ? ReqNode.html(REQ.roots().map(function (g) { return Aim.node(g, { deep: 1, open: rqOpen, more: rqMore }); }))
+    $("statbox").innerHTML = REQ.any() ? ReqNode.html(REQ.roots().map(function (g) { return Aim.node(g, { deep: 1, open: rqOpen, more: rqMore, fold: FOLD }); }))
       : Ui.card(Ui.empty("最終目標なし") + Btn.html("過去問から目標を作る", { kind: "sub", size: "sm", wide: true, icon: "grid", attr: 'data-rq="seed"' }));
   }
   /* ----- 目標・計画 ----- */
@@ -4463,11 +4525,12 @@ window.WonBook = { on: function (get) {
     else if (p[0] === "seed") {
       var a = newId("g");
       REQ.replace([{ id: a, up: "", name: "論文式試験に合格", from: t }].concat([["過去問を全科目10年分", [{ id: "c", k: "n", sj: "", n: KP_SUBJ.reduce(function (n, s) { return n + kpYears(s).length; }, 0) }]], ["論証を覚える", []], ["時間内に書ききる", []]].map(function (x, i) { return { id: a + i, up: a, name: x[0], from: t, chk: x[1] }; })));
-      saveNow(); render(true);
+      saveNow(); FOLD.open(a); render(true);
     }
     if (!g) return;
-    if (p[0] === "open") { if (tab !== "stat") showTab("stat"); PA.close(); rqOpen = rqOpen === id ? "" : id; render(true); }
-    else if (p[0] === "part") { if (tab !== "stat") showTab("stat"); rqOpen = id; PA.open(id); }
+    if (p[0] === "fold") { PA.close(); rqOpen = ""; FOLD.toggle(id); render(true); }
+    else if (p[0] === "open") { unfold(id); if (tab !== "stat") showTab("stat"); PA.close(); rqOpen = rqOpen === id ? "" : id; render(true); }
+    else if (p[0] === "part") { unfold(id); if (tab !== "stat") showTab("stat"); rqOpen = id; PA.open(id); }
     else if (p[0] === "done" || p[0] === "no") {
       var old = REQ.snapshot(), was = Aim.ev()[id].st === "ok", on = p[0] === "done" && REQ.toggle(id, t);
       if (p[0] === "no") REQ.unpart(id); PA.close(); saveNow(); render(true);
@@ -4480,7 +4543,7 @@ window.WonBook = { on: function (get) {
     else if (p[0] === "subj") {
       var m = ReqTree.measure(g), s0 = REQ.snapshot(); g.chk = [];
       KP_SUBJ.forEach(function (s) { REQ.add(id, s + " " + kpYears(s).length + "年分", { chk: [{ id: "c", k: "n", sj: s, n: kpYears(s).length }] }); });
-      saveNow(); rqOpen = id; showTab("stat"); if (m) Toast.show("科目に分けました", { undo: function () { REQ.restore(s0); saveNow(); render(true); } });
+      saveNow(); rqOpen = id; unfold(id); showTab("stat"); if (m) Toast.show("科目に分けました", { undo: function () { REQ.restore(s0); saveNow(); render(true); } });
     }
     else if (p[0] === "del") {
       var oldR = REQ.snapshot(), oldP = PLANS.snapshot(), before = REQ.list().slice(), r = REQ.remove(id), moved = PLANS.list().filter(function (x) { return ReqLink.moved(x, before, r.gone, r.up); });
@@ -4500,7 +4563,7 @@ window.WonBook = { on: function (get) {
   var RF = null, reFresh = false;
   function openReq(g, up) {
     reFresh = !g; g = g || { id: newId(up ? "r" : "g"), lv: 1, up: up || "", name: "", from: dstr(new Date()), due: "", chk: [] };
-    RF.open(g, reFresh && !up ? 3 : 0); showTab("goal");
+    RF.open(g, reFresh && !up ? 3 : 0, reFresh); showTab("goal");
     var m = ReqTree.measure(g);
     $("goalmore").innerHTML = reFresh ? "" : Ui.btns((m && !m.sj && !REQ.kids(g.id).length ? Btn.html("科目に分ける", { kind: "sub", size: "sm", icon: "grid", attr: 'data-rq="subj:' + g.id + '"' }) : "") + Btn.html("消す", { kind: "warn", size: "sm", attr: 'data-rq="del:' + g.id + '"' }));
   }
@@ -4509,7 +4572,7 @@ window.WonBook = { on: function (get) {
     if (!g.name) { Toast.show((g.up ? "要件" : "最終目標") + "の名前を入れてください"); return; }
     if (g.due && g.from && g.due < g.from) { Toast.show("期限が始めより前です"); return; }
     REQ.save(g, v.subs); reqChanged(g.id);
-    rqOpen = ""; showTab("stat"); Toast.show("保存しました", { ok: true });
+    rqOpen = ""; unfold(g.id); showTab("stat"); Toast.show("保存しました", { ok: true });
   }
 
   /* ----- 計画を1つ組む ----- */
@@ -5000,9 +5063,9 @@ window.WonBook = { on: function (get) {
   SC = StageCard.mount($("stagecard"), { get: SLOT.stage, save: saveNow, fmt: fmt,
     note: function () { var g = SLOT.logicNote(); return g ? "取り込み " + impStamp(g.at) + (g.d ? "(件数の日 " + md(g.d) + ")" : "") : ""; } });
   /* 要件と計画の入力欄 */
-  RF = ReqForm.mount($("goalform"), { subj: KP_SUBJ, change: renderDock, hasKids: function (d) { return REQ.kids(d.id).length > 0; }, kids: function (d) { return REQ.kids(d.id).map(Aim.upline).join(""); },
+  RF = ReqForm.mount($("goalform"), { subj: KP_SUBJ, change: renderDock, path: reqPath, hasKids: function (d) { return REQ.kids(d.id).length > 0; }, kids: function (d) { return REQ.kids(d.id).map(Aim.upline).join(""); },
     ups: function (d) { var no = REQ.under(d.id).concat([d.id]); return Aim.opts().filter(function (x) { return no.indexOf(x[0]) < 0; }); } });
-  PA = ReqPart.mount($("statbox"), { kids: function (id) { var ev = Aim.ev(); return REQ.kids(id).map(function (k) { return { id: k.id, name: k.name, ok: ev[k.id].own }; }); }, flagged: function (id) { return !!REQ.parts()[id]; }, change: function () { renderStat(); renderDock(); } });
+  PA = ReqPart.mount($("statbox"), { path: reqPath, kids: function (id) { var ev = Aim.ev(); return REQ.kids(id).map(function (k) { return { id: k.id, name: k.name, ok: ev[k.id].own }; }); }, flagged: function (id) { return !!REQ.parts()[id]; }, change: function () { renderStat(); renderDock(); } });
   /* 席の記録の窓(ホームの「出る」と、一覧での直し) */
   SF = SeatForm.mount($("seatform"), { places: SEAT.places, subj: KP_SUBJ, hm: hm, change: function () { if (!SF || tab !== "home") return; $("seatbar").innerHTML = SF.isOpen() ? "" : SeatForm.bar({ at: SEAT.at(), now: nowAt(), hm: hm }); renderDock(); } });
   SE = SeatForm.mount($("seatedit"), { places: SEAT.places, subj: KP_SUBJ, hm: hm, change: renderDock });
