@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202612272017</title>
+<title>accomplish 版 202612281421</title>
 <style>
 /* 大きさと色はここだけで決める(部品と画面には直接書かない)。
    文字3段 --f1 小・--f2 本文・--f3 大 / 余白3段 --s1・--s2・--s3 / 角の丸み --r1 押すもの・--r2 囲み(--r0 は細い棒と小さな印)
@@ -141,7 +141,7 @@ window.Theme = (function () {
 /* /part:Theme */
 </script>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202612272017</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202612281421</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
 <div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
 <main>
 <div id="nudge"></div>
@@ -251,6 +251,7 @@ window.Theme = (function () {
 
 <section class="view" id="view-anal">
   <div class="seg u-mb10" id="analseg"></div>
+  <div class="card u-hide" id="an-tools"></div>
   <div id="an-week"></div>
   <div id="an-more">
     <h2>目標</h2>
@@ -435,7 +436,7 @@ window.ReqTree = (function () {
 })();
 </script>
 <!-- /part:ReqTree -->
-<!-- part:ReqState v202612271432 needs:Dates,ReqTree -->
+<!-- part:ReqState v202612281421 needs:Dates,ReqTree -->
 <script>
 /* ReqState: 木の節の状態(未達・一部達成・達成)と、達成の割合の計算だけの部品。画面・保存は知らない。
    状態は人が決める。下の要件が全部達成でも、親は勝手に達成にしない(ready=「達成にする」を出してよい、だけを返す)。上が達成なら、その下は達成とみる。
@@ -455,7 +456,7 @@ window.ReqState = (function () {
       });
       var n = c.ok + c.part + c.no, ps = src.plans(g.id), rate = n ? c.ok / n * 100 : ok ? 100 : 0;
       if (n) { ready = full; pct = rate; val = c.ok + "/" + n; }
-      else if (ms) { var v = src.count(ms.sj); ready = v >= ms.n; pct = Math.min(100, v / ms.n * 100); val = v + "/" + ms.n + "本"; }
+      else if (ms) { var v = src.count(ms.sj); ready = v >= ms.n; pct = Math.min(100, v / ms.n * 100); val = v + "/" + ms.n + "年分"; }
       if (!n && ps.length) {
         if (ps.every(function (p) { return p.ok; })) ready = true;
         if (pct == null) { pct = ps.reduce(function (s, p) { return s + (p.ok ? 100 : Math.min(99, p.pct)); }, 0) / ps.length; val = Math.round(pct) + "%"; }
@@ -1095,7 +1096,7 @@ window.WeekChart = (function () {
 })();
 </script>
 <!-- /part:WeekChart -->
-<!-- part:YearGrid v202612251819 needs:Ui,Btn -->
+<!-- part:YearGrid v202612281421 needs:Ui,Btn -->
 <style>
 /* YearGrid の見た目: 科目×年度の一覧。1科目1行・10マス。うすい緑=起案ずみ、緑=起案と論証、点=論証だけ・青い枠=選んだマス、青い下線=今日の予定 */
 .yg{display:grid;grid-template-columns:2.6em repeat(10,1fr);gap:3px;margin-top:var(--s2)}
@@ -1109,11 +1110,11 @@ window.WeekChart = (function () {
 .yg button.on{border-color:var(--mark);box-shadow:0 0 0 1px var(--mark)}
 </style>
 <script>
-/* YearGrid: YearGrid.html([{name, sub, cells:[{key, label, title, k(起案), r(論証), plan, on}]}…]) = 科目×年度の一覧。マスは data-yg="key" */
+/* YearGrid: YearGrid.html([{name, sub, sub2(2行目。無くてよい), cells:[{key, label, title, k(起案), r(論証), plan, on}]}…]) = 科目×年度の一覧。マスは data-yg="key" */
 window.YearGrid = (function () {
   function html(rows) {
     return '<div class="yg">' + rows.map(function (r) {
-      return '<div class="n"><b>' + Ui.esc(r.name) + "</b><span>" + Ui.esc(r.sub) + "</span></div>" + r.cells.map(function (c) {
+      return '<div class="n"><b>' + Ui.esc(r.name) + "</b><span>" + Ui.esc(r.sub) + "</span>" + (r.sub2 ? "<span>" + Ui.esc(r.sub2) + "</span>" : "") + "</div>" + r.cells.map(function (c) {
         return Btn.html(Ui.esc(c.label), { kind: "raw", icon: false, cls: [c.k ? "k" : "", c.r ? "r" : "", c.plan ? "pl" : "", c.on ? "on" : ""].filter(Boolean).join(" "), attr: 'data-yg="' + Ui.esc(c.key) + '" aria-label="' + Ui.esc(c.title + (c.k ? " 起案ずみ" : "") + (c.r ? " 論証ずみ" : "")) + '"' });
       }).join("");
     }).join("") + "</div>";
@@ -2012,7 +2013,70 @@ window.AppLink = (function () {
 })();
 </script>
 <!-- /part:AppLink -->
-<!-- part:Shape v202612272017 needs:Dates,ReqTree,Plans,(流れの直し方 FlowUI.fix・席の記録の直し方 SeatBook・状態の記録の直し方 CondBook) -->
+<!-- part:KianCount v202612281421 needs:(なし) -->
+<script>
+/* KianCount: 起案の「年分(過去問の年度×科目の種類の数)」と「通(実際に書いた本数)」の数え方だけの部品(画面・保存は知らない)。
+   KianCount.of([{amt, kp("科目|年度")}…]) = {y: 年分, n: 通, kps: [kp…]} / add(kp の集まり{}, 同じ行) = 集まりに足す
+   KianCount.text(年分, 通, 数の書き方) = "1年分・2通"(年度の分からない起案だけのときは "2通")
+   KianCount.file(ファイル名, 回の欄の文字) = {base, kai, key} = 起案チェックの CSV の「どの起案の何回目か」。回が違えば別の1通。同じ回の出し直し・振り返り・気づき・「(1)」の写しは同じ key */
+window.KianCount = (function () {
+  function of(rows) {
+    var ks = {}, n = 0;
+    rows.forEach(function (a) { var v = +a.amt || 0; if (v <= 0) return; n += v; if (a.kp) ks[a.kp] = 1; });
+    var kps = Object.keys(ks); return { y: kps.length, n: n, kps: kps };
+  }
+  function text(y, n, fmt) { var v = fmt ? fmt(n) : String(n); return (y > 0 ? y + "年分・" : "") + v + "通"; }
+  function file(name, cell) {
+    var s = String(name).normalize("NFKC").replace(/\s*\(\d+\)$/, ""), kai = 0, m, c;
+    if ((m = s.match(/#(\d{1,2})$/))) { kai = +m[1]; s = s.slice(0, m.index); }
+    c = String(cell == null ? "" : cell).normalize("NFKC").match(/\d+/); if (c) kai = +c[0];
+    if ((m = s.match(/^([RH]\d{1,2}_prebar_[a-z]{3})(.*)$/i))) {
+      if (!kai) { c = m[2].match(/^[_\- ]?第?(\d{1,2})(?:回目?)?(?=[_\- ]|$)/) || m[2].match(/(\d{1,2})回目/); if (c) kai = +c[1]; }
+      s = m[1];
+    } else if (!kai && (c = s.match(/[_\- ]?第?(\d{1,2})回目?$/)) && c.index > 0) { kai = +c[1]; s = s.slice(0, c.index); }
+    kai = kai || 1;
+    return { base: s, kai: kai, key: kai > 1 ? s + "#" + kai : s };
+  }
+  return { of: of, text: text, file: file };
+})();
+</script>
+<!-- /part:KianCount -->
+<!-- part:BodyLog v202612281421 needs:(なし) -->
+<script>
+/* BodyLog: body_make の日ごとの記録(body_make_daily_v1 の1日分)から、トレ・食事・呼吸などの「やったこと」を取り出して短い文にする部品。読むだけ(B の記録は書き換えない)。画面・保存は知らない。
+   BodyLog.pick(1日分) = {td(終えた種目), tp(予定の種目), kg(上げた重さ), me(食事の回数), kc(kcal), pr(たんぱく質 g), md(呼吸などの分)} か null(何もしていない日) / clean(控え) = 同じ形に直す
+   BodyLog.line(1日) = 今日の1行 / short(1日) = 週の行の短い形 / total([1日…], 短く) = 期間の1行("" = 何も無い。短く=日数だけ) */
+window.BodyLog = (function () {
+  var KEYS = ["td", "tp", "kg", "me", "kc", "pr", "md"];
+  function num(x) { x = +x; return isFinite(x) && x > 0 ? x : 0; }
+  function clean(o) {
+    if (!o || typeof o !== "object") return null;
+    var r = {}; KEYS.forEach(function (k) { r[k] = num(o[k]); });
+    return r.td || r.me || r.md ? r : null;
+  }
+  function pick(d) { return d ? clean({ td: d.train_done, tp: d.train_planned, kg: d.train_volume_kg, me: d.meals, kc: d.kcal, pr: d.protein_g, md: d.mind_min }) : null; }
+  function int(n) { return String(Math.round(n)); }
+  function line(x) {
+    var a = [];
+    if (x.td) a.push("トレ " + int(x.td) + (x.tp > x.td ? "/" + int(x.tp) : "") + "種目" + (x.kg ? " " + int(x.kg) + "kg" : ""));
+    if (x.me) a.push("食事 " + int(x.me) + "回" + (x.kc ? " " + int(x.kc) + "kcal" : "") + (x.pr ? " P" + int(x.pr) + "g" : ""));
+    if (x.md) a.push("呼吸 " + int(x.md) + "分");
+    return a.join(" ・ ");
+  }
+  function short(x) { return [x.td ? "トレ " + int(x.td) + "種目" : "", x.me ? "食事 " + int(x.me) + "回" : "", x.md ? "呼吸 " + int(x.md) + "分" : ""].filter(Boolean).join(" ・ "); }
+  function total(list, brief) {
+    var t = { train: 0, td: 0, kg: 0, eat: 0, me: 0, kc: 0, kd: 0, md: 0 }, a = [];
+    list.forEach(function (x) { if (!x) return; if (x.td) { t.train++; t.td += x.td; t.kg += x.kg; } if (x.me) { t.eat++; t.me += x.me; } if (x.kc) { t.kd++; t.kc += x.kc; } t.md += x.md; });
+    if (t.train) a.push("トレ " + t.train + "日" + (brief ? "" : " " + int(t.td) + "種目" + (t.kg ? " " + int(t.kg) + "kg" : "")));
+    if (t.eat) a.push("食事 " + t.eat + "日" + (t.kd && !brief ? " 平均" + int(t.kc / t.kd) + "kcal" : ""));
+    if (t.md) a.push("呼吸 " + int(t.md) + "分");
+    return a.join(" ・ ");
+  }
+  return { pick: pick, clean: clean, line: line, short: short, total: total };
+})();
+</script>
+<!-- /part:BodyLog -->
+<!-- part:Shape v202612281421 needs:Dates,ReqTree,Plans,BodyLog,(流れの直し方 FlowUI.fix・席の記録の直し方 SeatBook・状態の記録の直し方 CondBook) -->
 <script>
 /* Shape: 記録の形(何がどこに入るか。TODO は todos:[{id, t, d}]、1日の目安は dg:{s, m, l}(分。0 は自動)、最終目標と要件は tg、一部達成の印は pt:{id: 日付}、席の記録は 日ごとの seat と seat:{at, pl}、状態の記録は 日ごとの cond:[{t, f, m}])と、古い形・壊れた形からいまの形への移し替え。画面も保存の場所も知らない。
    Shape.seed()=空の記録 / Shape.valid(d)=記録として読めるか / Shape.fix(d)=欠けた値を足し、古い形を読み替える(d そのものを直す)
@@ -2067,7 +2131,7 @@ window.Shape = (function () {
     S.kg = { el: typeof k0.el === "string" ? k0.el : "", mode: ["week", "month", "due"].indexOf(k0.mode) >= 0 ? k0.mode : "week", from: validDate(k0.from) ? k0.from : "", due: validDate(k0.due) ? k0.due : "", amt: nn(k0.amt) };
     S.flows = FlowUI.fix(S.flows);
     var p0 = S.kp && typeof S.kp === "object" ? S.kp : {};
-    S.kp = { at: typeof p0.at === "string" ? p0.at : "", rows: (Array.isArray(p0.rows) ? p0.rows : []).filter(function (r) { return Array.isArray(r) && typeof r[0] === "string" && typeof r[1] === "string"; }).map(function (r) { return [r[0], r[1], r[2] ? 1 : 0, r[3] ? 1 : 0]; }) };
+    S.kp = { at: typeof p0.at === "string" ? p0.at : "", rows: (Array.isArray(p0.rows) ? p0.rows : []).filter(function (r) { return Array.isArray(r) && typeof r[0] === "string" && typeof r[1] === "string"; }).map(function (r) { return r.length > 4 ? [r[0], r[1], r[2] ? 1 : 0, r[3] ? 1 : 0, Math.max(0, Math.floor(+r[4] || 0))] : [r[0], r[1], r[2] ? 1 : 0, r[3] ? 1 : 0]; }) };
     var im0 = S.imp && typeof S.imp === "object" ? S.imp : {}, ik = im0.kian && typeof im0.kian === "object" ? im0.kian : {};
     S.imp = { logic: im0.logic && typeof im0.logic === "object" ? im0.logic : null, tanto: im0.tanto && typeof im0.tanto === "object" ? im0.tanto : null, kian: { at: typeof ik.at === "string" ? ik.at : "", files: ik.files && typeof ik.files === "object" && !Array.isArray(ik.files) ? ik.files : {} } };
     var bi0 = S.bimp && typeof S.bimp === "object" ? S.bimp : {}, bd = {};
@@ -2075,6 +2139,7 @@ window.Shape = (function () {
       var x = bi0.days[k]; if (!validDate(k) || !x || typeof x !== "object") return;
       var m = Math.round(+x.m), pp = Math.round(+x.p);
       bd[k] = { m: m >= 1 && m <= 5 ? m : 0, p: pp >= 1 && pp <= 5 ? pp : 0 };
+      var did = x.b ? BodyLog.clean(x.b) : null; if (did) bd[k].b = did;
     });
     S.bimp = { at: typeof bi0.at === "string" ? bi0.at : "", days: bd };
     if (typeof S.gcalId !== "string") S.gcalId = "";
@@ -2220,12 +2285,12 @@ window.Store = (function () {
 })();
 </script>
 <!-- /part:Store -->
-<!-- part:Importer v202612270633 needs:Shape -->
+<!-- part:Importer v202612281421 needs:Shape,KianCount,BodyLog -->
 <script>
 /* Importer: 取り込むファイル(CSV・B の JSON)の読み方と、記録への入れ方。画面も保存も知らない(渡された記録 d を直すだけ)。at は取り込んだ時刻(版の形の文字)。
    日ごとの記録: rows(文字)→行 / guess(見出し)→項目ごとの列(FIELDS の順。無ければ -1) / daily(行, {項目:列}, d)→下見か {err} / putDaily(下見, d)
    ロジックチャートの件数: logic(文字, d, at) / 短答の記録: tanto(文字, "肢別"|"年度別", d)→下見か {err} / putTanto(下見, d, at)
-   起案の記録: kian(名前, 文字, 日付)→1件 / kianSort(件, d)→下見 / putKian(下見, d, at)
+   起案の記録: kian(名前, 文字, 日付)→1件 / kianSort(件, d)→下見 / putKian(下見, d, at)。1件は「起案と回」(KianCount.file)ごとに1通
    過去問の進み: kp(文字, 前の行)→{rows} か {err} / B の記録: bFile(文字)→日の一覧か null / bDays(日の一覧)→{日付:{m,p}} */
 window.Importer = (function () {
   function rows(text) {
@@ -2365,34 +2430,44 @@ window.Importer = (function () {
   function kian(name, text, dflt) {
     var rs = rows(text);
     if (rs.length < 2) return { name: name, skip: "空" };
-    var h = rs[0].map(function (x) { return String(x).trim(); }), ti = -1, si = -1, di = -1;
+    var h = rs[0].map(function (x) { return String(x).trim(); }), ti = -1, si = -1, di = -1, ki = -1;
     h.forEach(function (c, i) {
       if (ti < 0 && /拾った事実/.test(c)) ti = i;
       if (si < 0 && /設問/.test(c)) si = i;
       if (di < 0 && /日付|起案日|作成日|日時/.test(c)) di = i;
+      if (ki < 0 && /^(起案の?)?(回|回数|回目|何回目|起案回)$/.test(c.replace(/\s/g, ""))) ki = i;
     });
-    var n = 0, day = "";
+    var n = 0, day = "", kai = "";
     rs.slice(1).forEach(function (r) {
+      if (ki >= 0 && !kai) kai = String(r[ki] || "").trim();
       var v = ti >= 0 ? r[ti] : r[si >= 0 ? si : 0];
       if (String(v || "").trim()) n++;
       if (di >= 0 && !day) day = date(r[di]);
     });
     if (!n) return { name: name, skip: "記入なし" };
-    return { name: name, rows: n, date: day || dflt, hasDate: !!day };
+    return { name: name, rows: n, date: day || dflt, hasDate: !!day, f: KianCount.file(name, kai) };
   }
   function kianSort(items, d) {
-    var nw = [], had = [], skip = 0;
-    items.forEach(function (x) { if (x.skip) skip++; else if (d.imp.kian.files[x.name]) had.push(x); else nw.push(x); });
+    var nw = [], had = [], skip = 0, seen = {};
+    Object.keys(d.imp.kian.files).forEach(function (k) { seen[KianCount.file(k).key] = 1; });
+    items.forEach(function (x) {
+      if (x.skip) { skip++; return; }
+      if (seen[x.f.key]) had.push(x); else { seen[x.f.key] = 1; nw.push(x); }
+    });
     return { nw: nw, had: had, skip: skip };
   }
   function putKian(pl, d, at) {
     var e = Shape.elByName(d, "起案", "本", "desk", ["時間内", "時間外", "見直し"]);
     pl.nw.forEach(function (x) {
-      /* ファイル名から科目と年度が分かり、このアプリで記録ずみなら、足さない */
-      var m = x.name.match(/^([RH]\d{1,2})_prebar_([a-z]{3})/i), kp = m && Shape.CODE[m[2].toLowerCase()] ? Shape.CODE[m[2].toLowerCase()] + "|" + m[1].toUpperCase() : "", a = { el: e.id, amt: 1, stim: "", src: "kian", key: x.name };
-      if (kp) a.kp = kp;
-      if (!(kp && Object.keys(d.days).some(function (k) { return d.days[k].act.some(function (y) { return y.kp === kp && y.src !== "kian" && +y.amt > 0; }); }))) Shape.day(d, x.date, true).act.push(a);
-      d.imp.kian.files[x.name] = { date: x.date, rows: x.rows };
+      /* ファイル名から科目と年度が分かるとき: このアプリで別の道(起案の進みなど)から記録した通数のうちなら、足さない */
+      var m = x.f.base.match(/^([RH]\d{1,2})_prebar_([a-z]{3})/i), kp = m && Shape.CODE[m[2].toLowerCase()] ? Shape.CODE[m[2].toLowerCase()] + "|" + m[1].toUpperCase() : "", a = { el: e.id, amt: 1, stim: "", src: "kian", key: x.f.key }, done = 0, nth = 1;
+      if (kp) {
+        a.kp = kp;
+        Object.keys(d.days).forEach(function (k) { d.days[k].act.forEach(function (y) { if (y.kp === kp && y.src !== "kian") done += +y.amt || 0; }); });
+        Object.keys(d.imp.kian.files).forEach(function (k) { if (KianCount.file(k).base === x.f.base) nth++; });
+      }
+      if (!(kp && nth <= done)) Shape.day(d, x.date, true).act.push(a);
+      d.imp.kian.files[x.f.key] = { date: x.date, rows: x.rows };
     });
     d.imp.kian.at = at;
   }
@@ -2400,20 +2475,24 @@ window.Importer = (function () {
   /* ----- 過去問の進み ----- */
   function flag(v) { return /^(1|○|〇|済|true|yes)$/i.test(String(v == null ? "" : v).trim()) ? 1 : 0; }
   function kp(text, prev) {
-    var rs = rows(text), ci = { s: -1, y: -1, k: -1, r: -1 };
+    var rs = rows(text), ci = { s: -1, y: -1, k: -1, r: -1, c: -1 };
     if (!rs.length) return { err: "データの行がありません" };
     rs[0].forEach(function (c, i) {
       c = String(c).replace(/\s/g, "");
-      if (ci.s < 0 && /科目/.test(c) && !/コード/.test(c)) ci.s = i; else if (ci.y < 0 && /年度/.test(c)) ci.y = i;
+      if (ci.c < 0 && /通数/.test(c)) ci.c = i; else if (ci.s < 0 && /科目/.test(c) && !/コード/.test(c)) ci.s = i; else if (ci.y < 0 && /年度/.test(c)) ci.y = i;
       else if (ci.r < 0 && /関連論証/.test(c)) ci.r = i; else if (ci.k < 0 && /起案/.test(c)) ci.k = i;
     });
     if (ci.s < 0 || ci.y < 0 || ci.k < 0) return { err: "科目・年度・起案済の列がありません" };
-    var out = {}, n = 0, had = {};
-    (prev || []).forEach(function (r) { had[r[0] + "|" + r[1]] = r[3]; });
+    var out = {}, n = 0, had = {}, cnt = {};
+    (prev || []).forEach(function (r) { had[r[0] + "|" + r[1]] = r[3]; if (r.length > 4) cnt[r[0] + "|" + r[1]] = r[4]; });
     rs.slice(1).forEach(function (r) {
       var sb = String(r[ci.s] || "").replace(/\s/g, ""), y = Shape.year(r[ci.y]);
       if (Shape.SUBJ.indexOf(sb) < 0 || Shape.years(sb).indexOf(y) < 0) return;
-      out[sb + "|" + y] = [sb, y, flag(r[ci.k]), ci.r < 0 ? (had[sb + "|" + y] || 0) : flag(r[ci.r])]; n++;
+      var key = sb + "|" + y, o = [sb, y, flag(r[ci.k]), ci.r < 0 ? (had[key] || 0) : flag(r[ci.r])];
+      /* 起案通数: 列があればその数。列の無い CSV は、前に分かっていた数を残す(起案済のとき) */
+      var c = ci.c >= 0 ? Math.floor(num(r[ci.c])) : (o[2] ? cnt[key] : null);
+      if (c != null) o.push(c);
+      out[key] = o; n++;
     });
     if (!n) return { err: "目標セットの行がありません" };
     return { rows: Object.keys(out).map(function (k) { return out[k]; }) };
@@ -2431,7 +2510,8 @@ window.Importer = (function () {
       if (!x || !Dates.valid(x.date)) return;
       var m = Math.round(+x.mental), pp = Math.round(+x.physical);
       m = m >= 1 && m <= 5 ? m : 0; pp = pp >= 1 && pp <= 5 ? pp : 0;
-      if (m || pp) map[x.date] = { m: m, p: pp };
+      var did = BodyLog.pick(x);
+      if (m || pp || did) { map[x.date] = { m: m, p: pp }; if (did) map[x.date].b = did; }
     });
     return map;
   }
@@ -2439,7 +2519,7 @@ window.Importer = (function () {
 })();
 </script>
 <!-- /part:Importer -->
-<!-- part:ImportCard v202612270633 needs:Ui,Btn,Row,FilePick,Dates,Importer -->
+<!-- part:ImportCard v202612281421 needs:Ui,Btn,Row,FilePick,Dates,Importer,KianCount -->
 <style>
 /* ImportCard の見た目: 列の対応を選ぶ行 */
 .mapr{display:grid;grid-template-columns:90px 1fr;gap:var(--s1);align-items:center;margin-top:var(--s1)}
@@ -2467,11 +2547,11 @@ window.ImportCard = (function () {
       var d = o.data(), g = d.imp.logic, t = d.imp.tanto, k = d.imp.kian, fmt = o.fmt;
       say("imp-lm", g ? o.at(g.at) + " 編集 " + (g.e == null ? "—" : fmt(g.e)) + " 覚えかけ以上 " + (g.m == null ? "—" : fmt(g.m)) + (g.t == null ? "" : " 合計 " + fmt(g.t)) + (g.t2 == null && g.e2 == null && g.m2 == null ? "" : " / 2・3: 編集 " + (g.e2 == null ? "—" : fmt(g.e2)) + " 覚えかけ以上 " + (g.m2 == null ? "—" : fmt(g.m2)) + (g.t2 == null ? "" : " 合計 " + fmt(g.t2))) + (g.d ? " (件数の日 " + Dates.md(g.d) + ")" : "") : "", false);
       var kc = o.kp();
-      say("imp-pm", kc ? o.at(d.kp.at) + " 起案 " + kc.tk + "/" + kc.n + " 関連論証 " + kc.tr + "/" + kc.n : "", false);
+      say("imp-pm", kc ? o.at(d.kp.at) + " 起案 " + KianCount.text(kc.tk, kc.tt) + "(全" + kc.n + "年分) 関連論証 " + kc.tr + "/" + kc.n : "", false);
       var bs = o.b();
       say("imp-bm", bs.src === "live" ? "端末内の B を読んでいます " + bs.n + "日" : bs.src === "file" ? "取り込んだ記録 " + o.at(d.bimp.at) + " " + bs.n + "日" : bs.err ? bs.err : "B の記録がありません", bs.src ? false : true);
       if (!tt) say("imp-tm", t ? o.at(t.at) + " " + t.mode + " " + t.days + "日 " + fmt(t.tot) : "", false);
-      if (!kk) say("imp-km", k.at ? o.at(k.at) + " " + Object.keys(k.files).length + "本" : "", false);
+      if (!kk) say("imp-km", k.at ? o.at(k.at) + " " + Object.keys(k.files).length + "通" : "", false);
     }
     /* 記録に入れたあと: 保存して、画面と取り込みの1行を書き直す */
     function wrote() { o.save(); o.changed(); render(); }
@@ -2488,7 +2568,7 @@ window.ImportCard = (function () {
       var dflt = Dates.valid($("imp-kd").value) ? $("imp-kd").value : o.today();
       var pl = Importer.kianSort(kk.map(function (x) { return Importer.kian(x.name, x.text, dflt); }), o.data());
       kpl = pl; say("imp-km", "", false);
-      $("imp-kp").innerHTML = Ui.card(Row.kv("入れる", pl.nw.length + " 本") + Row.kv("取り込みずみ", pl.had.length + " 本") + Row.kv("記入なし", pl.skip + " 本"), "u-mt8") + (pl.nw.length ? Row.okno("適用", 'data-imp="kok"', "やめる", 'data-imp="kno"') : Ui.btns(Btn.html("閉じる", { kind: "sub", size: "sm", attr: 'data-imp="kno"' })));
+      $("imp-kp").innerHTML = Ui.card(Row.kv("入れる", pl.nw.length + " 通") + Row.kv("取り込みずみ", pl.had.length + " 通") + Row.kv("記入なし", pl.skip + " 通"), "u-mt8") + (pl.nw.length ? Row.okno("適用", 'data-imp="kok"', "やめる", 'data-imp="kno"') : Ui.btns(Btn.html("閉じる", { kind: "sub", size: "sm", attr: 'data-imp="kno"' })));
     }
     /* 日ごとの CSV: どの列が何かを選ぶ欄 */
     function csvMap() {
@@ -2556,7 +2636,7 @@ window.ImportCard = (function () {
       var days = Importer.bFile(fs[0].text);
       if (!days) { say("imp-bm", "B の日ごとの記録のファイルではありません", true); return; }
       var map = Importer.bDays(days);
-      if (!Object.keys(map).length) { say("imp-bm", "精神的・肉体的疲労の記録がありません", true); return; }
+      if (!Object.keys(map).length) { say("imp-bm", "取り込める記録がありません", true); return; }
       o.data().bimp = { at: o.now(), days: map }; wrote();
     });
     FilePick.bind("imp-k", function (fs) { kk = fs.map(function (f) { return { name: f.name.replace(/\.[^.]*$/, ""), text: f.text }; }); kianPre(); });
@@ -2860,13 +2940,15 @@ window.Tally = (function () {
 })();
 </script>
 <!-- /part:Tally -->
-<!-- part:AutoLog v202612270633 needs:(なし) -->
+<!-- part:AutoLog v202612281421 needs:(なし) -->
 <script>
 /* AutoLog: ほかのアプリから届いた数(ロジックチャート・短答の「その日の数」、起案の進みの「済」)を、実績の行にする部品。画面・保存は知らない(渡された日 d を直すだけ)。
    AutoLog.count(d, 元, n, 入れ先) = d.act のうち src が 元 の行を作り直す → 変わったか
      n = その日にその道具で数えた量 / 入れ先 = [{el, want}](予定にある順。want は予定の量。余りは最初の要素へ)
      同じ要素にほかの行(取り込み・予定外・前に手で入れた分)があれば、その分は引く(二重に数えない)。前に数えた量(of)より減らさない
-   AutoLog.drafts(前の行, 今の行, 記録ずみ{"科目|年度":1}) = 今回あたらしく「起案済」になった「科目|年度」の並び(前の行が無い=最初の取り込みは、空) */
+   AutoLog.drafts(前の行, 今の行, 記録ずみ{"科目|年度": 通}) = 今回あたらしく書いた分の「科目|年度」の並び(1通につき1つ。同じ年度の2回目も出る。前の行が無い=最初の取り込みは、空)
+     行 = [科目, 年度, 起案済, 論証, 通数(無いこともある)]。通数の列が初めて届いた回は、前からの2回目以降を「今日書いた」とはしない
+   AutoLog.history(要約) = 要約の中の日ごとの履歴 [{d, heard, judged, edited, solved}…](欄の名前は問わず、日付 d と数を持つ並びを読む。無ければ空) */
 window.AutoLog = (function () {
   function count(d, src, n, targets) {
     if (!targets.length) return false;
@@ -2883,11 +2965,28 @@ window.AutoLog = (function () {
   }
   function drafts(prev, rows, had) {
     if (!prev || !prev.length) return [];
-    var was = {};
-    prev.forEach(function (r) { if (r[2]) was[r[0] + "|" + r[1]] = 1; });
-    return rows.filter(function (r) { var k = r[0] + "|" + r[1]; return r[2] && !was[k] && !had[k]; }).map(function (r) { return r[0] + "|" + r[1]; });
+    var was = {}, counted = prev.some(function (r) { return r.length > 4; }), out = [];
+    prev.forEach(function (r) { was[r[0] + "|" + r[1]] = r.length > 4 ? Math.max(r[4], r[2]) : r[2]; });
+    rows.forEach(function (r) {
+      var k = r[0] + "|" + r[1], now = counted && r.length > 4 ? Math.max(r[4], r[2]) : r[2], n = now - Math.max(was[k] || 0, had[k] || 0);
+      while (n-- > 0) out.push(k);
+    });
+    return out;
   }
-  return { count: count, drafts: drafts };
+  var NUMS = ["heard", "judged", "edited", "solved"];
+  function history(sum) {
+    var out = [];
+    if (!sum || typeof sum !== "object") return out;
+    Object.keys(sum).forEach(function (key) {
+      var a = sum[key]; if (out.length || !Array.isArray(a)) return;
+      a.forEach(function (x) {
+        if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(String(x.d)) || !NUMS.some(function (f) { return x[f] != null; })) return;
+        var o = { d: x.d }; NUMS.forEach(function (f) { o[f] = Math.max(0, +x[f] || 0); }); out.push(o);
+      });
+    });
+    return out;
+  }
+  return { count: count, drafts: drafts, history: history };
 })();
 </script>
 <!-- /part:AutoLog -->
@@ -2995,22 +3094,22 @@ window.KianGoal = { on: function (get, o) {
 } };
 </script>
 <!-- /part:KianGoal -->
-<!-- part:KpBook v202612270633 needs:Shape -->
+<!-- part:KpBook v202612281421 needs:Shape -->
 <script>
 /* KpBook: 過去問の進み(科目×年度の 起案済・関連論証編集済)の控えの出し入れと数え上げ。読み方は Importer。画面と保存は知らない。
-   KpBook.on(get) = {has()=控えがあるか / at()=取り込んだ時刻 / rows()=[[科目, 年度, 起案, 論証]…] / put(時刻, 行) / marks()={"科目|年度": {k, r}} / calc()={subj:[{s, k, r, n}], tk, tr, n}} */
+   KpBook.on(get) = {has()=控えがあるか / at()=取り込んだ時刻 / rows()=[[科目, 年度, 起案, 論証]…] / put(時刻, 行) / marks()={"科目|年度": {k(起案済), r(論証), t(通)}} / calc()={subj:[{s, k, r, t, n}], tk, tr, tt, n}}。通は行の5つ目(起案通数)。無ければ起案済と同じ */
 window.KpBook = { on: function (get) {
   function kp() { return get().kp; }
-  function marks() { var m = {}; kp().rows.forEach(function (r) { m[r[0] + "|" + r[1]] = { k: r[2], r: r[3] }; }); return m; }
+  function marks() { var m = {}; kp().rows.forEach(function (r) { m[r[0] + "|" + r[1]] = { k: r[2], r: r[3], t: r.length > 4 ? Math.max(r[4], r[2]) : r[2] }; }); return m; }
   function calc() {
-    var m = marks(), tk = 0, tr = 0, tn = 0;
+    var m = marks(), tk = 0, tr = 0, tt = 0, tn = 0;
     var subj = Shape.SUBJ.map(function (s) {
-      var ys = Shape.years(s), k = 0, r = 0;
-      ys.forEach(function (y) { var x = m[s + "|" + y]; if (x) { k += x.k; r += x.r; } });
-      tk += k; tr += r; tn += ys.length;
-      return { s: s, k: k, r: r, n: ys.length };
+      var ys = Shape.years(s), k = 0, r = 0, t = 0;
+      ys.forEach(function (y) { var x = m[s + "|" + y]; if (x) { k += x.k; r += x.r; t += x.t; } });
+      tk += k; tr += r; tt += t; tn += ys.length;
+      return { s: s, k: k, r: r, t: t, n: ys.length };
     });
-    return { subj: subj, tk: tk, tr: tr, n: tn };
+    return { subj: subj, tk: tk, tr: tr, tt: tt, n: tn };
   }
   return { has: function () { return kp().rows.length > 0; }, at: function () { return kp().at || ""; }, rows: function () { return kp().rows; }, put: function (at, rows) { get().kp = { at: at, rows: rows }; }, marks: marks, calc: calc };
 } };
@@ -3361,10 +3460,11 @@ window.QuickBar = (function () {
 })();
 </script>
 <!-- /part:QuickBar -->
-<!-- part:DoneCalc v202612272017 needs:SeatCalc -->
+<!-- part:DoneCalc v202612281421 needs:SeatCalc,KianCount -->
 <script>
 /* DoneCalc: 「その日やったこと」と「週ごとのまとめ」の計算だけの部品(画面・保存は知らない)。席の時間は概算のまま、達成の判定には使わない。
-   DoneCalc.day({won:[達成した要件の名前…], part:[一部達成の要件の名前…], rows:[{name, amt, done, ok, unit}…](予定の行), more:[{name, amt, unit}…](予定に無い実績), acts:[{tool("L"|"T"|"K"|""), unit, amt}…], seats:[席の行…], min(分)})
+   DoneCalc.day({won:[達成した要件の名前…], part:[一部達成の要件の名前…], rows:[{name, amt, done, ok, unit}…](予定の行), more:[{name, amt, unit}…](予定に無い実績), acts:[{tool("L"|"T"|"K"|""), unit, amt, kp}…], seats:[席の行…], min(分), body(body_make のその日のやったこと。無ければ null)})
+     day の ky=起案の年分(過去問の年度×科目の種類)・kps=その中身。週は同じ年度を1回だけ数える。body だけの日は any にしない
      = {won, part, items:[{name, val, of(予定の量。届いたか予定外なら 0), unit, ok}…](終えたもの→途中のもの), n:{L 枚, T 問, K 本}, seat:{n, stay, real, star}, min, any(何かあるか)}
    DoneCalc.weeks([[日付, day の結果]…](新しい順)) = [{k(その週の日曜), days:[[日付, 結果]…], won(数), part(数), n:{L, T, K}, seat(概算の分), min}…] */
 window.DoneCalc = (function () {
@@ -3375,13 +3475,15 @@ window.DoneCalc = (function () {
     var items = x.rows.filter(function (r) { return r.ok; }).map(function (r) { return { name: r.name, val: r.done, of: 0, unit: r.unit, ok: true }; })
       .concat(x.more.map(function (r) { return { name: r.name, val: r.amt, of: 0, unit: r.unit, ok: true }; }))
       .concat(x.rows.filter(function (r) { return !r.ok && r.done > 0; }).map(function (r) { return { name: r.name, val: r.done, of: r.amt, unit: r.unit, ok: false }; }));
-    return { won: x.won, part: x.part, items: items, n: n, seat: seat, min: x.min, any: !!(x.won.length || x.part.length || items.length || seat.n || x.min > 0) };
+    var kc = KianCount.of(x.acts.filter(function (a) { return a.tool === "K" && UNIT.K(a.unit); }));
+    return { won: x.won, part: x.part, items: items, n: n, ky: kc.y, kps: kc.kps, body: x.body || null, seat: seat, min: x.min, any: !!(x.won.length || x.part.length || items.length || seat.n || x.min > 0) };
   }
   function weeks(list) {
     var o = [], by = {};
     list.forEach(function (e) {
       var k = SeatCalc.week(e[0]), w = by[k], d = e[1];
-      if (!w) { w = by[k] = { k: k, days: [], won: 0, part: 0, n: { L: 0, T: 0, K: 0 }, seat: 0, min: 0 }; o.push(w); }
+      if (!w) { w = by[k] = { k: k, days: [], won: 0, part: 0, n: { L: 0, T: 0, K: 0 }, ky: 0, kps: {}, body: [], seat: 0, min: 0 }; o.push(w); }
+      d.kps.forEach(function (p) { if (!w.kps[p]) { w.kps[p] = 1; w.ky++; } }); if (d.body) w.body.push(d.body);
       w.days.push(e); w.won += d.won.length; w.part += d.part.length; w.seat += d.seat.real; w.min += d.min;
       ["L", "T", "K"].forEach(function (t) { w.n[t] += d.n[t]; });
     });
@@ -3391,7 +3493,7 @@ window.DoneCalc = (function () {
 })();
 </script>
 <!-- /part:DoneCalc -->
-<!-- part:DoneList v202612272017 needs:Ui,Btn,Dates,ReqNode,Stack -->
+<!-- part:DoneList v202612281421 needs:Ui,Btn,Dates,ReqNode,Stack,KianCount,BodyLog -->
 <style>
 /* DoneList の見た目: 今日やったこと(ホームの短い囲みと、1画面)と、これまで(週の見出し→日ごとの1行) */
 .dnc{display:block;width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s2) var(--s3);margin-bottom:var(--s2);text-align:left}
@@ -3410,7 +3512,7 @@ window.DoneCalc = (function () {
 .hw b{flex:none;font-variant-numeric:tabular-nums}
 .hw .d b{font-weight:500;min-width:5em}
 .hw span{flex:1;min-width:0;font-size:var(--f1);color:var(--sub);line-height:1.5;text-align:right;font-variant-numeric:tabular-nums}
-.hw em,.hw span i{display:inline-block;font-style:normal;white-space:nowrap;margin-left:var(--s1)}
+.hw em,.hw span i{display:inline-block;font-style:normal;margin-left:var(--s1);word-break:keep-all}
 .hw em{color:var(--ok-t);font-weight:700}
 .hw .tg{flex:none;width:0;height:0;border-left:8px solid var(--sub);border-top:6px solid transparent;border-bottom:6px solid transparent;transition:transform .15s ease}
 .hw .tg.on{transform:rotate(90deg)}
@@ -3428,37 +3530,58 @@ window.DoneList = (function () {
   function req(name, st) { return '<span class="i' + (st === "ok" ? " w" : "") + '">' + (st === "ok" ? Btn.icon("check") : ReqNode.mark(st)) + '<span class="nm">' + esc(name) + '</span><span class="am">' + ReqNode.NAME[st] + "</span></span>"; }
   function reqs(x) { return x.won.map(function (n) { return req(n, "ok"); }).concat(x.part.map(function (n) { return req(n, "part"); })); }
   /* 道具ごとの数と席の概算の、短い1行 */
-  function tools(n, seat, o) { return [n.K ? "起案 " + o.fmt(n.K) + "本" : "", n.L ? "論証 " + o.fmt(n.L) + "枚" : "", n.T ? "短答 " + o.fmt(n.T) + "問" : "", seat ? "席 概算" + h1(seat) : ""].filter(Boolean); }
+  function tools(n, ky, seat, o) { return [n.K ? "起案 " + KianCount.text(ky, n.K, o.fmt) : "", n.L ? "論証 " + o.fmt(n.L) + "枚" : "", n.T ? "短答 " + o.fmt(n.T) + "問" : "", seat ? "席 概算" + h1(seat) : ""].filter(Boolean); }
   function card(x, o, attr) {
     var l = reqs(x).concat(x.items.map(function (i) { return item(i, o); })), more = l.length > 3 ? ["ほか" + (l.length - 3) + "件"] : [];
-    var s = more.concat(tools(x.n, x.seat.real, o)); if (!l.length && !s.length) s = [o.hm(x.min)];
+    var s = more.concat(tools(x.n, x.ky, x.seat.real, o)); if (!l.length && !s.length) s = [o.hm(x.min)];
     return Btn.html(l.slice(0, 3).join("") + (s.length ? '<span class="s">' + esc(s.join(" ・ ")) + "</span>" : ""), { kind: "raw", icon: false, cls: "dnc", attr: attr });
   }
   function big(a) { return '<div class="wsum big">' + a.map(function (n) { return "<div><b>" + esc(n[0]) + "</b><span>" + esc(n[1]) + "</span></div>"; }).join("") + "</div>"; }
   function day(x, o, cond) {
-    var l = reqs(x), h = Ui.card(big([[x.won.length, "達成"], [x.part.length, "一部達成"], [h1(x.seat.real), "席(概算)"], [o.fmt(x.n.L) + "枚", "ロジックチャート"], [o.fmt(x.n.T) + "問", "短答"], [o.fmt(x.n.K) + "本", "起案"]]));
+    var l = reqs(x), h = Ui.card(big([[x.won.length, "達成"], [x.part.length, "一部達成"], [h1(x.seat.real), "席(概算)"], [o.fmt(x.n.L) + "枚", "ロジックチャート"], [o.fmt(x.n.T) + "問", "短答"], [o.fmt(x.n.K) + "通", x.ky ? "起案 " + x.ky + "年分" : "起案"]]));
     if (l.length) h += "<h2>要件</h2>" + '<div class="dnc">' + l.join("") + "</div>";
     h += "<h2>やったこと</h2>" + (x.items.length ? '<div class="dnc">' + x.items.map(function (i) { return item(i, o); }).join("") + "</div>" : Ui.card(Ui.empty("まだなし")));
+    if (x.body) h += "<h2>ボディメイク</h2>" + '<div class="dnc"><span class="i"><span class="nm">' + esc(BodyLog.line(x.body)) + "</span></span></div>";
     if (x.seat.n || cond.length) h += "<h2>席と状態</h2>" + '<div class="dnc">' + (x.seat.n ? '<span class="i"><span class="nm">席 ' + x.seat.n + '回</span><span class="am">概算 ' + h1(x.seat.real) + " ・ 滞在 " + h1(x.seat.stay) + "</span></span>" : "") +
       cond.map(function (c) { return '<span class="i"><span class="nm">' + c.t + '</span><span class="am">疲労 ' + (c.f || "–") + " ・ モチベ " + (c.m || "–") + "</span></span>"; }).join("") + "</div>";
     return h;
   }
-  function line(won, part, n, seat, min, o) {
-    var a = tools(n, seat, o); if (!a.length && min > 0) a = [o.hm(min)];
+  function line(won, part, n, ky, seat, min, body, o) {
+    var a = tools(n, ky, seat, o); if (!a.length && min > 0) a = [o.hm(min)];
+    if (body) a = a.concat(body);
     return (won ? ["<em>達成 " + won + "</em>"] : []).concat((part ? ["一部達成 " + part] : []).concat(a).map(function (t) { return "<i>" + esc(t) + "</i>"; })).join(" ");
   }
   function weeks(ws, o, x) {
     if (!ws.length) return Ui.card(Ui.empty("記録なし"));
     return ws.slice(0, x.max).map(function (w) {
       var on = x.open(w.k);
-      return '<div class="hw">' + Btn.html('<i class="tg' + (on ? " on" : "") + '"></i><b>' + Dates.md(w.k) + "〜" + Dates.md(Dates.shift(w.k, 6)) + "</b><span>" + line(w.won, w.part, w.n, w.seat, w.min, o) + "</span>", { kind: "raw", icon: false, attr: 'data-hw="' + w.k + '" aria-expanded="' + on + '"' }) +
-        (on ? w.days.map(function (d) { return Btn.html("<b>" + Dates.md(d[0]) + "(" + o.wd[Dates.wd(d[0])] + ")</b><span>" + line(d[1].won.length, d[1].part.length, d[1].n, d[1].seat.real, d[1].min, o) + "</span>", { kind: "raw", icon: false, cls: "d", attr: 'data-dl="' + d[0] + '"' }); }).join("") : "") + "</div>";
+      return '<div class="hw">' + Btn.html('<i class="tg' + (on ? " on" : "") + '"></i><b>' + Dates.md(w.k) + "〜" + Dates.md(Dates.shift(w.k, 6)) + "</b><span>" + line(w.won, w.part, w.n, w.ky, w.seat, w.min, BodyLog.total(w.body, true), o) + "</span>", { kind: "raw", icon: false, attr: 'data-hw="' + w.k + '" aria-expanded="' + on + '"' }) +
+        (on ? w.days.map(function (d) { return Btn.html("<b>" + Dates.md(d[0]) + "(" + o.wd[Dates.wd(d[0])] + ")</b><span>" + line(d[1].won.length, d[1].part.length, d[1].n, d[1].ky, d[1].seat.real, d[1].min, d[1].body ? BodyLog.short(d[1].body) : "", o) + "</span>", { kind: "raw", icon: false, cls: "d", attr: 'data-dl="' + d[0] + '"' }); }).join("") : "") + "</div>";
     }).join("") + (ws.length > x.max ? Btn.html("前の週", { kind: "sub", size: "sm", wide: true, icon: "down", attr: 'data-hw="more"' }) : "");
   }
   return { card: card, day: day, weeks: weeks };
 })();
 </script>
 <!-- /part:DoneList -->
+<!-- part:ToolTable v202612281421 needs:Ui -->
+<style>
+/* ToolTable の見た目: 道具の名前・直近の2期間の3列 */
+.tt{display:grid;grid-template-columns:auto 1fr 1fr;gap:0 var(--s2);align-items:start}
+.tt>*{padding:var(--s1) 0;border-top:1px solid var(--line);min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.tt>*:nth-child(-n+3){border-top:0;padding-top:0}
+.tt .h{font-size:var(--f1);color:var(--sub);text-align:right}
+.tt>span{text-align:right;line-height:1.6;font-size:var(--f1);word-break:keep-all}
+.tt>b{font-size:var(--f1);line-height:1.9}
+</style>
+<script>
+/* ToolTable.html([{name(道具), a(左の列の文), b(右の列の文)}…], [左の見出し, 右の見出し]) = 道具ごとに、2つの期間の「やったこと」を並べる表。文の中の「 ・ 」は行に分ける。空は「–」 */
+window.ToolTable = { html: function (rows, head) {
+  function cell(t) { return "<span>" + (t ? String(t).split(" ・ ").map(Ui.esc).join("<br>") : "–") + "</span>"; }
+  return '<div class="tt"><span></span><span class="h">' + Ui.esc(head[0]) + '</span><span class="h">' + Ui.esc(head[1]) + "</span>" +
+    rows.map(function (r) { return "<b>" + Ui.esc(r.name) + "</b>" + cell(r.a) + cell(r.b); }).join("") + "</div>";
+} };
+</script>
+<!-- /part:ToolTable -->
 <!-- part:ReqBook v202612271432 needs:Dates,ReqTree -->
 <script>
 /* ReqBook: 最終目標と要件(tg)・一部達成の印(pt)の出し入れ。達成の印は WonBook に控える。画面は知らない。保存(saveNow)と描き直しは呼ぶ側。
@@ -3566,7 +3689,7 @@ window.WonBook = { on: function (get) {
 <!-- /part:WonBook -->
 <script>
 (function () {
-  var VER = "202612272017";
+  var VER = "202612281421";
   var S = null;
   var UNITS = Shape.UNITS, KP_SUBJ = Shape.SUBJ, kpYears = Shape.years, kpYear = Shape.year;
   var CATS = [["", "未設定"], ["desk", "デスク"], ["active", "アクティブ"]];
@@ -3705,9 +3828,31 @@ window.WonBook = { on: function (get) {
     $("fx-hist").innerHTML = h || Ui.empty("チェックなし");
   }
 
+  /* 4つの道具の、直近7日・30日の「やったこと」(取り込んだ分と自動で入った分。無い道具は出さない) */
+  function toolSums(days) {
+    var to = dstr(new Date()), from = shiftDay(to, -(days - 1)), by = { L: {}, E: {}, T: {} }, ks = [], bm = bSrc().map, body = [];
+    LOG.each(function (d, date) {
+      if (date < from || date > to) return;
+      d.act.forEach(function (a) {
+        var tool = Task.toolOf(a.el), n = +a.amt || 0; if (!tool || n <= 0) return;
+        if (tool === "K") { ks.push(a); return; }
+        if (tool === "L" && /編集/.test(elName(a.el))) tool = "E";
+        var u = elUnit(a.el); by[tool][u] = (by[tool][u] || 0) + n;
+      });
+    });
+    Object.keys(bm).forEach(function (date) { if (date >= from && date <= to && bm[date].b) body.push(bm[date].b); });
+    function units(o, label) { return Object.keys(o).map(function (u) { return label + fmt(o[u]) + u; }); }
+    var kc = KianCount.of(ks);
+    return { "起案": kc.n ? KianCount.text(kc.y, kc.n, fmt).replace("・", " ・ ") : "", "ロジックチャート": units(by.L, "演習 ").concat(units(by.E, "編集 ")).join(" ・ "), "短答": units(by.T, "").join(" ・ "), "ボディメイク": BodyLog.total(body) };
+  }
+  function renderTools() {
+    var a = toolSums(7), b = toolSums(30), box = $("an-tools");
+    var rows = Object.keys(b).filter(function (k) { return a[k] || b[k]; }).map(function (k) { return { name: k, a: a[k], b: b[k] }; });
+    box.innerHTML = rows.length ? ToolTable.html(rows, ["直近7日", "30日"]) : ""; Ui.show(box, !!rows.length);
+  }
   function renderAnal() {
     Ui.show($("an-week"), anWeek); Ui.show($("an-more"), !anWeek);
-    Seg.set("analseg", "tab", "anal" + (anWeek ? 0 : anDays)); renderLsum(); renderTsum();
+    Seg.set("analseg", "tab", "anal" + (anWeek ? 0 : anDays)); renderTools(); renderLsum(); renderTsum();
     if (anWeek) { renderWeekly(); return; }
     var t = dstr(new Date()), from = shiftDay(t, -(anDays - 1));
     var h = Prog.row({ kind: "at h", cells: ["<span>要素</span>", "<span>予定</span>", "<span>実績</span>", "<span>最後から</span>"] });
@@ -3985,10 +4130,13 @@ window.WonBook = { on: function (get) {
 
   /* 起案の進捗: 目標(今週・今月・期限つき)に対して 終えた・あと・達成率 */
   function kEl() { var id = KG.cfg().el, e = id ? elById(id) : null; return e || ELS.find("起案"); }
+  /* 期間の起案: 年分(過去問の年度×科目の種類)と通 */
+  function kianActs(el, from, to) { var a = []; LOG.each(function (d, k) { if (k >= from && k <= to) d.act.forEach(function (x) { if (x.el === el) a.push(x); }); }); return a; }
+  function kianCount(el, from, to) { return KianCount.of(kianActs(el, from, to)); }
   function kianHtml(date) {
     var e = kEl(); if (!e) return "";
     var k = KG.cfg(), g = KG.target(e.id); if (!g || (k.mode === "due" && !k.due)) return "";
-    var r = KG.range(date), a = actIn(e.id, r[0], r[1]), left = Math.max(0, g - a), rate = Math.round(a / g * 100), imp = TALLY.imported(r[0], r[1], "kian")[e.id] || 0, t = dstr(new Date()), sub = [md(r[0]) + "〜" + md(r[1])];
+    var r = KG.range(date), a = actIn(e.id, r[0], r[1]), left = Math.max(0, g - a), rate = Math.round(a / g * 100), imp = TALLY.imported(r[0], r[1], "kian")[e.id] || 0, t = dstr(new Date()), kc = kianCount(e.id, r[0], r[1]), sub = (kc.y ? [KianCount.text(kc.y, a, fmt)] : []).concat(md(r[0]) + "〜" + md(r[1]));
     if (imp > 0) sub.push("うち取り込み " + fmt(imp) + e.unit);
     if (t > r[1]) sub.push("期間は終わっています");
     else if (t >= r[0] && left > 0) { var dl = between(t, r[1]); sub.push("残り " + dl + "日(1日 " + fmt(left / (dl + 1)) + e.unit + ")"); }
@@ -4254,7 +4402,11 @@ window.WonBook = { on: function (get) {
   };
 
   /* ===== 実績は、ほかのアプリから届いた数で作る(部品 AutoLog)。ロジックチャート・短答の要約の「その日の数」と、起案の進みの「済」。手で入れる所はない ===== */
-  var AUTO_FROM = { lsum: "ロジックチャート", tsum: "短答", kpcsv: "起案の進み", tanto: "短答の取り込み", kian: "起案の取り込み" };
+  function editEl() {
+    var e = ELS.list().filter(function (x) { return x.unit === "枚" && /編集/.test(x.name) && /ロジックチャート|論証/.test(x.name); })[0];
+    return e || ELS.ensure("ロジックチャート編集", "枚", "desk", ["新規", "見直し"]);
+  }
+  var AUTO_FROM = { ledit: "ロジックチャート", lsum: "ロジックチャート", tsum: "短答", kpcsv: "起案の進み", tanto: "短答の取り込み", kian: "起案の取り込み" };
   function autoRecord() {
     var changed = false, today = dstr(new Date());
     /* 入れ先: その日の予定にある、同じ道具の要素(予定の順)。無ければ道具の受け皿の要素 */
@@ -4265,15 +4417,30 @@ window.WonBook = { on: function (get) {
       to.push({ el: (to[0] || {}).el || Task.elOf(tool, true).id, want: 0 });
       if (AutoLog.count(day(true, date), src, n, to)) changed = true;
     }
-    var l = lsum(), t = tsum();
-    if (l && l["今日"]) { var x = l["今日"], rated = ["自信あり", "覚えかけ", "うろ覚え", "苦手"].reduce(function (s, k) { return s + (+x[k] || 0); }, 0); put("L", "lsum", String(l["日付"] || ""), Math.max(rated, +x["聞いた"] || 0), "枚"); }
-    if (t && t.today) { var at = upd(t); put("T", "tsum", at.slice(0, 4) + "-" + at.slice(4, 6) + "-" + at.slice(6, 8), +t.today.solved || 0, "問"); }
+    /* ロジックチャートの編集の数は、名前に「編集」がある要素へ */
+    function putEdit(date, n) {
+      if (!validDate(date) || date > today || !(n > 0)) return;
+      var d = LOG.at(date), to = [];
+      (d ? d.plan : []).forEach(function (p) { if (Task.toolOf(p.el) === "L" && elUnit(p.el) === "枚" && /編集/.test(elName(p.el))) to.push({ el: p.el, want: +p.amt || 0 }); });
+      to.push({ el: (to[0] || {}).el || editEl().id, want: 0 });
+      if (AutoLog.count(day(true, date), "ledit", n, to)) changed = true;
+    }
+    /* 要約の「日ごとの履歴」があれば、開かなかった日の分も日ごとに入れる(同じ日は大きい方) */
+    function more(o, d, n) { if (n > (o[d] || 0)) o[d] = n; }
+    var l = lsum(), t = tsum(), ln = {}, le = {}, tn = {};
+    AutoLog.history(l).forEach(function (x) { more(ln, x.d, Math.max(x.judged, x.heard)); more(le, x.d, x.edited); });
+    AutoLog.history(t).forEach(function (x) { more(tn, x.d, x.solved); });
+    if (l && l["今日"]) { var x = l["今日"], rated = ["自信あり", "覚えかけ", "うろ覚え", "苦手"].reduce(function (s, k) { return s + (+x[k] || 0); }, 0); more(ln, String(l["日付"] || ""), Math.max(rated, +x["聞いた"] || 0)); }
+    if (t && t.today) { var at = upd(t); more(tn, at.slice(0, 4) + "-" + at.slice(4, 6) + "-" + at.slice(6, 8), +t.today.solved || 0); }
+    Object.keys(ln).sort().forEach(function (d) { put("L", "lsum", d, ln[d], "枚"); });
+    Object.keys(le).sort().forEach(function (d) { putEdit(d, le[d]); });
+    Object.keys(tn).sort().forEach(function (d) { put("T", "tsum", d, tn[d], "問"); });
     if (changed) { Rev++; saveQuiet(); }
   }
   /* 起案の進みに、あたらしく「済」が付いた年度を実績にする(深夜に作られた分は前の日) */
   function draftsIn(prev, rows, at) {
     var had = {};
-    LOG.each(function (d) { d.act.forEach(function (a) { if (a.kp && +a.amt > 0) had[a.kp] = 1; }); });
+    LOG.each(function (d) { d.act.forEach(function (a) { if (a.kp && +a.amt > 0) had[a.kp] = (had[a.kp] || 0) + +a.amt; }); });
     var nw = AutoLog.drafts(prev, rows, had); if (!nw.length || !/^\d{12}/.test(at)) return;
     var e = Task.elOf("K", true), date = dstr(new Date(+at.slice(0, 4), +at.slice(4, 6) - 1, +at.slice(6, 8), +at.slice(8, 10) - 5));
     nw.forEach(function (k) { day(true, date).act.push({ el: e.id, amt: 1, stim: "", kp: k, src: "kpcsv" }); });
@@ -4297,9 +4464,12 @@ window.WonBook = { on: function (get) {
       var kept = KPB.marks(); Object.keys(kept).forEach(function (k) { m[k] = kept[k]; });
       /* ロジックチャートの要約の年度別。取り込んだ表より新しければそちら、古ければ表に無い年度だけ */
       var o = lsum(), g = o && o["過去問の進み"], ys = g && Array.isArray(g["年度別"]) ? g["年度別"] : [], nw = ys.length > 0 && lsumHasKian();
-      ys.forEach(function (x) { if (!x) return; var s = fullSubj(x["科目"]), y = kpYear(x["年度"]), k = s + "|" + y; if (KP_SUBJ.indexOf(s) >= 0 && kpYears(s).indexOf(y) >= 0 && (nw || !m[k])) m[k] = { k: +x["起案"] ? 1 : 0, r: +x["論証"] ? 1 : 0 }; });
+      ys.forEach(function (x) { if (!x) return; var s = fullSubj(x["科目"]), y = kpYear(x["年度"]), k = s + "|" + y; if (KP_SUBJ.indexOf(s) >= 0 && kpYears(s).indexOf(y) >= 0 && (nw || !m[k])) m[k] = { k: +x["起案"] ? 1 : 0, r: +x["論証"] ? 1 : 0, t: Math.max(+x["起案通数"] || 0, +x["起案"] ? 1 : 0, m[k] ? m[k].t || 0 : 0) }; });
       Object.keys(lk).forEach(function (k) { (m[k] || (m[k] = { k: 0, r: 0 })).k = lk[k]; });
-      LOG.each(function (d) { d.act.forEach(function (a) { if (a.kp && +a.amt > 0) (m[a.kp] || (m[a.kp] = { k: 0, r: 0 })).k = 1; }); });
+      var acted = {};
+      LOG.each(function (d) { d.act.forEach(function (a) { if (a.kp && +a.amt > 0) { (m[a.kp] || (m[a.kp] = { k: 0, r: 0 })).k = 1; acted[a.kp] = (acted[a.kp] || 0) + +a.amt; } }); });
+      /* 通: 取り込んだ通数と、このアプリの記録の本数の多い方。起案済なら1通以上 */
+      Object.keys(m).forEach(function (k) { var c = m[k]; m[k] = { k: c.k, r: c.r, t: Math.max(c.t || 0, acted[k] || 0, c.k) }; });
       return m;
     },
     /* 科目ごとの数。印の数と、道具から来た合計の多い方 */
@@ -4307,9 +4477,9 @@ window.WonBook = { on: function (get) {
       var m = Past.marks(), d = kpData(), by = {};
       if (d) d.subj.forEach(function (x) { by[x.s] = x; });
       return KP_SUBJ.map(function (s) {
-        var ys = kpYears(s), k = 0, r = 0, x = by[s] || { k: 0, r: 0 };
-        ys.forEach(function (y) { var c = m[s + "|" + y]; if (c) { k += c.k; r += c.r; } });
-        return { s: s, n: ys.length, k: Math.max(k, x.k), r: Math.max(r, x.r), seen: k, ys: ys, m: m };
+        var ys = kpYears(s), k = 0, r = 0, t = 0, x = by[s] || { k: 0, r: 0 };
+        ys.forEach(function (y) { var c = m[s + "|" + y]; if (c) { k += c.k; r += c.r; t += c.t; } });
+        return { s: s, n: ys.length, k: Math.max(k, x.k), r: Math.max(r, x.r), t: Math.max(t, x.t || 0, k, x.k), seen: k, ys: ys, m: m };
       });
     },
     /* 次に起案する年度: 一番進んでいない科目の、まだの中で新しい年度(水町は後)。どの年度が済んだか分からない科目は、科目だけ */
@@ -4345,14 +4515,14 @@ window.WonBook = { on: function (get) {
     showTab("pf"); $("pfmore").innerHTML = "";
   }
   function renderPast() {
-    var cs = Past.counts(), t = dstr(new Date()), d = LOG.at(t), pl = {}, K = 0, R = 0, N = 0;
+    var cs = Past.counts(), t = dstr(new Date()), d = LOG.at(t), pl = {}, K = 0, R = 0, N = 0, T = 0;
     if (d) d.plan.forEach(function (p) { if (p.kp) pl[p.kp] = 1; });
     if (!ygSel) ygSel = Past.next(1, [])[0] || "";
-    cs.forEach(function (c) { K += c.k; R += c.r; N += c.n; });
+    cs.forEach(function (c) { K += c.k; R += c.r; N += c.n; T += c.t; });
     var hk = kianHtml(t); $("kiancard").innerHTML = hk; Ui.show($("kiancard"), !!hk);
-    $("pastcard").innerHTML = '<div class="wsum big"><div><b>' + K + '</b><span>起案 /' + N + '</span></div><div><b>' + R + '</b><span>論証 /' + N + '</span></div><div><b>' + Math.round(K / N * 100) + '%</b><span>達成率</span></div></div>' + Prog.bar(K / N * 100, { mt: 1, tone: "ok" }) +
+    $("pastcard").innerHTML = '<div class="wsum big"><div><b>' + K + '年分</b><span>起案 /' + N + '</span></div><div><b>' + T + '通</b><span>起案</span></div><div><b>' + R + '</b><span>論証 /' + N + '</span></div></div>' + Prog.bar(K / N * 100, { mt: 1, tone: "ok" }) + Ui.note(Math.round(K / N * 100) + "%", 6) +
       YearGrid.html(cs.map(function (c) {
-        return { name: Past.SHORT[c.s] || c.s, sub: c.k + "/" + c.n, cells: c.ys.map(function (y) { var k = c.s + "|" + y, m = c.m[k] || { k: 0, r: 0 }; return { key: k, label: y.replace("水町", "水"), title: c.s + " " + y, k: m.k, r: m.r, plan: pl[k], on: k === ygSel }; }) };
+        return { name: Past.SHORT[c.s] || c.s, sub: c.k + "/" + c.n, sub2: c.t ? c.t + "通" : "", cells: c.ys.map(function (y) { var k = c.s + "|" + y, m = c.m[k] || { k: 0, r: 0 }; return { key: k, label: y.replace("水町", "水"), title: c.s + " " + y, k: m.k, r: m.r, plan: pl[k], on: k === ygSel }; }) };
       }));
     var sj = ygSel.split("|")[0];
     $("bulkbox").innerHTML = sj ? Btn.html(esc(sj) + " をまとめて回す", { kind: "sub", wide: true, icon: "cal", attr: 'data-bulk="' + esc(sj) + '"' }) : "";
@@ -4905,7 +5075,10 @@ window.WonBook = { on: function (get) {
     var dn = doneOn(h.t); Ui.show($("donesec"), dn.any); $("daydone").innerHTML = dn.any ? DoneList.card(dn, DONE, 'data-tab="today"') : "";
     var st = TALLY.history(h.t, dayMin);
     $("stack").innerHTML = Stack.html({ attr: 'data-tab="hist"', nums: [[st.days + "日", "勉強した日"], [st.min < 600 ? hm(st.min) : Math.round(st.min / 60) + "時間", "時間"], [st.run + "日", "続けて"]],
-      tot: ELS.list().filter(function (e) { return st.tot[e.id] > 0; }).map(function (e) { return e.name + " " + fmt(st.tot[e.id]) + e.unit; }) });
+      tot: ELS.list().filter(function (e) { return st.tot[e.id] > 0; }).map(function (e) {
+        if (Task.toolOf(e.id) !== "K" || e.unit === "分") return e.name + " " + fmt(st.tot[e.id]) + e.unit;
+        return e.name + " " + KianCount.text(kianCount(e.id, "", h.t).y, st.tot[e.id], fmt);
+      }) });
     lateSeat();
   }
 
@@ -4921,15 +5094,17 @@ window.WonBook = { on: function (get) {
     });
   }
   function doneOn(date) {
-    var d = LOG.at(date), rows = Task.planRows(d), m = reqMarks()[date] || { won: [], part: [] };
+    var bx = date <= dstr(new Date()) ? bSrc().map[date] : null, d = LOG.at(date), rows = Task.planRows(d), m = reqMarks()[date] || { won: [], part: [] };
     return DoneCalc.day({ won: m.won, part: m.part, rows: rows.map(function (r) { return { name: Task.name(r), amt: r.amt, done: r.done, ok: r.ok, unit: Task.unit(r) }; }), more: rows.more.map(function (a) { return { name: Task.name(a), amt: a.left, unit: elUnit(a.el) }; }),
-      acts: d ? d.act.map(function (a) { return { tool: Task.toolOf(a.el), unit: elUnit(a.el), amt: a.amt }; }) : [], seats: SEAT.onDay(date), min: d ? dayMin(d) : 0 });
+      acts: d ? d.act.map(function (a) { return { tool: Task.toolOf(a.el), unit: elUnit(a.el), amt: a.amt, kp: a.kp || "" }; }) : [], seats: SEAT.onDay(date), min: d ? dayMin(d) : 0, body: (bx && bx.b) || null });
   }
   function renderToday() { var t = dstr(new Date()); $("todaybox").innerHTML = DoneList.day(doneOn(t), DONE, COND.onDay(t)); }
+  var histB = null;   /* これまでを作ったときの body_make の記録(変わったら作り直す) */
   function renderHist() {
+    var bm = bSrc(); if (histB !== bm) { histB = bm; delete memos.hist; }
     var t = dstr(new Date()), ws = memo("hist", function () {
-      var ds = {}; LOG.past(t).concat(Object.keys(reqMarks())).forEach(function (k) { if (k <= t) ds[k] = 1; });
-      return DoneCalc.weeks(Object.keys(ds).sort().reverse().map(function (k) { return [k, doneOn(k)]; }).filter(function (e) { return e[1].any; }));
+      var ds = {}; LOG.past(t).concat(Object.keys(reqMarks()), Object.keys(bm.map).filter(function (k) { return bm.map[k].b; })).forEach(function (k) { if (k <= t) ds[k] = 1; });
+      return DoneCalc.weeks(Object.keys(ds).sort().reverse().map(function (k) { return [k, doneOn(k)]; }).filter(function (e) { return e[1].any || e[1].body; }));
     });
     $("histbox").innerHTML = DoneList.weeks(ws, DONE, { max: histMax, open: function (k) { return k in histOpen ? histOpen[k] : k === weekDates(t)[0]; } });
   }
@@ -5323,7 +5498,8 @@ window.WonBook = { on: function (get) {
   FL = FlowUI.mount($("flowbox"), { get: SLOT.flows, set: SLOT.setFlows, save: saveNow });
   rec.start();
   $("gcal-on").checked = Store.read(GR_KEY) === "1"; $("gcal-wr").checked = Store.read(GW_KEY) === "1";
-  window.addEventListener("storage", function (e) { if (e.key === LS_KEY || e.key === TS_KEY) { Src.keep(); autoRecord(); if (LIVE[tab]) render(true); } });
+  window.addEventListener("storage", function (e) { if (e.key === B_KEY && LIVE[tab]) render(true);
+    if (e.key === LS_KEY || e.key === TS_KEY) { Src.keep(); autoRecord(); if (LIVE[tab]) render(true); } });
   GAuth.preload();
   Src.keep(); Sched.fill(); autoRecord();
   showTab("home");
