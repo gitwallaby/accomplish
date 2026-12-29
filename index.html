@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202612281519</title>
+<title>accomplish 版 202612300327</title>
 <style>
 /* 大きさと色はここだけで決める(部品と画面には直接書かない)。
    文字3段 --f1 小・--f2 本文・--f3 大 / 余白3段 --s1・--s2・--s3 / 角の丸み --r1 押すもの・--r2 囲み(--r0 は細い棒と小さな印)
@@ -252,6 +252,8 @@ window.Theme = (function () {
 <section class="view" id="view-anal">
   <div class="seg u-mb10" id="analseg"></div>
   <div class="card u-hide" id="an-tools"></div>
+  <div class="card u-hide" id="tsumcard"></div>
+  <div class="card u-hide" id="lsumcard"></div>
   <div id="an-week"></div>
   <div id="an-more">
     <h2>目標</h2>
@@ -268,8 +270,6 @@ window.Theme = (function () {
     <h2>段階</h2>
     <div class="card" id="stagecard"></div>
   </div>
-  <div class="card u-hide" id="lsumcard"></div>
-  <div class="card u-hide" id="tsumcard"></div>
   <label class="ck"><input type="checkbox" id="aifirst">最初の1手の文章を入れる</label>
   <div class="msg" id="aimsg"></div>
   <textarea id="aitxt" class="u-hide" readonly aria-label="AI に渡す文"></textarea>
@@ -922,12 +922,15 @@ window.Dock = (function () {
 })();
 </script>
 <!-- /part:Dock -->
-<!-- part:SumCard v202612251819 needs:Ui,Btn -->
+<!-- part:SumCard v202612300327 needs:Ui,Btn -->
 <style>
 /* SumCard の見た目: 見出し+大きな数+「名前・棒・数」の行。数の欄が1つの表は .one */
 .sum-head{font-size:var(--f3);font-weight:700;padding:var(--s1) 0 var(--s2)}
 .ls{display:grid;grid-template-columns:7em 1fr 3.4em 3.4em;gap:var(--s1);align-items:center;font-size:var(--f1);padding:var(--s1) 0}
 .ls.one{grid-template-columns:7em 1fr 6.2em}
+.ls.wide{grid-template-columns:6em 1fr 6em 2.8em}
+.sum-sub{display:flex;flex-wrap:wrap;gap:0 var(--s2);font-size:var(--f1);padding-bottom:var(--s2);font-variant-numeric:tabular-nums}
+.sum-sub span{white-space:nowrap}
 .ls.h{color:var(--sub);padding-bottom:0}
 .ls span:nth-child(n+3){text-align:right}
 .sbar{display:flex;height:8px;border-radius:var(--r0);background:var(--line);overflow:hidden}
@@ -938,21 +941,22 @@ window.Dock = (function () {
 <script>
 /* SumCard: 勉強状況の囲みの部品。
    SumCard.put(置き場の要素, データ) … データが null なら囲みごと隠す
-   データ = {title, at(右上の日時), head(大きな1行), cols:[列の見出し…], rows:[{label, strong, parts:[[割合(%), 色の変数名]…], cells:[数の文字…]}], counts:[{color, text}], fold:{open, attr}(あれば、たたんだとき太字の行だけ出す)}
+   データ = {title, at(右上の日時), head(大きな1行), sub:[たたんでいても出す短い文…](無くてもよい), wide(数の欄が長いとき), cols:[列の見出し…], rows:[{label, strong, parts:[[割合(%), 色の変数名]…], cells:[数の文字…]}], counts:[{color, text}], fold:{open, attr}(あれば、たたんだとき太字の行だけ出す)}
    cells が1つなら「名前・棒・数」、2つなら「名前・棒・数・数」 */
 window.SumCard = (function () {
-  function row(r) {
+  function row(r, wide) {
     var bar = (r.parts || []).map(function (p) { return p[0] > 0 ? '<i style="width:' + (+p[0]).toFixed(2) + "%;background:var(" + p[1] + ')"></i>' : ""; }).join("");
     var label = Ui.esc(r.label);
-    return '<div class="ls' + (r.cells.length === 1 ? " one" : "") + '">' + (r.strong ? "<b>" + label + "</b>" : "<span>" + label + "</span>") +
+    return '<div class="ls' + (r.cells.length === 1 ? " one" : "") + (wide ? " wide" : "") + '">' + (r.strong ? "<b>" + label + "</b>" : "<span>" + label + "</span>") +
       '<div class="sbar">' + bar + "</div>" + r.cells.map(function (c) { return "<span>" + Ui.esc(c) + "</span>"; }).join("") + "</div>";
   }
   function html(o) {
     var one = o.rows.length && o.rows[0].cells.length === 1;
     var rows = o.fold && !o.fold.open ? o.rows.filter(function (r) { return r.strong; }) : o.rows, full = rows === o.rows;
     return Ui.row(Ui.esc(o.title), Ui.sub(Ui.esc(o.at || "")) + (o.fold ? Btn.html(full ? "たたむ" : "ひらく", { kind: "sub", size: "sm", icon: full ? "up" : "down", attr: o.fold.attr }) : "")) + '<div class="sum-head">' + Ui.esc(o.head) + "</div>" +
-      (o.cols && full ? '<div class="ls h' + (one ? " one" : "") + '">' + o.cols.map(function (c) { return "<span>" + Ui.esc(c) + "</span>"; }).join("") + "</div>" : "") +
-      rows.map(row).join("") +
+      (o.sub && o.sub.length ? '<div class="sum-sub">' + o.sub.map(function (t) { return "<span>" + Ui.esc(t) + "</span>"; }).join("") + "</div>" : "") +
+      (o.cols && full ? '<div class="ls h' + (one ? " one" : "") + (o.wide ? " wide" : "") + '">' + o.cols.map(function (c) { return "<span>" + Ui.esc(c) + "</span>"; }).join("") + "</div>" : "") +
+      rows.map(function (r) { return row(r, o.wide); }).join("") +
       (o.counts && full ? '<div class="sum-counts">' + o.counts.map(function (c) { return '<span><i style="background:var(' + c.color + ')"></i>' + Ui.esc(c.text) + "</span>"; }).join("") + "</div>" : "");
   }
   function put(el, o) { el.innerHTML = o ? html(o) : ""; Ui.show(el, !!o); }
@@ -2829,6 +2833,39 @@ window.SeatBook = (function () {
 })();
 </script>
 <!-- /part:SeatBook -->
+<!-- part:SeatBridge v202612300327 needs:(なし) -->
+<script>
+/* SeatBridge: ホーム画面のウィジェット『着席』(アプリ版だけ)と、アプリの記録をつなぐ部品。画面と保存の中身は知らない。
+   ウィジェットはアプリが閉じていても押せるので、押した時刻は端末の置き場(アプリの部品 AcSeat)にいったん置き、アプリを開いたときにここで記録へ入れる。記録に保存できるまで置き場から消さない。
+   SeatBridge.on(端末の部品(無ければ何もしない), {at()=いま座っている時刻("" なら座っていない), now()=いまの時刻, enter(時)=着席を入れて保存 → 保存できたら true})
+     = {pull()=ウィジェットで押した着席を記録へ入れる → Promise<入れた時刻か "">, report()=着席の状態をウィジェットに知らせる(変わったときだけ)} */
+window.SeatBridge = (function () {
+  function time(t) { return /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(t || ""); }
+  function on(p, o) {
+    var sent = null, busy = null;
+    function report() {
+      if (!p) return;
+      var at = o.at() || ""; if (at === sent) return;
+      sent = at; p.state({ at: at }).catch(function () { sent = null; });
+    }
+    function take(r) {
+      var at = (r && r.at) || "", put = "";
+      if (!at) return "";
+      if (time(at) && !o.at()) { put = at > o.now() ? o.now() : at; if (!o.enter(put)) return ""; }
+      return p.ack({ at: at }).then(function () { return put; });
+    }
+    function pull() {
+      if (!p) return Promise.resolve("");
+      if (busy) return busy;
+      busy = p.take().then(take).then(function (at) { busy = null; report(); return at; }, function () { busy = null; return ""; });
+      return busy;
+    }
+    return { pull: pull, report: report };
+  }
+  return { on: on };
+})();
+</script>
+<!-- /part:SeatBridge -->
 <!-- part:Elements v202612270633 needs:Shape,Plans -->
 <script>
 /* Elements: 要素(勉強の種類)の出し入れと直し。要素を消すときは、その要素の予定・実績・計画・量の目標も一緒に消す。画面と保存は知らない。
@@ -2998,6 +3035,47 @@ window.AutoLog = (function () {
 })();
 </script>
 <!-- /part:AutoLog -->
+<!-- part:TantoStat v202612300327 needs:Dates,AutoLog -->
+<script>
+/* TantoStat: 短答の道具(tanto_tool)が書く学習の要約(数だけ)から、分析の「短答」の囲みの中身(SumCard の形)を作る部品。画面・保存は知らない。
+   要約 = {updated, unit, today:{solved,correct}, all:{solved,total,correct}, weak, subjects:[{name,solved,total,correct,weak}], review(今日の復習の数。無くてもよい), 日ごとの履歴:[{d,solved,correct}](無くてもよい)}
+   TantoStat.review(要約) = 今日の復習の数(無ければ null)
+   TantoStat.days(要約, 今日, 日数, 要約の日) = 今日までのその日数で解いた数(日ごとの履歴が無ければ null)
+   TantoStat.card(要約, {today, date(要約の日 YYYY-MM-DD), word(要約の日の呼び名。「今日」か M/D), unit(肢・問), at(右上の日時), fold}) */
+window.TantoStat = (function () {
+  function num(v) { return v == null || v === "" || isNaN(+v) || +v < 0 ? null : Math.round(+v); }
+  function review(o) {
+    var v = o && [o.review, o.due, o.today && o.today.review, o["今日の復習"]].filter(function (x) { return x != null; })[0];
+    if (v && typeof v === "object") v = [v.due, v.count, v.n].filter(function (x) { return x != null; })[0];
+    return num(v);
+  }
+  function days(o, today, n, date) {
+    var h = AutoLog.history(o); if (!h.length) return null;
+    var by = {}, from = Dates.shift(today, 1 - n), sum = 0;
+    h.forEach(function (x) { by[x.d] = Math.max(by[x.d] || 0, x.solved); });
+    if (date && o.today) by[date] = Math.max(by[date] || 0, num(o.today.solved) || 0);
+    Object.keys(by).forEach(function (d) { if (d >= from && d <= today) sum += by[d]; });
+    return sum;
+  }
+  function row(label, c, strong) {
+    var total = +c.total || 0, solved = +c.solved || 0, weak = +c.weak || 0;
+    return { label: label, strong: strong, parts: total > 0 ? [[Math.max(0, solved - weak) / total * 100, "--ok"], [Math.min(weak, solved) / total * 100, "--bad"]] : [], cells: [solved + "/" + total, String(weak)] };
+  }
+  function card(o, x) {
+    var t = o.today || {}, a = o.all || {}, n = +t.solved || 0, sub = [], due = review(o), week = days(o, x.today, 7, x.date);
+    if (due != null) sub.push(x.word + "の復習 " + due + x.unit);
+    sub.push("弱点 " + (+o.weak || 0) + x.unit);
+    if (+a.solved > 0) sub.push("全体の正解 " + Math.round((+a.correct || 0) / +a.solved * 100) + "%");
+    if (week != null) sub.push("7日で " + week + x.unit);
+    var rows = (Array.isArray(o.subjects) ? o.subjects : []).filter(function (s) { return s && +s.total > 0; }).map(function (s) { return row(String(s.name || ""), s); });
+    rows.push(row("全体", { total: a.total, solved: a.solved, weak: o.weak }, true));
+    return { title: "短答", at: x.at, head: x.word + (x.word === "今日" ? " " : "の ") + n + x.unit + (n > 0 ? "(正解 " + Math.round((+t.correct || 0) / n * 100) + "%)" : ""),
+      sub: sub, wide: true, cols: ["科目", "", "解いた/全部", "弱点"], rows: rows, fold: x.fold };
+  }
+  return { card: card, review: review, days: days };
+})();
+</script>
+<!-- /part:TantoStat -->
 <!-- part:Sample v202612281519 needs:Dates,Shape,ReqBook -->
 <script>
 /* Sample: ダミー(見本)と「計画の要素」を記録に入れる部品。画面と保存は知らない。
@@ -3697,7 +3775,7 @@ window.WonBook = { on: function (get) {
 <!-- /part:WonBook -->
 <script>
 (function () {
-  var VER = "202612281519";
+  var VER = "202612300327";
   var S = null;
   var UNITS = Shape.UNITS, KP_SUBJ = Shape.SUBJ, kpYears = Shape.years, kpYear = Shape.year;
   var CATS = [["", "未設定"], ["desk", "デスク"], ["active", "アクティブ"]];
@@ -3718,7 +3796,7 @@ window.WonBook = { on: function (get) {
   var rec = Store.open({ key: "benkyo_data_v1", shape: Shape, keys: SYNC_KEYS, sync: DriveSync,
     use: function (d) { S = d; }, touch: function () { Rev++; }, settle: function () { Aim.settle(); },
     saved: function (ok) { Ui.show($("banner"), !ok); Notifier.refresh(); }, quieted: function () { Notifier.refresh(); } });
-  function saveNow() { rec.save(); }
+  function saveNow() { rec.save(); if (SB) SB.report(); }
   function saveQuiet() { rec.saveQuiet(); }
   rec.load();
 
@@ -3732,6 +3810,7 @@ window.WonBook = { on: function (get) {
   function state() { return S; }
   var LOG = DayLog.on(state), ELS = Elements.on(state), TALLY = Tally.on(state);
   var PLANS = PlanBook.on(state), WON = WonBook.on(state), REQ = ReqBook.on(state, { won: WON, newId: newId }), SEAT = SeatBook.on(state, { log: LOG, newId: newId }), COND = CondBook.on({ log: LOG });
+  var SB = null;   /* 着席ウィジェットとのつなぎ(アプリ版だけ。下で作る) */
   /* 住所=Links・起案の目標=KianGoal・過去問の進み=KpBook・そのほかの欄=Slots・ダミーと計画の要素=Sample */
   var LINK = Links.on(state, { logic: LOGIC_URL, tanto: TANTO_URL }), KPB = KpBook.on(state), SLOT = Slots.on(state);
   var KG = KianGoal.on(state, { week: weekRange, month: monthRange, goal: function (el, per) { return ELS.goal(el, per); }, setGoal: function (el, per, n) { ELS.setGoal(el, per, n); } });
@@ -3917,6 +3996,7 @@ window.WonBook = { on: function (get) {
     else if (tab === "set") { if (!skipSet) renderSet(); else renderLinks(); }
     renderDock();
     Notifier.refresh();
+    if (SB) SB.report();
   }
   /* 下のタブ=まとまり(予定・目標・実績)。まとまりの中の画面は、上の並びで切り替える */
   var NAV = { start: "g:plan", flow: "g:plan", todo: "g:plan", today: "g:act", hist: "g:act", days: "g:plan", plan: "g:plan", next: "g:goal", stat: "g:goal", edit: "g:goal", goal: "g:goal", pf: "g:goal", review: "g:goal", won: "g:act", seat: "g:act", anal: "g:act" };
@@ -4259,16 +4339,8 @@ window.WonBook = { on: function (get) {
   function renderTsum() {
     var o = tsum(), box = $("tsumcard");
     if (!o) { SumCard.put(box, null); return; }
-    var at = upd(o), day0 = at ? at.slice(0, 4) + "-" + at.slice(4, 6) + "-" + at.slice(6, 8) : "", t = o.today || {}, n = +t.solved || 0, unit = tUnitOf(o);
-    function row(label, c, strong) {
-      var total = +c.total || 0, solved = +c.solved || 0, weak = +c.weak || 0;
-      return { label: label, strong: strong, parts: total > 0 ? [[Math.max(0, solved - weak) / total * 100, "--ok"], [Math.min(weak, solved) / total * 100, "--bad"]] : [],
-        cells: [solved + "/" + total] };
-    }
-    var rows = (Array.isArray(o.subjects) ? o.subjects : []).filter(function (x) { return x && +x.total > 0; }).map(function (x) { return row(String(x.name || ""), x); });
-    rows.push(row("全体", { total: o.all.total, solved: o.all.solved, weak: o.weak }, true));
-    SumCard.put(box, { title: "短答", at: impStamp(at), head: dayWord(day0) + (dayWord(day0) === "今日" ? " " : "の ") + n + unit + (n > 0 ? "(正解 " + Math.round((+t.correct || 0) / n * 100) + "%)" : ""),
-      cols: ["科目", "", "解いた/全部"], rows: rows, fold: { open: tOpen, attr: 'data-fold="t"' } });
+    var at = upd(o), day0 = at ? at.slice(0, 4) + "-" + at.slice(4, 6) + "-" + at.slice(6, 8) : "";
+    SumCard.put(box, TantoStat.card(o, { today: dstr(new Date()), date: day0, word: dayWord(day0), unit: tUnitOf(o), at: impStamp(at), fold: { open: tOpen, attr: 'data-fold="t"' } }));
   }
 
   /* カレンダー(部品 GCal)。表示と書き出しのボタンは端末ごとの設定。既定はどちらもオフ */
@@ -5172,6 +5244,16 @@ window.WonBook = { on: function (get) {
     if (SF.isOpen() && !at) SF.close();
     if (at && !SF.isOpen() && seatAsked !== at && SeatCalc.late(at, nowAt())) seatOut();
   }
+  /* ホーム画面の着席ウィジェット(アプリ版。部品 SeatBridge)。押した時刻を、開いたときに記録へ入れる */
+  function seatBridge() {
+    var cap = window.Capacitor, p = GAuth.native() && cap.Plugins && cap.Plugins.AcSeat;
+    return SeatBridge.on(p || null, { at: SEAT.at, now: nowAt, enter: function (at) {
+      SEAT.enter(at); saveNow(); if (!rec.ok()) { SEAT.leave(); return false; }
+      render(true); Toast.show(at.slice(11) + " に着席", { undo: function () { SEAT.leave(); saveNow(); render(true); } });
+      return true;
+    } });
+  }
+  function pullSeat() { SB.pull().then(function (at) { if (at && tab === "home") { lateSeat(); render(true); } }); }
   function renderSeats() { $("seatlist").innerHTML = SeatList.sum(SEAT.rows(), dstr(new Date()), hm) + SeatList.html(SEAT.rows(), { hm: hm, weeks: seatWeeks, wd: WD }); }
   function seatPut(form, done) {
     var v = form.value(); if (!v) return; if (v.err) { Toast.show(v.err); return; }
@@ -5528,13 +5610,14 @@ window.WonBook = { on: function (get) {
   Src.keep(); Sched.fill(); autoRecord();
   showTab("home");
   tickDay();
+  SB = seatBridge(); SB.report(); pullSeat();
   autoSync();
   /* 知らせ(アプリ版だけ)。押すと「今日」(記録の画面)を開く */
   if (Notifier.init({ key: "accomplish_notify_v1", base: 7000, days: 14, channel: { id: "daily", name: "accomplish の通知" }, build: ntfBuild, open: function () { showTab("home"); } })) {
     Notifier.mount($("ntfbox")); Ui.show($("ntfset"), true);
   }
   setInterval(tickDay, 1000);
-  document.addEventListener("visibilitychange", function () { tickDay(); if (!document.hidden) { Rev++; Src.keep(); autoRecord(); if (LIVE[tab]) render(true); } });
+  document.addEventListener("visibilitychange", function () { tickDay(); if (!document.hidden) { pullSeat(); Rev++; Src.keep(); autoRecord(); if (LIVE[tab]) render(true); } });
 })();
 </script>
 </body>

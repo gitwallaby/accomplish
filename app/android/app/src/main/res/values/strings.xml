@@ -4,4 +4,5 @@
     <string name="title_activity_main">accomplish</string>
     <string name="package_name">com.gitwallaby.accomplish</string>
     <string name="custom_url_scheme">com.gitwallaby.accomplish</string>
+    <string name="widget_seat">着席</string>
 </resources>
