@@ -5,4 +5,11 @@
     <string name="package_name">com.gitwallaby.accomplish</string>
     <string name="custom_url_scheme">com.gitwallaby.accomplish</string>
     <string name="widget_seat">着席</string>
+    <string name="widget_plan">計画</string>
+    <string name="channel_plan">計画のリマインド</string>
+    <string name="plan_go">これから</string>
+    <string name="plan_mid">途中</string>
+    <string name="plan_done">達成</string>
+    <string name="plan_edit">修正</string>
+    <string name="plan_next">次の計画</string>
 </resources>

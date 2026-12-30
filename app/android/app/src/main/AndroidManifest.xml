@@ -32,6 +32,20 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_seat_info" />
         </receiver>
 
+        <!-- ホーム画面のウィジェット『計画』と、計画のリマインド通知(時刻・ボタン・再起動後の入れ直し) -->
+        <receiver android:name=".PlanWidget" android:exported="false" android:label="@string/widget_plan">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_plan_info" />
+        </receiver>
+        <receiver android:name=".PlanReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -49,4 +63,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 朝・夜の通知を決めた時刻に鳴らす(設定画面を開かずに使える)。予約と再起動後の入れ直しはプラグイン側が足す -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- 計画のリマインド(PlanReceiver)が使う分。プラグイン側にもあるが、ここでも書いておく -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>
