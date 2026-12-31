@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202612312200</title>
+<title>accomplish 版 202612312210</title>
 <style>
 /* 大きさと色はここだけで決める(部品と画面には直接書かない)。
    文字3段 --f1 小・--f2 本文・--f3 大 / 余白3段 --s1・--s2・--s3 / 角の丸み --r1 押すもの・--r2 囲み(--r0 は細い棒と小さな印)
@@ -147,7 +147,7 @@ window.Theme = (function () {
 /* /part:Theme */
 </script>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202612312200</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202612312210</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
 <div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
 <main>
 <div id="nudge"></div>
@@ -1800,7 +1800,7 @@ window.AimBar = (function () {
 })();
 </script>
 <!-- /part:AimBar -->
-<!-- part:GoalAsk v202612312200 needs:Ui,Dates,ReqTree,ReqPick,GaugeForm -->
+<!-- part:GoalAsk v202612312210 needs:Ui,Dates,ReqTree,ReqPick,GaugeForm -->
 <script>
 /* GoalAsk: 目標を1つ作る・直すときの質問の組(枠は Ask)。保存は知らない。
    GoalAsk.spec({list()→目標の木, nodes(除く id)→[{id, name, depth, st}…], srcs()→見る記録の並び, done(答え), quit(), key}) = Ask の組
@@ -1810,24 +1810,24 @@ window.GoalAsk = { spec: function (o) {
   function area(k, d, ph) { return Ui.card('<textarea rows="4" maxlength="300" data-gq="' + k + '" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '">' + esc(d[k]) + "</textarea>"); }
   function text(type, t, d) { var k = t.getAttribute && t.getAttribute("data-gq"); if (!k || type !== "input") return null; d[k] = t.value; return "s"; }
   function must(k, msg) { return function (d) { return d[k].trim() ? "" : msg; }; }
-  return { key: o.key, last: "保存", done: o.done, quit: o.quit, qs: [
-    { id: "name", q: "どんな目標ですか？", html: function (d) { return Ui.card('<input type="text" maxlength="100" data-gq="name" value="' + esc(d.name) + '" placeholder="目標の名前" aria-label="目標の名前">'); }, on: text, check: must("name", "目標の名前を入れてください") },
-    { id: "up", q: "どの目標の下に置きますか？", html: function (d) {
+  return { key: o.key, last: "決める", done: o.done, quit: o.quit, qs: [
+    { id: "name", q: "どんな目標にしますか？", html: function (d) { return Ui.card('<input type="text" maxlength="100" data-gq="name" data-ask-ok value="' + esc(d.name) + '" placeholder="目標の名前" aria-label="目標の名前">'); }, on: text, check: must("name", "目標の名前を入れてください") },
+    { id: "up", q: "どの目標の下に入れますか？", html: function (d) {
       return ReqPick.html([{ id: "", name: "最終目標(いちばん上)", depth: 0 }, { id: "-", name: "上の目標なし", depth: 0 }], d.up ? [] : [d.solo ? "-" : ""], function (id) { return 'data-gu="' + id + '"'; }) + ReqPick.html(o.nodes(d.id), d.up ? [d.up] : [], function (id) { return 'data-gu="' + esc(id) + '"'; });
     }, on: function (type, t, d) { var b = type === "click" && t.closest("[data-gu]"), v; if (!b) return null; v = b.getAttribute("data-gu"); d.solo = v === "-" ? 1 : 0; d.up = v === "-" ? "" : v; return "r"; } },
-    { id: "cond", q: "どうなったら達成ですか？", opt: 1, html: function (d) { return Ui.card(GaugeForm.html(d.c, o.srcs())); }, on: function (type, t, d) { var x = GaugeForm.on(type, t, d.c, o.srcs()); if (!x) return null; d.c = x.c; return x.r ? "r" : "s"; }, skip: function (d) { d.c = null; } },
+    { id: "cond", q: "何ができたら達成ですか？", opt: 1, html: function (d) { return Ui.card(GaugeForm.html(d.c, o.srcs())); }, on: function (type, t, d) { var x = GaugeForm.on(type, t, d.c, o.srcs()); if (!x) return null; d.c = x.c; return x.r ? "r" : "s"; }, skip: function (d) { d.c = null; } },
     { id: "due", q: "いつまでに達成しますか？", opt: 1, html: function (d) { return Ui.card('<div class="fr2"><div><label class="f">始める日</label><input type="date" data-gd="from" value="' + d.from + '" aria-label="始める日"></div><div><label class="f">期限</label><input type="date" data-gd="due" value="' + d.due + '" aria-label="期限"></div></div>'); },
       on: function (type, t, d) { var k = type === "change" && t.getAttribute("data-gd"); if (!k) return null; d[k] = Dates.valid(t.value) ? t.value : ""; return "s"; }, check: function (d) { return d.due && d.from && d.due < d.from ? "期限が始める日より前です" : ""; }, skip: function (d) { d.due = ""; } },
-    { id: "no", q: "達成できなかったらどうなりますか？", html: function (d) { return area("no", d, "達成できなかったらどうなるか"); }, on: text, check: must("no", "達成できなかったらどうなるかを入れてください") },
+    { id: "no", q: "達成できなかったら、どうなりますか？", html: function (d) { return area("no", d, "達成できなかったらどうなるか"); }, on: text, check: must("no", "達成できなかったらどうなるかを入れてください") },
     { id: "me", q: "達成したら、自分にどんな前向きな印象を持てますか？", html: function (d) { return area("me", d, "例: 自分は自分との約束を守る"); }, on: text, check: must("me", "自分への前向きな印象を入れてください") }
   ] };
 } };
 </script>
 <!-- /part:GoalAsk -->
-<!-- part:Ask v202612312200 needs:Ui,Btn,Prog,(下の大きいボタンは Dock) -->
+<!-- part:Ask v202612312210 needs:Ui,Btn,Prog,(下の大きいボタンは Dock) -->
 <style>
-/* Ask の見た目: 1ページに質問が1つ。上に閉じる・はじめから、まん中に大きな質問と答える欄 */
-.ask .top{display:flex;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s2)}
+/* Ask の見た目: 1ページに質問が1つ。上にはじめから・閉じる、まん中に大きな質問と答える欄 */
+.ask .top{display:flex;justify-content:flex-end;gap:var(--s2);margin-bottom:var(--s2)}
 .ask .q{font-size:var(--f3);line-height:1.4;font-weight:700;color:var(--txt);margin:0 0 var(--s2)}
 .ask .gr{margin-top:var(--s2)}
 </style>
@@ -1837,6 +1837,7 @@ window.GoalAsk = { spec: function (o) {
      = {open(組, はじめの答え, 続きから始めない), html を描く render(), at()=いまの質問の印("" なら閉じている), data()=いまの答え, dock()=下の帯の中身, act("back"・"next"・"skip"), close()=全部閉じる(控えは残る)}
    組 = {key(控えの名前), last(最後のボタンの文字), qs:[質問…], done(答え)=全部答えた, quit()=やめた(省いてよい)}
    質問 = {id, q(質問の文), opt(飛ばせる), when(答え)→出すか, html(答え)→HTML, on(種類, 押した要素, 答え)→"r"(描き直す)・"s"(控えるだけ)・"n"(次へ)・null, mount(入れ物, 答え, 控える関数)(中に別の部品を置くとき。html の中の [data-ask-in] に置く), check(答え)→足りない所の文(無ければ ""), skip(答え)=飛ばしたときに答えを空にする}
+   文字の欄に data-ask-ok を付けると、決定キーで次へ進む
    Ask.KEY = 控えの名前の頭の字 */
 window.Ask = { KEY: "accomplish_ask_v1:", mount: function (box, o) {
   var st = [];
@@ -1847,7 +1848,7 @@ window.Ask = { KEY: "accomplish_ask_v1:", mount: function (box, o) {
   function drop(f) { o.write(Ask.KEY + f.spec.key, ""); }
   function render() {
     var f = top(), q, slot; if (!f) { box.innerHTML = ""; return; } q = cur(f);
-    box.innerHTML = '<div class="ask"><div class="top">' + Btn.html("閉じる", { kind: "sub", size: "sm", attr: 'data-ask="quit"' }) + (f.i || f.old ? Btn.html("はじめから", { kind: "warn", size: "sm", icon: "undo", attr: 'data-ask="reset"' }) : "") + '</div><h2 class="q">' + Ui.esc(q.q) + "</h2>" + q.html(f.d) + "</div>";
+    box.innerHTML = '<div class="ask"><div class="top">' + (f.i || f.old ? Btn.html("はじめから", { kind: "warn", size: "sm", icon: "undo", attr: 'data-ask="reset"' }) : "") + Btn.html("閉じる", { kind: "sub", size: "sm", attr: 'data-ask="quit"' }) + '</div><h2 class="q">' + Ui.esc(q.q) + "</h2>" + q.html(f.d) + "</div>";
     slot = q.mount && box.querySelector("[data-ask-in]"); if (slot) q.mount(slot, f.d, function () { keep(f); });
   }
   function show() { render(); o.change(); try { window.scrollTo(0, 0); } catch (e) {} }
@@ -1871,6 +1872,7 @@ window.Ask = { KEY: "accomplish_ask_v1:", mount: function (box, o) {
     });
   }
   hear("click"); hear("input"); hear("change");
+  box.addEventListener("keydown", function (ev) { if (top() && ev.key === "Enter" && !ev.isComposing && ev.target.hasAttribute("data-ask-ok")) { ev.preventDefault(); next(); } });
   return {
     open: function (spec, d, fresh) {
       var f = { spec: spec, i: 0, d: d, init: JSON.stringify(d), old: false }, s = null;
@@ -1882,7 +1884,7 @@ window.Ask = { KEY: "accomplish_ask_v1:", mount: function (box, o) {
     act: function (a) { var f = top(); if (!f) return; if (a === "back") { if (f.i > 0) { f.i--; keep(f); show(); } else quit(); } else next(a === "skip"); },
     dock: function () {
       var f = top(); if (!f) return null; var l = list(f), q = cur(f), left = l.length - f.i;
-      return { info: ["残り" + left + "問", (f.i + 1) + "/" + l.length], pct: f.i / l.length * 100, left: { label: Btn.icon("back"), act: "askback", name: "前の質問へ戻る" }, label: left > 1 ? "次へ" : f.spec.last || "保存", act: "asknext", icon: left > 1 ? "" : "check", right: q.opt ? { label: "飛ばす", act: "askskip", name: "この質問を飛ばす", text: 1 } : null };
+      return { info: ["残り" + left + "問", (f.i + 1) + "/" + l.length], pct: f.i / l.length * 100, left: { label: Btn.icon("back"), act: "askback", name: "前の質問へ戻る" }, label: left > 1 ? "次へ" : f.spec.last || "決める", act: "asknext", icon: left > 1 ? "" : "check", right: q.opt ? { label: "飛ばす", act: "askskip", name: "この質問を飛ばす", text: 1 } : null };
     }
   };
 } };
@@ -1921,7 +1923,7 @@ window.ReqForm = { mount: function (box, o) {
 } };
 </script>
 <!-- /part:ReqForm -->
-<!-- part:MenuAsk v202612312200 needs:Ui,Btn,ReqPick,Volume,Cycle,Field,(手順の図は FlowUI) -->
+<!-- part:MenuAsk v202612312210 needs:Ui,Btn,ReqPick,Volume,Cycle,Field,(手順の図は FlowUI) -->
 <style>
 /* MenuAsk の見た目: 分野ごとの種類の並びと、タスク1つぶんの囲み */
 .mq .on small{margin-left:var(--s1);font-variant-numeric:tabular-nums}
@@ -2038,7 +2040,7 @@ window.MenuAsk = (function () {
       }, skip: function (d) { d.items.forEach(function (x) { delete x.wy; }); if (d.p.kind === "rot") d.p.kind = "daily"; } },
       { id: "name", q: "メニューの名前はどうしますか？", opt: 1, html: function (d) { return Ui.card('<input type="text" maxlength="60" data-mt="mname" value="' + esc(d.name) + '" placeholder="' + esc(o.auto(d)) + '" aria-label="メニューの名前">'); }, on: function (type, t, d) { if (type !== "input" || t.getAttribute("data-mt") !== "mname") return null; d.name = t.value; return "s"; }, skip: function (d) { d.name = ""; } }
     ];
-    return { key: o.key, last: "保存", qs: qs, done: o.done, quit: o.quit };
+    return { key: o.key, last: "決める", qs: qs, done: o.done, quit: o.quit };
   }
   return { spec: spec, blank: blank, plan: plan, good: good, LN: LN };
 })();
@@ -2132,7 +2134,7 @@ window.PlanForm = { mount: function (box, o) {
 } };
 </script>
 <!-- /part:PlanForm -->
-<!-- part:TreeDrag v202612312200 needs:(なし) -->
+<!-- part:TreeDrag v202612312210 needs:(なし) -->
 <style>
 /* TreeDrag の見た目: つかんでいる行は薄く、指の下に写しが付いてくる。落とす先は、上の線・下の線・囲み(下に入れる)で分かる */
 .tdg-on{opacity:.35}
@@ -2146,7 +2148,7 @@ window.PlanForm = { mount: function (box, o) {
 /* TreeDrag: 木の並びの行を、つかんで別の行に落とす動きだけの部品(何の木か・落とした後にどうするかは知らない)。マウスはそのまま、指は長押しでつかむ(つまみを付ければ、つまみはすぐつかめる)。画面の端に寄せると、ひとりでに送る。Esc でやめる。
    TreeDrag.on(入れ物, {row:"行の選び方(CSS)", grip:"つまみの選び方(CSS)", id(行)→id, can(つかんだ id, 落とす先の id, "before"・"after"・"in")→落とせるか, drop(つかんだ id, 落とす先の id, 場所)}) = {busy()=つかんでいる間か}
    場所: 行の上のほう=before(その前)・下のほう=after(その後)・まん中=in(その下位) */
-window.TreeDrag = { HOLD: 350, on: function (box, o) {
+window.TreeDrag = { HOLD: 380, on: function (box, o) {
   var S = null, D = null, eat = false;   /* S = つかむ前(押しただけ)、D = つかんでいる */
   function clear() { if (D && D.row) D.row.classList.remove("tdg-" + { before: "bf", after: "af", in: "in" }[D.at]); if (D) { D.row = null; D.at = ""; } }
   function end() { if (S) clearTimeout(S.tm); S = null; if (D) { clear(); D.src.classList.remove("tdg-on"); D.gh.remove(); cancelAnimationFrame(D.raf); D = null; } box.classList.remove("tdg-hold"); }
@@ -4696,7 +4698,7 @@ window.WonBook = { on: function (get) {
 <!-- /part:WonBook -->
 <script>
 (function () {
-  var VER = "202612312200";
+  var VER = "202612312210";
   var S = null;
   var UNITS = Shape.UNITS, KP_SUBJ = Shape.SUBJ, kpYears = Shape.years, kpYear = Shape.year;
   var CATS = [["", "未設定"], ["desk", "デスク"], ["active", "アクティブ"]];
