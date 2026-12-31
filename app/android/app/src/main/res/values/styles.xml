@@ -20,14 +20,14 @@
         <item name="android:background">@drawable/splash</item>
     </style>
 
-    <!-- ウィジェット『計画』の4つのボタン -->
-    <style name="PlanButton">
+    <!-- 計画のリマインド通知の4つのボタン -->
+    <style name="NoteButton">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
         <item name="android:layout_marginStart">2dp</item>
         <item name="android:layout_marginEnd">2dp</item>
-        <item name="android:background">@drawable/widget_plan_btn</item>
+        <item name="android:background">@drawable/note_btn</item>
         <item name="android:gravity">center</item>
         <item name="android:maxLines">1</item>
         <item name="android:textColor">#F6EBDD</item>

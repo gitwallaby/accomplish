@@ -8,7 +8,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * ページと、計画のリマインド通知・ウィジェット『計画』(PlanReceiver・PlanWidget)の受け渡し。
+ * ページと、計画のリマインド通知(PlanReceiver)の受け渡し。
  * take() → {ops, edit}(まだ記録に入れていない操作と、直したい計画のしるし) / ack({ops, edit})=記録に入れた・開いた
  * state({items, reminds})=向こう数日の計画と知らせの並び(予約を入れ直す) / 知らせ press=アプリを開いている間に押された
  */
@@ -33,7 +33,7 @@ public class AcPlanPlugin extends Plugin {
         if (read(intent)) poke();
     }
 
-    /** 『修正』で開いたときの、計画のしるし。履歴から開き直したときは使わない */
+    /** 『計画修正』で開いたときの、計画のしるし。履歴から開き直したときは使わない */
     private boolean read(Intent intent) {
         if (intent == null || (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return false;
         String key = intent.getStringExtra(PlanReceiver.EDIT_KEY);
@@ -61,7 +61,6 @@ public class AcPlanPlugin extends Plugin {
     @PluginMethod
     public void ack(PluginCall call) {
         PlanState.ack(PlanReceiver.box(getContext()), call.getString("ops", ""), call.getString("edit", ""));
-        PlanWidget.refresh(getContext());
         call.resolve();
     }
 
@@ -69,7 +68,6 @@ public class AcPlanPlugin extends Plugin {
     public void state(PluginCall call) {
         PlanState.report(PlanReceiver.box(getContext()), call.getString("items", ""), call.getString("reminds", ""));
         PlanReceiver.schedule(getContext());
-        PlanWidget.refresh(getContext());
         call.resolve();
     }
 }

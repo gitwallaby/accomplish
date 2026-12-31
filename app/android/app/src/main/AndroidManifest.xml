@@ -32,13 +32,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_seat_info" />
         </receiver>
 
-        <!-- ホーム画面のウィジェット『計画』と、計画のリマインド通知(時刻・ボタン・再起動後の入れ直し) -->
-        <receiver android:name=".PlanWidget" android:exported="false" android:label="@string/widget_plan">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_plan_info" />
-        </receiver>
+        <!-- 計画のリマインド通知(時刻・ボタン・再起動後の入れ直し) -->
         <receiver android:name=".PlanReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
