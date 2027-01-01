@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202701011138</title>
+<title>accomplish 版 202701011632</title>
 <style>
 /* 大きさと色はここだけで決める(部品と画面には直接書かない)。
    文字3段 --f1 小・--f2 本文・--f3 大 / 余白3段 --s1・--s2・--s3 / 角の丸み --r1 押すもの・--r2 囲み(--r0 は細い棒と小さな印)
@@ -148,7 +148,7 @@ window.Theme = (function () {
 /* /part:Theme */
 </script>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202701011138</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202701011632</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
 <div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
 <main>
 <div id="nudge"></div>
@@ -379,7 +379,9 @@ window.Theme = (function () {
     <label class="f" for="lk-logic-i">ロジックチャート</label>
     <div class="elr lk"><input type="text" id="lk-logic-i" data-link="logic" placeholder="https://gitwallaby.github.io/logic_chart/logic_chart.html"><a class="btn sm sub" id="lk-logic" data-ico="ext" target="_blank" rel="noopener">開く</a></div>
     <label class="f" for="lk-kian-i">起案スプシ</label>
-    <div class="elr lk"><input type="text" id="lk-kian-i" data-link="kian" placeholder="https://"><a class="btn sm sub" id="lk-kian" data-ico="ext" target="_blank" rel="noopener">開く</a></div>
+    <div class="elr lk"><input type="text" id="lk-kian-i" data-link="kian" placeholder="https://docs.google.com/spreadsheets/d/1iYwOc0xQf8J8Hnp1McTCDS1OcCbv2ibYyF7RlLtuEiA/edit"><a class="btn sm sub" id="lk-kian" data-ico="ext" target="_blank" rel="noopener">開く</a></div>
+    <label class="f" for="lk-body-i">ボディメイク</label>
+    <div class="elr lk"><input type="text" id="lk-body-i" data-link="body" placeholder="https://gitwallaby.github.io/body_make/"><a class="btn sm sub" id="lk-body" data-ico="ext" target="_blank" rel="noopener">開く</a></div>
   </div>
 </section>
 </main>
@@ -4172,19 +4174,20 @@ window.Sample = { on: function (get, o) {
 } };
 </script>
 <!-- /part:Sample -->
-<!-- part:Links v202612270633 needs:(なし。住所の初期値は開くときに渡す) -->
+<!-- part:Links v202701011632 needs:(なし。住所の初期値は開くときに渡す) -->
 <script>
-/* Links: ほかの道具(ロジックチャート L・短答 T・起案スプシ K)の住所(設定で直せる)の出し入れ。画面と保存は知らない。
-   Links.on(get, {logic, tanto(初期の住所)}) = {text("logic"|"tanto"|"kian")=入れた文字 / set(名, 文字) / url("L"|"T"|"K")=開く住所(http でなければ初期の住所。起案スプシは無ければ "")} */
+/* Links: ほかの道具(ロジックチャート L・短答 T・起案スプシ K・ボディメイク B)の住所(設定で直せる)の出し入れ。画面と保存は知らない。
+   Links.on(get, {logic, tanto, kian, body(初期の住所)}) = {text("logic"|"tanto"|"kian"|"body")=入れた文字(無ければ "") / set(名, 文字) / url("L"|"T"|"K"|"B")=開く住所(入れた文字が http でなければ初期の住所)} */
 window.Links = { on: function (get, o) {
   function safe(u) { return /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : ""; }
-  function text(k) { return get().links[k]; }
+  function text(k) { return get().links[k] || ""; }
   function set(k, v) { get().links[k] = String(v).trim(); }
   function url(tool) {
     if (tool === "L") return safe(text("logic")) || o.logic;
     /* 前の置き場の住所は、新しい住所に読み替える */
     if (tool === "T") { var u = safe(text("tanto")); return !u || /^https:\/\/gitwallaby\.github\.io\/body_make\/tanto\//.test(u) ? o.tanto : u; }
-    return tool === "K" ? safe(text("kian")) : "";
+    if (tool === "B") return safe(text("body")) || o.body;
+    return tool === "K" ? safe(text("kian")) || o.kian : "";
   }
   return { text: text, set: set, url: url };
 } };
@@ -4809,12 +4812,13 @@ window.WonBook = { on: function (get) {
 <!-- /part:WonBook -->
 <script>
 (function () {
-  var VER = "202701011138";
+  var VER = "202701011632";
   var S = null;
   var UNITS = Shape.UNITS, KP_SUBJ = Shape.SUBJ, kpYears = Shape.years, kpYear = Shape.year;
   var CATS = [["", "未設定"], ["desk", "デスク"], ["active", "アクティブ"]];
   var BREATH_URL = "https://gitwallaby.github.io/body_make/#breath";   /* body_make のブレスワークの画面 */
-  var LOGIC_URL = Shape.LOGIC_URL, TANTO_URL = "https://gitwallaby.github.io/tanto/";
+  var LOGIC_URL = Shape.LOGIC_URL, TANTO_URL = "https://gitwallaby.github.io/tanto/", BODY_URL = "https://gitwallaby.github.io/body_make/",
+    KIAN_URL = "https://docs.google.com/spreadsheets/d/1iYwOc0xQf8J8Hnp1McTCDS1OcCbv2ibYyF7RlLtuEiA/edit";
   var TIMES = ["足りない", "ぎりぎり", "足りる"];
 
   function $(id) { return document.getElementById(id); }
@@ -4847,7 +4851,7 @@ window.WonBook = { on: function (get) {
   var PB = null, RM = Remind.on(Store, "accomplish_remind_v1"), MARK = PlanMark.on(LOG);   /* 計画のリマインド通知とのつなぎ(アプリ版だけ)・その設定・「これから・まだ途中・達成」の控え */
   var SB = null;   /* 着席ウィジェットとのつなぎ(アプリ版だけ。下で作る) */
   /* 住所=Links・起案の目標=KianGoal・過去問の進み=KpBook・そのほかの欄=Slots・ダミーと計画の要素=Sample */
-  var LINK = Links.on(state, { logic: LOGIC_URL, tanto: TANTO_URL }), KPB = KpBook.on(state), SLOT = Slots.on(state);
+  var LINK = Links.on(state, { logic: LOGIC_URL, tanto: TANTO_URL, kian: KIAN_URL, body: BODY_URL }), KPB = KpBook.on(state), SLOT = Slots.on(state);
   var KG = KianGoal.on(state, { week: weekRange, month: monthRange, goal: function (el, per) { return ELS.goal(el, per); }, setGoal: function (el, per, n) { ELS.setGoal(el, per, n); } });
   var SAMPLE = Sample.on(state, { els: ELS, goals: REQ, plans: PLANS, newId: newId, stamp: stamp });
   var elById = ELS.byId, elList = ELS.options, elName = ELS.name, elUnit = ELS.unit, catOf = ELS.cat, goalOf = ELS.goal, setGoal = ELS.setGoal, sumOf = Tally.sumOf, dayRate = Tally.rate, avgPct = Tally.avgPct, actIn = TALLY.sum;
@@ -4993,8 +4997,8 @@ window.WonBook = { on: function (get) {
   }
 
   function renderLinks() {
-    ["tanto", "logic", "kian"].forEach(function (k) {
-      var u = Src.url({ tanto: "T", logic: "L", kian: "K" }[k]), a = $("lk-" + k);
+    ["tanto", "logic", "kian", "body"].forEach(function (k) {
+      var u = Src.url({ tanto: "T", logic: "L", kian: "K", body: "B" }[k]), a = $("lk-" + k);
       if (document.activeElement !== $("lk-" + k + "-i")) $("lk-" + k + "-i").value = LINK.text(k);
       if (u) { a.setAttribute("href", u); a.style.visibility = "visible"; } else { a.removeAttribute("href"); a.style.visibility = "hidden"; }
     });
