@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ウィジェットを選ぶ画面に出る『過去問』の小さな絵 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="120dp" android:height="120dp" android:viewportWidth="120" android:viewportHeight="120">
+    <path android:fillColor="#322D3B" android:pathData="M12,0h96a12,12 0,0 1,12 12v96a12,12 0,0 1,-12 12h-96a12,12 0,0 1,-12 -12v-96a12,12 0,0 1,12 -12z" />
+    <path android:fillColor="#413948" android:pathData="M88,18h11v11h-11zM101,18h11v11h-11zM62,31h11v11h-11zM75,31h11v11h-11zM88,31h11v11h-11zM101,31h11v11h-11zM75,44h11v11h-11zM88,44h11v11h-11zM101,44h11v11h-11zM49,57h11v11h-11zM62,57h11v11h-11zM75,57h11v11h-11zM88,57h11v11h-11zM101,57h11v11h-11zM88,70h11v11h-11zM101,70h11v11h-11zM36,83h11v11h-11zM49,83h11v11h-11zM62,83h11v11h-11zM75,83h11v11h-11zM88,83h11v11h-11zM101,83h11v11h-11zM62,96h11v11h-11zM75,96h11v11h-11zM88,96h11v11h-11zM101,96h11v11h-11z" />
+    <path android:fillColor="#2A463D" android:pathData="M62,18h11v11h-11zM75,18h11v11h-11zM36,31h11v11h-11zM49,31h11v11h-11zM49,44h11v11h-11zM62,44h11v11h-11zM23,57h11v11h-11zM36,57h11v11h-11zM62,70h11v11h-11zM75,70h11v11h-11zM10,83h11v11h-11zM23,83h11v11h-11zM36,96h11v11h-11zM49,96h11v11h-11z" />
+    <path android:fillColor="#7AD3A2" android:pathData="M10,18h11v11h-11zM23,18h11v11h-11zM36,18h11v11h-11zM49,18h11v11h-11zM10,31h11v11h-11zM23,31h11v11h-11zM10,44h11v11h-11zM23,44h11v11h-11zM36,44h11v11h-11zM10,57h11v11h-11zM10,70h11v11h-11zM23,70h11v11h-11zM36,70h11v11h-11zM49,70h11v11h-11zM10,96h11v11h-11zM23,96h11v11h-11z" />
+</vector>

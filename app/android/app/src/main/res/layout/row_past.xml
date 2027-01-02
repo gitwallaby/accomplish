@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ウィジェット『過去問』の1行: 科目・数・10マス。高さは行の数で等分 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="2"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingEnd="2dp">
+
+        <TextView
+            android:id="@+id/past_name"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="6"
+            android:autoSizeMaxTextSize="13sp"
+            android:autoSizeMinTextSize="6sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="bottom|start"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#F6EBDD"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/past_n"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="5"
+            android:autoSizeMaxTextSize="11sp"
+            android:autoSizeMinTextSize="5sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="top|start"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="#CDBFCA" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/past_c0"
+        style="@style/PastCell" />
+
+    <TextView
+        android:id="@+id/past_c1"
+        style="@style/PastCell" />
+
+    <TextView
+        android:id="@+id/past_c2"
+        style="@style/PastCell" />
+
+    <TextView
+        android:id="@+id/past_c3"
+        style="@style/PastCell" />
+
+    <TextView
+        android:id="@+id/past_c4"
+        style="@style/PastCell" />
+
+    <TextView
+        android:id="@+id/past_c5"
+        style="@style/PastCell" />
+
+    <TextView
+        android:id="@+id/past_c6"
+        style="@style/PastCell" />
+
+    <TextView
+        android:id="@+id/past_c7"
+        style="@style/PastCell" />
+
+    <TextView
+        android:id="@+id/past_c8"
+        style="@style/PastCell" />
+
+    <TextView
+        android:id="@+id/past_c9"
+        style="@style/PastCell" />
+</LinearLayout>

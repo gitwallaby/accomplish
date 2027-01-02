@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AcOpenPlugin.class);
         registerPlugin(AcSeatPlugin.class);
         registerPlugin(AcPlanPlugin.class);
+        registerPlugin(AcPastPlugin.class);
         super.onCreate(savedInstanceState);
         // 画面が暗い色なので、時計や電池の印は常に明るい色にする
         EdgeToEdge.enable(this, SystemBarStyle.dark(Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT));

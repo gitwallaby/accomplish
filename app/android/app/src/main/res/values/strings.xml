@@ -5,6 +5,10 @@
     <string name="package_name">com.gitwallaby.accomplish</string>
     <string name="custom_url_scheme">com.gitwallaby.accomplish</string>
     <string name="widget_seat">着席</string>
+    <string name="widget_past">過去問</string>
+    <string name="past_kian">起案済み</string>
+    <string name="past_ronsho">論証済み</string>
+    <string name="past_total">起案 合計</string>
     <string name="channel_plan">計画のリマインド</string>
     <string name="plan_go">これから</string>
     <string name="plan_mid">まだ途中</string>

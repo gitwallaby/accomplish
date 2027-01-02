@@ -22,6 +22,7 @@ import java.util.Locale;
 /**
  * 計画のリマインド通知(決めた時刻に出す・ボタンを受ける)。決まりは PlanState。
  * 『これから』『まだ途中』『達成』は、アプリを開かずに端末に置く(アプリを開いたときに記録へ入る)。『計画修正』は、その計画の直し画面を開く。
+ * 『これから』=まだやっていない、後でやる。始めた時刻は出さず、通知を残して、あとで『まだ途中』『達成』を押せるようにする。
  * Android の決まりの通知ボタンは3つまでなので、4つ並べるために中身を自分の形(note_plan)で出す。たたんだ形は高さが足りないので、題と計画だけ(広げると4つのボタンが出る)。
  */
 public class PlanReceiver extends BroadcastReceiver {
@@ -73,12 +74,12 @@ public class PlanReceiver extends BroadcastReceiver {
         String now = now();
         if (PlanState.press(b, key, op, now)) {
             String t = now.substring(11);
-            Toast.makeText(context, PlanState.GO.equals(op) ? t + " これから" : PlanState.MID.equals(op) ? t + " まだ途中" : t + " 達成", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, PlanState.GO.equals(op) ? "これから" : PlanState.MID.equals(op) ? t + " まだ途中" : t + " 達成", Toast.LENGTH_SHORT).show();
             AcPlanPlugin.poke();
         }
         PlanState.Item i = PlanState.find(b, key);
         if (PlanState.GO.equals(op) && shownNow(context, key)) {
-            show(context, key, "開始 " + (i == null ? now.substring(11) : i.at), i == null ? "" : i.name, true);
+            show(context, key, context.getString(R.string.plan_go), i == null ? "" : i.name, true);
         } else if (!PlanState.GO.equals(op)) {
             manager(context).cancel(key, NOTE);
         }

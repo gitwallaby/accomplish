@@ -32,6 +32,14 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_seat_info" />
         </receiver>
 
+        <!-- ホーム画面のウィジェット『過去問』 -->
+        <receiver android:name=".PastWidget" android:exported="false" android:label="@string/widget_past">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_past_info" />
+        </receiver>
+
         <!-- 計画のリマインド通知(時刻・ボタン・再起動後の入れ直し) -->
         <receiver android:name=".PlanReceiver" android:exported="false">
             <intent-filter>

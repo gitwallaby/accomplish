@@ -37,6 +37,9 @@ android {
             }
         }
     }
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
     buildTypes {
         release {
             // 文字の縮小(minify)は、プラグインの呼び出しが壊れるのを避けるため使わない
@@ -55,6 +58,8 @@ dependencies {
     // アプリの中での Google ドライブへのログイン(許可の画面)
     implementation "com.google.android.gms:play-services-auth:21.3.0"
     testImplementation "junit:junit:$junitVersion"
+    // ウィジェットと通知を、実機なしで本物の描き方で確かめる(WidgetTest。アプリの中身には入らない)
+    testImplementation "org.robolectric:robolectric:4.19"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
 }

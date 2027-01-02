@@ -11,7 +11,7 @@ import java.util.Map;
  *   edit    = 『計画修正』を押した計画のしるし(アプリが直し画面を開いたら空)
  *   items   = アプリが知らせてきた向こう数日の計画(1行 = しるし・日付・時刻・名前・目標・状態・その時刻)
  *   reminds = アプリが知らせてきた知らせの並び(1行 = 番号・鳴らす時刻(ミリ秒)・しるし・題・文・種類(s=始まり・b=始まる前・e=終わり・d=時刻なし))
- * 操作は go(これから)・mid(まだ途中)・done(達成)。欄の区切りはタブ、行の区切りは改行。
+ * 操作は go(これから=まだやっていない。後でやる。始めたとは数えない)・mid(まだ途中)・done(達成)。欄の区切りはタブ、行の区切りは改行。
  */
 public final class PlanState {
     static final String GO = "go";
@@ -155,13 +155,13 @@ public final class PlanState {
         return out;
     }
 
-    /** その番号の知らせ。達成した計画と、もう始めた計画の始まりの知らせは null */
+    /** その番号の知らせ。達成した計画と、途中まで進めた計画の始まりの知らせは null(『これから』は始めていないので、始まりも知らせる) */
     public static Remind due(SeatState.Box b, int id) {
         for (Remind r : reminds(b, Long.MIN_VALUE)) {
             if (r.id != id) continue;
             Item i = find(b, r.key);
             boolean start = "s".equals(r.kind) || "b".equals(r.kind);
-            return i != null && (DONE.equals(i.st) || (start && !i.st.isEmpty())) ? null : r;
+            return i != null && (DONE.equals(i.st) || (start && MID.equals(i.st))) ? null : r;
         }
         return null;
     }
