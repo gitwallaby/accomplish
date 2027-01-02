@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202701011632</title>
+<title>accomplish 版 202701021108</title>
 <style>
 /* 大きさと色はここだけで決める(部品と画面には直接書かない)。
    文字3段 --f1 小・--f2 本文・--f3 大 / 余白3段 --s1・--s2・--s3 / 角の丸み --r1 押すもの・--r2 囲み(--r0 は細い棒と小さな印)
@@ -148,7 +148,7 @@ window.Theme = (function () {
 /* /part:Theme */
 </script>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202701011632</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202701021108</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
 <div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
 <main>
 <div id="nudge"></div>
@@ -169,12 +169,7 @@ window.Theme = (function () {
 
 <section class="view" id="view-menu">
   <div id="menubox"></div>
-  <button class="btn sm sub u-w100 u-mt8" data-tab="flow" data-ico="flow">手順</button>
-</section>
-
-<section class="view" id="view-todo">
-  <div class="card" id="todocard"></div>
-  <button class="btn sub u-w100" data-tab="start" data-ico="bolt">着手チェック</button>
+  <div class="btns"><button class="btn sm sub" data-tab="flow" data-ico="flow">手順</button><button class="btn sm sub" data-tab="start" data-ico="bolt">着手チェック</button></div>
 </section>
 
 <section class="view" id="view-next"><div id="nextbox"></div></section>
@@ -296,7 +291,7 @@ window.Theme = (function () {
 </section>
 
 <section class="view" id="view-start">
-  <button class="btn sm sub u-mb10" data-tab="todo" data-ico="back">TODO</button>
+  <button class="btn sm sub u-mb10" data-tab="menu" data-ico="back">メニュー</button>
   <div class="card">
     <label class="f" for="fx-el">タスク</label>
     <select id="fx-el"></select>
@@ -465,20 +460,26 @@ window.ReqTree = (function () {
 })();
 </script>
 <!-- /part:ReqTree -->
-<!-- part:ReqState v202612312200 needs:Dates,ReqTree -->
+<!-- part:ReqState v202701021108 needs:Dates,ReqTree -->
 <script>
 /* ReqState: 木の節の状態(未達・一部達成・達成)と、達成の割合の計算だけの部品。画面・保存は知らない。
    状態は人が決める。下の要件が全部達成でも、親は勝手に達成にしない(ready=「達成にする」を出してよい、だけを返す)。上が達成なら、その下は達成とみる。
-   all(並び, {won:{id: 1}(達成), part:{id: 1}(一部達成), count(科目)→過去問の数, plans(id)→[{pct, ok}…](その要件のための計画), gauge(id)→{pct, val, full}か null(記録から出した進み。省いてよい)})
-     = {id: {st("ok"|"part"|"no"), own(自分に達成の印), ready, n(下の要件の数), ok, part, no(下の状態ごとの数), rate(達成の割合 %), pct(進み %。測れなければ null), val(「3/10」など), ga(記録から進みを出しているか。下の要件が出していれば、割合は下の平均)}}
+   all(並び, {won:{id: 1}(達成), part:{id: 1}(一部達成), count(科目)→過去問の数, plans(id)→[{pct, ok}…](その要件のための計画), gauge(id, {n(達成した下の目標の数), of, unit})→{pct, val, full}か null(その目標の条件から出した進み。省いてよい)。条件のある目標は、full なら自動で達成・少しでも進んでいれば一部達成)})
+     = {id: {st("ok"|"part"|"no"), own(自分に達成の印), ready, n(下の要件の数), ok, part, no(下の状態ごとの数), rate(達成の割合 %), pct(進み %。測れなければ null), val(「3/10」など), rule(条件のある目標か), full(条件に届いているか), ga(記録から進みを出しているか。下の要件が出していれば、割合は下の平均)}}
    next(並び, 状態) = 次にやる節(下にまだの要件が無いもの。期限の近い順)
    pace(節, %, 今日) = {left(残りの日数。期限なしは null), exp(今日までに進んでいるはずの%), st("over"|"late"|"ok"|"")} */
 window.ReqState = (function () {
   function all(list, src) {
-    var m = {}, down = {};
+    var m = {}, down = {}, au = {};
     list.forEach(function (g) { (down[g.up] || (down[g.up] = [])).push(g); });
+    /* 条件のある目標の今(下の目標を数える条件があるので、下から順に出す) */
+    function auto(g) {
+      if (g.id in au) return au[g.id]; var ks = down[g.id] || [], n = 0;
+      ks.forEach(function (k) { var x = auto(k); if (src.won[k.id] || (x && x.full)) n++; });
+      return (au[g.id] = src.gauge ? src.gauge(g.id, { n: n, of: ks.length, unit: "個" }) : null);
+    }
     function one(g, above) {
-      var ks = down[g.id] || [], own = !!src.won[g.id], ok = above || own, c = { ok: 0, part: 0, no: 0 }, full = ks.length > 0, any = false, ms = ReqTree.measure(g), val = "", pct = null, ready = false, ga = src.gauge ? src.gauge(g.id) : null, deep = false, sum = 0;
+      var ks = down[g.id] || [], ga = auto(g), own = !!src.won[g.id], ok = above || own || !!(ga && ga.full), c = { ok: 0, part: 0, no: 0 }, full = ks.length > 0, any = false, ms = ReqTree.measure(g), val = "", pct = null, ready = false, deep = false, sum = 0;
       ks.forEach(function (k) {
         var x = one(k, ok); if (x.ga) deep = true; sum += x.pct || 0; c[x.st]++; c.ok += x.ok; c.part += x.part; c.no += x.no;
         if (x.st !== "ok") full = false; if (x.st !== "no") any = true;
@@ -492,7 +493,7 @@ window.ReqState = (function () {
       }
       if (deep && !ok) pct = rate = sum / ks.length;
       if (ga) { ready = ga.full; pct = ga.pct; val = ga.val; if (!ok) rate = pct; }
-      return (m[g.id] = { ga: !!ga || deep, st: ok ? "ok" : any || src.part[g.id] ? "part" : "no", own: own, ready: ready && !ok, n: n, ok: c.ok, part: c.part, no: c.no, rate: rate, pct: ok ? 100 : pct, val: val });
+      return (m[g.id] = { ga: !!ga || deep, rule: !!ga, full: !!(ga && ga.full), st: ok ? "ok" : any || (ga ? ga.pct > 0 : src.part[g.id]) ? "part" : "no", own: own, ready: ready && !ok && !ga, n: n, ok: c.ok, part: c.part, no: c.no, rate: rate, pct: ok ? 100 : pct, val: val });
     }
     (down[""] || []).forEach(function (g) { one(g, false); });
     return m;
@@ -758,7 +759,7 @@ window.Ui = (function () {
 })();
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202612312200 needs:Ui -->
+<!-- part:Btn v202701021108 needs:Ui -->
 <style>
 /* Btn の見た目: ボタンは3種類(主=塗りつぶし・副=枠だけ・注意=赤い枠)×2つの大きさ(普通・小) */
 .btn{background:var(--acc);color:var(--on-acc);border:0;border-radius:var(--r1);padding:0 var(--s3);min-height:var(--tap);font-weight:700;font-size:var(--f2);display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
@@ -802,6 +803,7 @@ window.Btn = (function () {
     flow: "M6 4h12v4H6zM6 16h12v4H6zM12 8v8", ext: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6", list: "M5 7h14M5 12h14M5 17h9", ai: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
     home: "M4 11l8-7 8 7M6 10v10h12V10", cal: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4", bolt: "M13 3L5 14h6l-1 7 8-11h-6z", chart: "M5 20V11M11 20V4M17 20v-6M3 20h18",
     gear: "M12 9a3 3 0 100 6 3 3 0 000-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1",
+    desk: "M12 2.5a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6zM5.5 13.5c.3-2 2-3.2 3.8-3.2h5.4c1.8 0 3.5 1.2 3.8 3.2M12 14.2c-1.6-1.2-3.8-1.5-6-1.3v5.6c2.2-.2 4.4.1 6 1.3 1.6-1.2 3.8-1.5 6-1.3v-5.6c-2.2-.2-4.4.1-6 1.3zM12 14.2v5.6M2.5 21.5h19",
     grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
     flag: "M6 21V4M6 5h11l-2 4 2 4H6",
     gym: "M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12", food: "M7 3v8M4 3v5a3 3 0 006 0V3M7 11v10M17 3c-2.5 1.5-3 5-3 9h3zM17 12v9", moon: "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z", breath: "M12 4a8 8 0 100 16 8 8 0 000-16zM12 9a3 3 0 100 6 3 3 0 000-6z", undo: "M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-3", pulse: "M3 12h4l2.5-6 4.5 12 2.5-6H21",
@@ -847,13 +849,245 @@ window.Btn = (function () {
 })();
 </script>
 <!-- /part:Btn -->
-<!-- part:Lines v202701011138 needs:(なし) -->
+<!-- part:Gauge v202612312200 needs:Dates -->
+<script>
+/* Gauge: 目標の「どうなったら進んだと数えるか」の計算だけの部品。画面・保存・記録の中身は知らない。達成にするのは人(ここは割合だけ)。
+   条件 = {s(見る記録の印。"el:タスク"・"kp:分野"・"kian"・"min"・"plan"), p("all"=通算・"week"=週に n 以上の週を数える・"day"=1日に n 以上の日を数える), n(1週間・1日の量), g(ゴールの量)}
+   Gauge.fix(値) = 記録に残す形(読めなければ null)
+   Gauge.calc(条件, {from(目標の始め。無ければ ""), today, days(s)→{日付: 量…}, total(s)→通算の量(日ごとに分からない記録だけ。日ごとで数えるなら null)}, 数の書き方, 単位) = {now, pct, val(「120/3000問」「3/12週」), full}
+   Gauge.text(条件, 見る記録の名前, 単位, 数の書き方) = 「短答演習 1週間に 100問 以上を 12週」 */
+window.Gauge = (function () {
+  var PER = { all: "", week: "週", day: "日" };
+  function fix(c) {
+    if (!c || typeof c.s !== "string" || !/^(el:.+|kp:.*|kian|min|plan)$/.test(c.s) || !(+c.g > 0)) return null;
+    var p = PER[c.p] == null || c.s.slice(0, 3) === "kp:" ? "all" : c.p, o = { s: c.s, p: p, g: +c.g }; if (p !== "all") o.n = +c.n > 0 ? +c.n : 1; return o;
+  }
+  function calc(c, src, fmt, unit) {
+    var now = 0, t = c.p === "all" ? src.total(c.s) : null, by = {}, d;
+    if (t != null) now = t;
+    else {
+      d = src.days(c.s);
+      Object.keys(d).forEach(function (k) { if (k > src.today || (src.from && k < src.from)) return; var w = c.p === "all" ? "" : c.p === "day" ? k : Dates.shift(k, -Dates.wd(k)); by[w] = (by[w] || 0) + d[k]; });
+      now = c.p === "all" ? by[""] || 0 : Object.keys(by).filter(function (k) { return by[k] >= c.n - 1e-9; }).length;
+    }
+    return { now: now, pct: Math.min(100, now / c.g * 100), val: fmt(now) + "/" + fmt(c.g) + (PER[c.p] || unit), full: now >= c.g - 1e-9 };
+  }
+  function text(c, name, unit, fmt) { return name + " " + (c.p === "all" ? fmt(c.g) + unit : (c.p === "week" ? "1週間に " : "1日に ") + fmt(c.n) + unit + " 以上を " + fmt(c.g) + PER[c.p]); }
+  return { fix: fix, calc: calc, text: text };
+})();
+</script>
+<!-- /part:Gauge -->
+<!-- part:Rule v202701021108 needs:Gauge -->
+<script>
+/* Rule: 「どうなったら達成か」の条件の計算だけの部品。画面・保存・記録の中身は知らない(数は src から受け取る)。目標と、1日の松・竹・梅の各段が、同じ形を使う。
+   条件 = {m("all"=全部みたす・"any"=どれか1つ), r:[項目…]}
+   項目 = {k:"card", im(重要度 1〜3。0=全部), sj(分野。""=全部), lv(Rule.ST の番号。この覚え具合以上), q, n} カード
+        | {k:"kako", st("k"=起案済み・"r"=論証の編集済み・"x"=反映か不採用で処理ずみ), sj, yr(年度。""=全部), q, n} 過去問(1つの科目+年度で1通)
+        | {k:"tan", sj, q, n} 短答 | {k:"body", w("tr"・"food"・"mind"), n(日)} | {k:"kids", q, n} 下の目標 | {k:"g", s, p, n, g} タスク・時間(形は Gauge)
+     q("all"=全部・"any"=どれか・"n"=n 以上) / by(この日までに。省いてよい) / at(はじめて届いた時刻。by のあるときだけ控える)
+   Rule.fix(値) = 記録に残す形(項目が無ければ null) / Rule.of(Gauge の条件)・Rule.gauge(条件) = 前の版の形との行き来(表せなければ null)
+   Rule.calc(条件, {today, card(項目)・kako(項目)・tan(項目)・body(項目)・kids(項目)→{n(届いた数), of(全部の数), unit}か null(データがまだ届いていない), gauge(項目)→{pct, val, full, snap(今の合計だけが分かる記録)}, seen(項目, 番号, 届いたか)→届いたか(1日の段で、届いた時刻を見るときだけ)}, 数の書き方)
+     = {full, pct, val, off(全部が未接続), items:[{ok, pct, val, off, over(期限を過ぎた), now(今は届いている)}…]}
+   Rule.text(項目, {sj(k)→分野の名前, src(s)→{n, u}, fmt, md}) = 1行の文 */
+window.Rule = (function () {
+  var ST = ["未習", "苦手", "うろ覚え", "覚えかけ", "自信あり"], KAKO = { k: "起案済み", r: "論証の編集済み", x: "反映か不採用で処理ずみ" }, BODY = { tr: "トレ", food: "食事の記録", mind: "ブレスワーク" }, OFF = "未接続";
+  function int(v, a, b, d) { v = Math.round(+v); return v >= a && v <= b ? v : d; }
+  function str(v) { return typeof v === "string" ? v.slice(0, 40) : ""; }
+  function item(x) {
+    if (!x || typeof x !== "object") return null;
+    var o = { k: x.k }, g;
+    if (x.k === "g") { g = Gauge.fix(x); if (!g) return null; Object.keys(g).forEach(function (k) { o[k] = g[k]; }); }
+    else if (x.k === "body") { o.w = BODY[x.w] ? x.w : "tr"; o.n = +x.n > 0 ? +x.n : 1; }
+    else if (x.k === "card" || x.k === "kako" || x.k === "tan" || x.k === "kids") {
+      if (x.k === "card") { o.im = int(x.im, 0, 3, 0); o.sj = str(x.sj); o.lv = int(x.lv, 1, 4, 3); }
+      if (x.k === "kako") { o.st = KAKO[x.st] ? x.st : "k"; o.sj = str(x.sj); o.yr = o.sj ? str(x.yr) : ""; }
+      if (x.k === "tan") o.sj = str(x.sj);
+      o.q = x.k === "kako" && o.yr ? "all" : x.q === "any" || x.q === "n" ? x.q : "all"; if (o.q === "n") o.n = +x.n > 0 ? +x.n : 1;
+    } else return null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(x.by || "")) { o.by = x.by; if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(x.at || "")) o.at = x.at; }
+    return o;
+  }
+  function fix(v) { var r = v && Array.isArray(v.r) ? v.r.map(item).filter(Boolean).slice(0, 12) : []; return r.length ? { m: v.m === "any" ? "any" : "all", r: r } : null; }
+  function of(c) { c = Gauge.fix(c); return !c ? null : fix({ m: "all", r: [c.s.slice(0, 3) === "kp:" ? { k: "kako", st: "k", sj: c.s.slice(3), q: "n", n: c.g } : { k: "g", s: c.s, p: c.p, n: c.n, g: c.g }] }); }
+  function gauge(v) {
+    var x = v && v.r.length === 1 ? v.r[0] : null; if (!x || x.by) return null;
+    return x.k === "g" ? Gauge.fix(x) : x.k === "kako" && x.st === "k" && !x.yr && x.q === "n" ? Gauge.fix({ s: "kp:" + x.sj, p: "all", g: x.n }) : null;
+  }
+  function one(x, i, src, fmt) {
+    var v = x.k === "g" ? src.gauge(x) : src[x.k](x), full, pct, val, snap = true, ok, over = false;
+    if (!v) return { ok: !!(x.at && x.at.slice(0, 10) <= x.by), pct: 0, val: OFF, off: true, over: false, now: false };
+    if (x.k === "g") { full = v.full; pct = v.pct; val = v.val; snap = !!v.snap; }
+    else { var need = x.k === "body" ? x.n : x.q === "all" ? v.of : x.q === "any" ? 1 : x.n; full = need > 0 && v.n >= need - 1e-9; pct = need > 0 ? Math.min(100, v.n / need * 100) : 0; val = fmt(v.n) + "/" + fmt(need) + v.unit; }
+    ok = src.seen ? src.seen(x, i, full) : full;
+    /* 期限つき: 期限までに届いたことがあれば、あとで数が戻っても達成。今の合計だけが分かる記録は、期限を過ぎてから届いても数えない */
+    if (x.by) { if (x.at) ok = x.at.slice(0, 10) <= x.by; else if (src.today > x.by) { if (snap) ok = false; } over = !ok && (src.today > x.by || !!x.at); }
+    return { ok: ok, pct: ok ? 100 : Math.min(99, pct), val: val, off: false, over: over, now: full };
+  }
+  function calc(c, src, fmt) {
+    var l = c.r.map(function (x, i) { return one(x, i, src, fmt); }), n = l.filter(function (y) { return y.ok; }).length, full = c.m === "any" ? n > 0 : n === l.length;
+    var pct = full ? 100 : c.m === "any" ? Math.max.apply(null, l.map(function (y) { return y.pct; })) : l.reduce(function (s, y) { return s + y.pct; }, 0) / l.length;
+    return { full: full, pct: pct, val: l.length === 1 ? l[0].val : n + "/" + (c.m === "any" ? 1 : l.length), off: l.every(function (y) { return y.off; }), items: l };
+  }
+  function text(x, o) {
+    var s = x.sj ? o.sj(x.sj) + " " : "", u = { card: "枚", kako: "通", tan: "問", kids: "個" }[x.k], q = x.q === "all" ? "全部" : x.q === "any" ? "どれか1" + u : x.q === "n" ? o.fmt(x.n) + u + "以上" : "", t, g;
+    if (x.k === "g") { g = o.src(x.s); t = Gauge.text(x, g.n, g.u, o.fmt); }
+    else if (x.k === "card") t = (x.im ? "重要度" + x.im + " " : "") + s + "カード " + q + " " + ST[x.lv] + (x.lv < 4 ? "以上" : "");
+    else if (x.k === "kako") t = (s || "過去問 ") + (x.yr ? x.yr : q) + " " + KAKO[x.st];
+    else if (x.k === "tan") t = "短答 " + s + q + "解く"; else if (x.k === "body") t = BODY[x.w] + " " + o.fmt(x.n) + "日"; else t = "下の目標 " + q + " 達成";
+    return t + (x.by ? " ・ " + o.md(x.by) + "まで" : "");
+  }
+  return { ST: ST, KAKO: KAKO, BODY: BODY, OFF: OFF, fix: fix, of: of, gauge: gauge, calc: calc, text: text };
+})();
+</script>
+<!-- /part:Rule -->
+<!-- part:RuleForm v202701021108 needs:Ui,Btn,Gauge,Rule -->
+<style>
+/* RuleForm の見た目: 条件1つずつの囲み(見るもの・今の数・外す)と、選ぶ欄の並び。一番下に、足せるもの */
+.rul .it{border-top:1px solid var(--line);padding:var(--s2) 0}
+.rul .it:first-child{border-top:0;padding-top:0}
+.rul .hd{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:var(--s1);align-items:center}
+.rul .vl{font-size:var(--f1);color:var(--sub);font-variant-numeric:tabular-nums;text-align:right}
+.rul .vl.ok{color:var(--ok-t);font-weight:700}
+.rul .hd button{width:40px;height:40px;border-radius:var(--r1);border:1px solid var(--line);background:transparent;color:var(--sub);padding:0;display:flex;align-items:center;justify-content:center}
+.rul .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s1);margin-top:var(--s1)}
+.rul .g2>.all{grid-column:1/-1}
+.rul .g2 select{padding:0 var(--s1)}
+.rul .ln{display:flex;align-items:center;gap:var(--s1);min-width:0}
+.rul .ln input{flex:1;text-align:right;padding:0 var(--s1)}
+.rul .ln span{color:var(--sub);white-space:nowrap}
+.rul .chips{margin-top:var(--s1)}
+.rul .chips button{font-size:var(--f1);display:inline-flex;align-items:center;gap:var(--s1)}
+.rul .chips .ic{width:14px;height:14px}
+</style>
+<script>
+/* RuleForm: 条件(Rule)を選んで組む欄。保存は知らない。選ぶ欄がほとんどで、文字は打たない。
+   env = {srcs()→[{s, n(名前), u(単位), nd(1日ごとでは数えないなら 1), g(ゴールの初めの量)}…], subj()→[[k, 分野の名前]…], years(分野)→[年度…], day(1日の段なら 1: その日の分だけを見るので、期限・週ごと・全部は出さない), kids(下の目標を選べるか), show(条件)→Rule.calc の結果}
+   RuleForm.html(条件か null, env) / RuleForm.on(種類, 押した要素, 条件か null, env) = undefined(この部品の印でない)か {c: 新しい条件か null, r: 描き直すか}
+   印: data-ra(押すもの)・data-ru="番号:欄"(選ぶ・数) */
+window.RuleForm = (function () {
+  var esc = Ui.esc, NAME = { card: "ロジックチャート", kako: "過去問", tan: "短答", g: "タスク・時間", body: "ボディメイク", kids: "下の目標" }, UNIT = { card: "枚", kako: "通", tan: "問", body: "日", kids: "個" };
+  function first(k, env) {
+    var d = env.day, s = env.srcs()[0];
+    return { card: { k: "card", im: 1, sj: "", lv: 3, q: "all" }, kako: d ? { k: "kako", st: "k", sj: "", yr: "", q: "n", n: 1 } : { k: "kako", st: "k", sj: "", yr: "", q: "all" }, tan: { k: "tan", sj: "", q: "n", n: d ? 20 : 500 },
+      g: s && { k: "g", s: s.s, p: "all", g: d ? Math.max(1, Math.round(s.g / 30)) : s.g }, body: { k: "body", w: "tr", n: d ? 1 : 10 }, kids: { k: "kids", q: "all" } }[k];
+  }
+  function src(env, s) { return env.srcs().filter(function (x) { return x.s === s; })[0] || { s: s, n: "(消したタスク)", u: "" }; }
+  function row(x, i, v, env) {
+    var d = env.day, u = UNIT[x.k], h = "", today = d && (x.k === "tan" || (x.k === "kako" && x.st === "k"));
+    function sel(k, list, val, name, all) { return '<select data-ru="' + i + ":" + k + '"' + (all ? ' class="all"' : "") + ' aria-label="' + name + '">' + Ui.opts(list, val) + "</select>"; }
+    function num(k, val, name, unit, all) { return '<div class="ln' + (all ? " all" : "") + '"><input type="number" inputmode="decimal" min="0" data-ru="' + i + ":" + k + '" value="' + val + '" aria-label="' + name + '"><span>' + esc(unit) + "</span></div>"; }
+    function subj() { return sel("sj", [["", "分野 全部"]].concat(env.subj()), x.sj, "分野"); }
+    function many(ga) { return sel("q", [["all", "全部" + ga], ["any", "どれか1" + u + ga], ["n", "決めた" + u + "数" + ga]], x.q, "どれだけ", x.q !== "n") + (x.q === "n" ? num("n", x.n, "数", u + "以上") : ""); }
+    if (x.k === "card") h = sel("im", [["0", "重要度 全部"], ["1", "重要度1"], ["2", "重要度2"], ["3", "重要度3"]], String(x.im), "重要度") + subj() + many("が") + sel("lv", [1, 2, 3, 4].map(function (n) { return [String(n), Rule.ST[n] + (n < 4 ? "以上" : "")]; }), String(x.lv), "覚え具合", 1);
+    else if (x.k === "kako") h = subj() + (x.sj && !today ? sel("yr", [["", "年度 全部"]].concat(env.years(x.sj).map(function (y) { return [y, y]; })), x.yr, "年度") : "") + sel("st", Object.keys(Rule.KAKO).map(function (k) { return [k, Rule.KAKO[k]]; }), x.st, "どこまで", x.sj && !today) + (today ? num("n", x.n || 1, "通数", "通以上", 1) : x.yr ? "" : many("が"));
+    else if (x.k === "tan") h = today ? num("n", x.n || 1, "数", u + "以上", 1) : subj().replace("<select", '<select class="all"') + many("を");
+    else if (x.k === "body") h = sel("w", Object.keys(Rule.BODY).map(function (k) { return [k, Rule.BODY[k]]; }), x.w, "見る記録", d) + (d ? "" : num("n", x.n, "日数", "日以上"));
+    else if (x.k === "kids") h = many("が");
+    else {
+      var s = src(env, x.s), l = env.srcs(), pu = x.p === "week" ? "週" : x.p === "day" ? "日" : s.u;
+      h = sel("s", (l.some(function (y) { return y.s === x.s; }) ? [] : [[s.s, s.n]]).concat(l.map(function (y) { return [y.s, y.n]; })), x.s, "見る記録", 1) +
+        (d ? "" : sel("p", [["all", "通算"], ["week", "1週間ごと"], ["day", "1日ごと"]].filter(function (y) { return !s.nd || y[0] !== "day"; }), x.p, "数え方", x.p === "all" ? 0 : 1)) + (x.p === "all" ? "" : num("n", x.n, "1回分の量", s.u + "以上を")) + num("g", x.g, "ゴールの量", pu + "以上", d);
+    }
+    return '<div class="it"><div class="hd"><b>' + NAME[x.k] + '</b><span class="vl' + (v.ok ? " ok" : "") + '">' + esc(val(v)) + "</span>" + Btn.html(Btn.icon("x"), { kind: "raw", icon: false, attr: 'data-ra="del:' + i + '" aria-label="' + NAME[x.k] + ' を外す"' }) + '</div><div class="g2">' + h + "</div>" +
+      (d ? "" : '<label class="f">いつまでに</label><input type="date" data-ru="' + i + ':by" value="' + (x.by || "") + '" aria-label="いつまでに">') + "</div>";
+  }
+  function val(v) { return v.val + (v.over ? " 期限すぎ" : ""); }
+  function html(c, env) {
+    var r = c && c.r.length ? c : null, v = r ? env.show(r).items : [], ks = ["card", "kako", "tan", "g", "body"].concat(env.kids ? ["kids"] : []);
+    return '<div class="rul">' + (r && r.r.length > 1 ? '<div class="seg u-mb10">' + [["all", "全部みたす"], ["any", "どれか1つ"]].map(function (y) { return Btn.html(y[1], { kind: "raw", icon: false, cls: r.m === y[0] ? "on" : "", attr: 'data-ra="m:' + y[0] + '"' }); }).join("") + "</div>" : "") +
+      (r ? r.r.map(function (x, i) { return row(x, i, v[i], env); }).join("") : "") + '<div class="chips">' + ks.filter(function (k) { return first(k, env); }).map(function (k) { return Btn.html(NAME[k], { kind: "raw", icon: "plus", attr: 'data-ra="add:' + k + '"' }); }).join("") + "</div></div>";
+  }
+  function on(type, t, c, env) {
+    var b = type === "click" && t.closest ? t.closest("[data-ra]") : null, k, x, s, root;
+    if (b) {
+      k = b.getAttribute("data-ra").split(":"); c = c ? JSON.parse(JSON.stringify(c)) : { m: "all", r: [] };
+      if (k[0] === "add") c.r.push(first(k[1], env)); else if (k[0] === "del") c.r.splice(+k[1], 1); else c.m = k[1];
+      return { c: Rule.fix(c), r: true };
+    }
+    k = t.getAttribute && t.getAttribute("data-ru"); if (!k || type !== "change" || !c) return undefined;
+    c = JSON.parse(JSON.stringify(c)); k = k.split(":"); x = c.r[+k[0]]; if (!x) return undefined; delete x.at;
+    if (k[1] === "n" || k[1] === "g") {
+      s = Math.max(0, parseFloat(t.value) || 0); x[k[1]] = s || 1; c = Rule.fix(c); root = t.closest(".rul");
+      /* 数を直したときは、次に押すボタンが消えないように、今の数だけを書き直す */
+      if (root) env.show(c).items.forEach(function (v, i) { var e = root.querySelectorAll(".vl")[i]; if (e) { e.textContent = val(v); e.classList.toggle("ok", v.ok); } });
+      return { c: c, r: !s };
+    }
+    x[k[1]] = t.value;
+    if (k[1] === "sj") x.yr = "";
+    if (k[1] === "q" && t.value === "n") x.n = { card: 10, kako: 10, tan: 500, kids: 1 }[x.k];
+    if (k[1] === "s") { s = src(env, t.value); x.p = "all"; x.g = env.day ? Math.max(1, Math.round((s.g || 30) / 30)) : s.g || 10; }
+    if (k[1] === "p") { x.n = x.n || 1; x.g = t.value === "all" ? src(env, x.s).g || 10 : t.value === "week" ? 10 : 30; }
+    if (env.day && x.k === "kako") { x.q = x.st === "k" ? "n" : "all"; x.n = x.n || 1; }
+    return { c: Rule.fix(c), r: true };
+  }
+  return { html: html, on: on };
+})();
+</script>
+<!-- /part:RuleForm -->
+<!-- part:RuleBook v202701021108 needs:Rule -->
+<script>
+/* RuleBook: 条件の出し入れ。目標ごとの条件は gc:{目標の id: 条件}(前の版の形 gx の c で表せるものは、そちらに置くので入らない)、計画ごとの松・竹・梅の「いつまでに」と条件は lr:{計画の id: [松, 竹, 梅]}、段 = {t("HH:MM"。""=その日中), n(量。0=松竹梅の数のまま), r(条件か null)}。画面と保存は知らない。
+   RuleBook.fixGoals(値)・fixLines(値) = 記録に残す形 / RuleBook.on(記録を返す関数) = {at(目標の id)→条件か null, put(id, 条件か null), drop([id…]), all(), set(控え), latch(id, 番号, 時刻)=期限つきの項目がはじめて届いた時刻を控える, line(計画の id)→段の並びか null, putLine(id, 段の並びか null)} */
+window.RuleBook = (function () {
+  function map(v, f) { var o = {}; if (v && typeof v === "object" && !Array.isArray(v)) Object.keys(v).forEach(function (k) { var x = f(v[k]); if (x) o[k] = x; }); return o; }
+  function tiers(v) {
+    if (!Array.isArray(v) || v.length !== 3) return null;
+    var l = v.map(function (x) { x = x || {}; return { t: /^([01]\d|2[0-3]):[0-5]\d$/.test(x.t || "") ? x.t : "", n: +x.n > 0 ? +x.n : 0, r: Rule.fix(x.r) }; });
+    return l.some(function (x) { return x.t || x.r; }) ? l : null;
+  }
+  function fixGoals(v) { return map(v, Rule.fix); }
+  function fixLines(v) { return map(v, tiers); }
+  function on(get) {
+    function put(key, id, x) { var s = get(), m = s[key] || {}; if (x) m[id] = x; else delete m[id]; if (Object.keys(m).length) s[key] = m; else delete s[key]; }
+    return {
+      at: function (id) { return (get().gc || {})[id] || null; }, put: function (id, c) { put("gc", id, Rule.fix(c)); }, drop: function (ids) { ids.forEach(function (id) { put("gc", id, null); }); },
+      all: function () { return get().gc || {}; }, set: function (v) { v = fixGoals(v); if (Object.keys(v).length) get().gc = v; else delete get().gc; },
+      latch: function (id, i, at) { var c = (get().gc || {})[id], x = c && c.r[i]; if (!x || !x.by || x.at) return false; x.at = at; return true; },
+      line: function (id) { return (get().lr || {})[id] || null; }, putLine: function (id, l) { put("lr", id, tiers(l)); }
+    };
+  }
+  return { fixGoals: fixGoals, fixLines: fixLines, on: on };
+})();
+</script>
+<!-- /part:RuleBook -->
+<!-- part:Clock v202701021108 needs:(なし) -->
+<script>
+/* Clock: 「その時刻までに、どれだけ済んでいたか」を、その日の実績から出す計算だけの部品。時刻の分からない実績は数えない(その日中かどうかだけが分かる)。画面と保存は知らない。
+   Clock.till(実績の並び, 時刻 "HH:MM", {pts:{元: [[時刻, その時刻に届いていた数]…]}, when(科目|年度)→起案を終えた時刻か ""}) = その時刻までの実績の並び(途中まで済んだ行は、量を減らした写し)
+   Clock.most([[時刻, 数]…], 時刻) = その時刻までに分かっている一番多い数 / Clock.fix(値) = {名前: [[時刻, 数]…]} の形にそろえる(無ければ null) / Clock.add(並び, 時刻, 数) = 数が増えたときだけ足した並び */
+window.Clock = (function () {
+  var T = /^([01]\d|2[0-3]):[0-5]\d$/;
+  function most(l, t) { return (l || []).reduce(function (m, x) { return x[0] <= t ? Math.max(m, x[1]) : m; }, 0); }
+  function till(acts, t, o) {
+    var left = {}, out = [];
+    acts.forEach(function (a) {
+      var n = +a.amt || 0, k = 0, w, c;
+      if (a.at) k = a.at <= t ? n : 0;
+      else if (a.src && o.pts[a.src]) { if (left[a.src] == null) left[a.src] = most(o.pts[a.src], t); k = Math.min(left[a.src], n); left[a.src] -= k; }
+      else { w = a.kp ? o.when(a.kp) : ""; k = w && w <= t ? n : 0; }
+      if (!(k > 0)) return; if (k === n) { out.push(a); return; }
+      c = JSON.parse(JSON.stringify(a)); c.amt = k; if (+c.min > 0) c.min = c.min * k / n; out.push(c);
+    });
+    return out;
+  }
+  function fix(v) {
+    var o = {}; if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+    Object.keys(v).forEach(function (k) { var l = (Array.isArray(v[k]) ? v[k] : []).filter(function (x) { return Array.isArray(x) && T.test(x[0]) && +x[1] > 0; }).map(function (x) { return [x[0], +x[1]]; }); if (l.length) o[k] = l; });
+    return Object.keys(o).length ? o : null;
+  }
+  function add(l, t, n) { l = (l || []).slice(); return T.test(t) && n > most(l, "99") ? l.concat([[t, n]]) : l; }
+  return { T: T, till: till, most: most, fix: fix, add: add };
+})();
+</script>
+<!-- /part:Clock -->
+<!-- part:Lines v202701021108 needs:(なし) -->
 <script>
 /* Lines: 1日の「松・竹・梅」の3つのラインの計算だけの部品(画面・保存・計画の中身は知らない)。
    計画ごとに残す形 = {s(見る記録。無ければ計画の量), v:[松, 竹, 梅](自分で決めた数。無ければ量から出す: 松=量・竹=75%・梅=50%)}
    形が無い計画 = 前の版の計画(松=量・梅=前の「1回分の合格ライン」・竹=その中間)
+   段ごとの決め x:[{t("HH:MM" までに。""=その日中), r(条件。数の代わりに見る。中身は知らない)}×3] は、形といっしょに渡す(保存は RuleBook)
    Lines.SRC = [[見る記録, 名前]…] / Lines.fix({計画の id: 形}) / Lines.one(形) / Lines.rank(数, [松, 竹, 梅]) = 3 松・2 竹・1 梅・0 未達
-   Lines.judge(形か null, 前の合格ライン, {rows:[{amt, done(超えた分も含む), unit}](その日のその計画の行), by:{kian, kp, tanto, min}(その日の数), base:{kian, kp, tanto, min}(量の目安), hand(自分で入れた数)}) = {s, unit, now, v, rank}
+   Lines.judge(形か null, 前の合格ライン, {rows:[{amt, done(超えた分も含む), unit}](その日のその計画の行), by:{kian, kp, tanto, min}(その日の数), base:{kian, kp, tanto, min}(量の目安), hand(自分で入れた数), till(時刻)→{rows, by, hand}(その時刻までに済んでいた分), rule(段の番号)→{full, val}}) = {s, unit, now, v, rank, x:[{t, r(条件の今の数。無ければ "")}×3]}
    単位のちがうタスクをまとめた計画は、% で数える */
 window.Lines = (function () {
   var SRC = [["", "計画の量"], ["kian", "起案の通数"], ["kp", "過去問の本数"], ["tanto", "短答の数"], ["min", "かけた時間"], ["num", "数を入れる"]];
@@ -871,20 +1105,28 @@ window.Lines = (function () {
     return r.map(function (x) { var n = amt * x; return whole ? Math.max(1, Math.ceil(n - 1e-9)) : Math.round(n * 100) / 100; });
   }
   function rank(now, v) { if (!(now > 0)) return 0; for (var i = 0; i < 3; i++) if (now >= v[i] - 1e-9) return 3 - i; return 0; }
+  /* 段ごとの決めの3つ(無ければ空の3つ) */
+  function tiers(conf) { return [0, 1, 2].map(function (i) { var y = (conf && conf.x && conf.x[i]) || {}; return { t: y.t || "", r: y.r || null }; }); }
   function judge(conf, ln, x) {
-    var s = (conf && conf.s) || "", rows = x.rows, same = rows.length > 0 && rows.every(function (r) { return r.unit === rows[0].unit; }), unit, amt, now, v;
-    if (s && s !== "num") { unit = UNIT[s]; amt = x.base[s] || 1; now = x.by[s] || 0; }
-    else if (!same) { unit = "%"; amt = 100; now = s || !rows.length ? 0 : rows.reduce(function (a, r) { return a + Math.min(1, r.done / r.amt); }, 0) / rows.length * 100; }
-    else { unit = rows[0].unit; amt = rows.reduce(function (a, r) { return a + r.amt; }, 0); now = s ? 0 : rows.reduce(function (a, r) { return a + r.done; }, 0); }
-    v = (conf && conf.v) || auto(amt, conf, ln);
-    now = Math.round(Math.max(now, x.hand || 0) * 100) / 100;
-    return { s: s, unit: unit, now: now, v: v, rank: rank(now, v) };
+    var s = (conf && conf.s) || "", rows = x.rows, same = rows.length > 0 && rows.every(function (r) { return r.unit === rows[0].unit; }), src = s && s !== "num", unit = src ? UNIT[s] : same ? rows[0].unit : "%";
+    var amt = src ? x.base[s] || 1 : same ? rows.reduce(function (a, r) { return a + r.amt; }, 0) : 100, v = (conf && conf.v) || auto(amt, conf, ln), rank = 0, all, i, q, seen = [], tr = tiers(conf);
+    function count(y) {
+      var l = y.rows, n = src ? y.by[s] || 0 : s || !l.length ? 0 : same ? l.reduce(function (a, r) { return a + r.done; }, 0) : l.reduce(function (a, r) { return a + Math.min(1, r.done / r.amt); }, 0) / l.length * 100;
+      return Math.round(Math.max(n, y.hand || 0) * 100) / 100;
+    }
+    all = count(x);
+    for (i = 0; i < 3; i++) {
+      q = tr[i].r && x.rule ? x.rule(i) : null; seen.push({ t: tr[i].t, r: tr[i].r ? (q ? q.val : "条件") : "" });
+      if (!rank && (tr[i].r ? q && q.full : reach(tr[i].t && x.till ? count(x.till(tr[i].t)) : all, v[i]))) rank = 3 - i;
+    }
+    return { s: s, unit: unit, now: all, v: v, rank: rank, x: seen };
   }
-  return { SRC: SRC, fix: fix, one: one, rank: rank, judge: judge };
+  function reach(n, v) { return n > 0 && n >= v - 1e-9; }
+  return { SRC: SRC, fix: fix, one: one, rank: rank, tiers: tiers, judge: judge };
 })();
 </script>
 <!-- /part:Lines -->
-<!-- part:Stamp v202701011138 needs:Ui -->
+<!-- part:Stamp v202701021108 needs:Ui -->
 <style>
 /* Stamp の見た目: 松竹梅のスタンプと、その日の計画ごとの1行(名前・数・スタンプ・数を入れる欄) */
 .stp{display:inline-block;line-height:1;font-style:normal;margin-left:var(--s1)}
@@ -896,46 +1138,69 @@ window.Lines = (function () {
 .stc .mk .stp{margin:0}
 .stc .mk.no{font-size:var(--f1);color:var(--sub)}
 .stc small span{white-space:nowrap}
-.stc input{flex:none;width:56px;text-align:right;padding:0 var(--s1)}
+.stc .in{display:flex;gap:var(--s1);flex:none}
+.stc .in input{width:56px;text-align:right;padding:0 var(--s1)}
+.stc .in input[type=time]{width:112px;text-align:left}
+.stc .r.w{flex-wrap:wrap}
+.stc .r.w .in{flex-basis:100%;justify-content:flex-end}
 </style>
 <script>
 /* Stamp: 松竹梅のスタンプの見せ方(絵を差し替えるのは ART だけ。SVG の文字列にもできる)。判定は知らない。
-   Stamp.html(段: 3 松・2 竹・1 梅・0 無し) / Stamp.card([{id, name, rank, now, unit, v, hand}…], {fmt, date, input(数を入れる欄を出すか)}) = 入れた欄の印は data-lc="日付|id" */
+   Stamp.html(段: 3 松・2 竹・1 梅・0 無し) / Stamp.card([{id, name, rank, now, unit, v, hand, x(段ごとの {t, r}), end(終えた時刻)}…], {fmt, date, input(数を入れる欄を出すか)}) = 入れた欄の印は data-lc="日付|id"。時刻で決めた段のある計画には、終えた時刻の欄(data-le="日付|id")も出す */
 window.Stamp = (function () {
   var NAME = ["", "梅", "竹", "松"], ART = ["", "🌸", "🎋", "🌲"], esc = Ui.esc;
   function html(rank) { return rank ? '<span class="stp" role="img" aria-label="' + NAME[rank] + '">' + ART[rank] + "</span>" : ""; }
   function card(list, o) {
     return '<div class="card stc">' + list.map(function (x) {
-      return '<div class="r"><span class="nm">' + esc(x.name) + "<small>" + esc(o.fmt(x.now) + x.unit) + " ・ <span>" + esc("松" + o.fmt(x.v[0]) + " 竹" + o.fmt(x.v[1]) + " 梅" + o.fmt(x.v[2])) + '</span></small></span><span class="mk' + (x.rank ? "" : " no") + '">' + (x.rank ? html(x.rank) : "未達") + "</span>" +
-        (o.input ? '<input type="number" inputmode="decimal" min="0" data-lc="' + esc(o.date + "|" + x.id) + '" value="' + (x.hand || "") + '" placeholder="数" aria-label="' + esc(x.name) + ' の数">' : "") + "</div>";
+      var tr = x.x || [], clock = tr.some(function (y) { return y.t; });
+      function tier(i) { var y = tr[i] || {}; return "<span>" + esc(NAME[3 - i] + (y.r ? " " + y.r : o.fmt(x.v[i])) + (y.t ? "(" + y.t.replace(/^0/, "") + "まで)" : "")) + "</span>"; }
+      return '<div class="r' + (clock ? " w" : "") + '"><span class="nm">' + esc(x.name) + "<small>" + esc(o.fmt(x.now) + x.unit) + " ・ " + [0, 1, 2].map(tier).join(" ") + '</small></span><span class="mk' + (x.rank ? "" : " no") + '">' + (x.rank ? html(x.rank) : "未達") + "</span>" +
+        (o.input ? '<span class="in">' + (clock ? '<input type="time" data-le="' + esc(o.date + "|" + x.id) + '" value="' + (x.end || "") + '" aria-label="' + esc(x.name) + ' を終えた時刻">' : "") + '<input type="number" inputmode="decimal" min="0" data-lc="' + esc(o.date + "|" + x.id) + '" value="' + (x.hand || "") + '" placeholder="数" aria-label="' + esc(x.name) + ' の数"></span>' : "") + "</div>";
     }).join("") + "</div>";
   }
   return { NAME: NAME, html: html, card: card };
 })();
 </script>
 <!-- /part:Stamp -->
-<!-- part:LineForm v202701011138 needs:Ui,Lines -->
+<!-- part:LineForm v202701021108 needs:Ui,Btn,Lines,RuleForm -->
 <style>
-/* LineForm の見た目: 見る記録と、松・竹・梅の数 */
-.lnf .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-top:var(--s2)}
-.lnf .g label{font-size:var(--f1);color:var(--sub);min-width:0}
-.lnf .g input{width:100%;min-width:0;text-align:right;padding:0 var(--s1)}
+/* LineForm の見た目: 見る記録と、松・竹・梅を1段ずつ(数か条件・いつまでに) */
+.lnf .tr{display:grid;grid-template-columns:1.2em minmax(0,1fr) 1.6em minmax(0,1.7fr) 40px;gap:var(--s1);align-items:center;margin-top:var(--s2)}
+.lnf .tr.no{grid-template-columns:1.2em minmax(0,1fr) 1.6em minmax(0,1.7fr)}
+.lnf .tr>span{font-size:var(--f1);color:var(--sub);white-space:nowrap}
+.lnf .tr>.by{grid-column:2/4}
+.lnf .tr input{text-align:right;padding:0 var(--s1)}
+.lnf .tr select{padding:0 var(--s1);font-size:var(--f1)}
+.lnf .tr button{width:40px;height:40px;border-radius:var(--r1);border:1px solid var(--line);background:transparent;color:var(--sub);padding:0;display:flex;align-items:center;justify-content:center}
+.lnf .tr button.on{background:var(--soft);border-color:var(--mark);color:var(--soft-t)}
+.lnf .rl{border:1px solid var(--line);border-radius:var(--r1);padding:var(--s2);margin-top:var(--s1)}
 </style>
 <script>
-/* LineForm: 見る記録と松竹梅の数を決める欄。保存は知らない。
-   LineForm.html(形か null, Lines.judge の結果(量から出した数と単位)) / LineForm.on(種類, 押した要素, 形か null, いま出している数) = undefined(この部品の印でない)か {c: 新しい形, r: "r"(描き直す)|"s"} */
+/* LineForm: 見る記録と、松・竹・梅それぞれの「数か条件」と「いつまでに」を決める欄。保存は知らない。
+   LineForm.html(形か null, Lines.judge の結果(量から出した数と単位), env(条件を選ぶ欄 RuleForm に渡すもの。無ければ条件は選べない)) / LineForm.on(種類, 押した要素, 形か null, いま出している数, env) = undefined(この部品の印でない)か {c: 新しい形, r: "r"(描き直す)|"s"}
+   印: data-lf="s"(見る記録)・"0"〜"2"(数)・"t0"〜"t2"(いつまでに)・"c0"〜"c2"(条件にする・数に戻す)。条件の欄は data-lr="段" の中 */
 window.LineForm = (function () {
-  function html(conf, x) {
-    var now = conf && conf.v ? conf.v : x.v;
-    return '<div class="lnf"><select data-lf="s" aria-label="見る記録">' + Ui.opts(Lines.SRC, (conf && conf.s) || "") + '</select><div class="g">' +
-      ["松", "竹", "梅"].map(function (n, i) { return "<label>" + n + "(" + Ui.esc(x.unit) + ')<input type="number" inputmode="decimal" min="0" data-lf="' + i + '" value="' + now[i] + '" aria-label="' + n + '"></label>'; }).join("") + "</div></div>";
+  var NAME = ["松", "竹", "梅"];
+  function times(t) { var l = [["", "その日中"]], m, v; for (m = 300; m < 1440; m += 30) { v = (m < 600 ? "0" : "") + Math.floor(m / 60) + ":" + (m % 60 ? "30" : "00"); l.push([v, v.replace(/^0/, "") + "まで"]); } if (t && !l.some(function (x) { return x[0] === t; })) l.splice(1, 0, [t, t.replace(/^0/, "") + "まで"]); return l; }
+  function html(conf, x, env) {
+    var now = conf && conf.v ? conf.v : x.v, tr = Lines.tiers(conf);
+    return '<div class="lnf"><select data-lf="s" aria-label="見る記録">' + Ui.opts(Lines.SRC, (conf && conf.s) || "") + "</select>" + NAME.map(function (n, i) {
+      var y = tr[i];
+      return '<div class="tr' + (env ? "" : " no") + '"><b>' + n + "</b>" + (y.r ? '<span class="by">条件</span>' : '<input type="number" inputmode="decimal" min="0" data-lf="' + i + '" value="' + now[i] + '" aria-label="' + n + '"><span>' + Ui.esc(x.unit) + "</span>") + '<select data-lf="t' + i + '" aria-label="' + n + ' いつまでに">' + Ui.opts(times(y.t), y.t) + "</select>" +
+        (env ? Btn.html(Btn.icon(y.r ? "x" : "list"), { kind: "raw", icon: false, cls: y.r ? "on" : "", attr: 'data-lf="c' + i + '" aria-label="' + n + (y.r ? " を数に戻す" : " を条件で決める") + '"' }) : "") + "</div>" + (y.r && env ? '<div class="rl" data-lr="' + i + '">' + RuleForm.html(y.r, env) + "</div>" : "");
+    }).join("") + "</div>";
   }
-  function on(type, t, conf, shown) {
-    var k = t.getAttribute && t.getAttribute("data-lf"), c, v, n;
-    if (k == null) return undefined;
+  function on(type, t, conf, shown, env) {
+    var box = t.closest && env ? t.closest("[data-lr]") : null, b = t.closest ? t.closest("[data-lf]") : null, k = b ? b.getAttribute("data-lf") : null, c, v, n, tr, i, r;
+    function put() { if (tr.some(function (y) { return y.t || y.r; })) { c.x = tr; if (!conf && !c.v) c.v = shown.slice(); } else delete c.x; }
+    if (!box && k == null) return undefined;
+    c = conf ? JSON.parse(JSON.stringify(conf)) : {}; tr = Lines.tiers(c);
+    if (box) { i = +box.getAttribute("data-lr"); r = RuleForm.on(type, t, tr[i].r, env); if (!r) return undefined; tr[i].r = r.c; put(); return { c: c, r: r.r ? "r" : "s" }; }
+    i = +k.slice(1);
+    if (type === "click" && k.charAt(0) === "c") { tr[i].r = tr[i].r ? null : { m: "all", r: [] }; put(); return { c: c, r: "r" }; }
     if (type !== "change") return { c: conf, r: "s" };
-    if (k === "s") return { c: t.value ? { s: t.value } : {}, r: "r" };
-    c = conf ? JSON.parse(JSON.stringify(conf)) : {};
+    if (k === "s") { delete c.v; delete c.s; if (t.value) c.s = t.value; return { c: c, r: "r" }; }
+    if (k.charAt(0) === "t") { tr[i].t = t.value; put(); return { c: c, r: "s" }; }
     n = parseFloat(t.value);
     if (!(n > 0)) { delete c.v; return { c: c, r: "r" }; }
     v = (c.v || shown).slice(); v[+k] = n; c.v = v;
@@ -1384,7 +1649,7 @@ window.DayList = { html: function (days) {
 } };
 </script>
 <!-- /part:DayList -->
-<!-- part:ReqNode v202612312200 needs:Ui,Btn,Prog,(鉛筆は Pencil) -->
+<!-- part:ReqNode v202701021108 needs:Ui,Btn,Prog,(鉛筆は Pencil) -->
 <style>
 /* ReqNode の見た目: 最終目標=1つの囲み。その中に、要件が線で枝分かれして並ぶ。下に要件のある節は、どの段でも同じ形でたためる */
 .rq{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s2);margin-bottom:var(--s2)}
@@ -1439,7 +1704,7 @@ button.gl{min-height:var(--tap)}
 </style>
 <script>
 /* ReqNode: 最終目標と要件の見せ方だけの部品(押した印は data-rq。何が起きるかはアプリ側が決める)。
-   ReqNode.html([節…]) = 木。節 = {id, name, st("ok"|"part"|"no"), own(自分に達成の印), ready, val, meta, tone, sub(要件なら 1。名前の前に状態の印を出す), top(下に要件のある節と最終目標 {rate, ok, part, no}), kids:[節…], more(開いたときに下に出す HTML), bar(進みの棒の %。出さないなら null), act(達成のボタンを出すか), fold(""|"open"|"shut")}
+   ReqNode.html([節…]) = 木。節 = {id, name, st("ok"|"part"|"no"), own(自分に達成の印), ready, val, meta, tone, sub(要件なら 1。名前の前に状態の印を出す), top(下に要件のある節と最終目標 {rate, ok, part, no}), kids:[節…], more(開いたときに下に出す HTML), bar(進みの棒の %。出さないなら null), act(達成のボタンを出すか), auto(条件で自動で決まる目標なら 1。達成・一部達成のボタンを出さない), fold(""|"open"|"shut")}
      fold のある節(最終目標と、下に要件のある要件)は名前で開閉する。"shut" の間は、名前・割合・3つの数だけを出す(ボタン・more・kids は出さない)
      印: fold:id(開閉) / open:id(名前) / done:id(達成・達成にする・取り消す) / part:id(→一部達成)
    ReqNode.sum({name, rate, ok, part, no, meta, attr}) = 最終目標1つの割合と数の1行(ホーム) / ReqNode.count({ok, part, no}) = 3つの数 / ReqNode.mark(状態) = 小さな四角 / ReqNode.badge(最終目標か, 木に無い単独の目標か) / ReqNode.notes([[名前, 文]…]) = 節の下に小さく出す覚え(空の文は出さない)
@@ -1459,9 +1724,9 @@ window.ReqNode = (function () {
     var ok = n.st === "ok", t = n.top, bar = !t && n.bar != null && !ok, right = bar ? (n.val ? '<span class="vl">' + esc(n.val) + "</span>" : "") + '<span class="pc">' + Math.floor(n.bar) + "%</span>" : t ? '<span class="pc' + (ok ? " ok" : "") + '">' + Math.round(t.rate) + "%</span>" : n.val ? '<span class="vl">' + esc(n.val) + "</span>" : "";
     var shut = n.fold === "shut", press = n.fold ? 'data-rq="fold:' + esc(n.id) + '" aria-expanded="' + !shut + '"' : 'data-rq="open:' + esc(n.id) + '" aria-expanded="' + !!n.more + '"';
     var head = '<div class="n"><div class="hd">' + Btn.html((n.fold ? '<i class="tg' + (shut ? "" : " on") + '"></i>' : "") + (t && !n.sub ? "" : mark(n.st)) + "<span><b>" + esc(n.name) + "</b>" + (n.meta ? '<small class="' + (n.tone || "") + '">' + esc(n.meta) + "</small>" : "") + "</span>", { kind: "raw", icon: false, cls: "tx", attr: press }) + right +
-      (ok && n.own && n.act && !shut ? act("達成", "done", n, "done", "check") : "") + "</div>" + (t ? Prog.bar(t.rate, { tone: "ok" }) + (t.ok + t.part + t.no ? count(t) : "") : bar ? Prog.bar(n.bar, { tone: "ok" }) : "");
+      (ok && n.own && n.act && !n.auto && !shut ? act("達成", "done", n, "done", "check") : "") + "</div>" + (t ? Prog.bar(t.rate, { tone: "ok" }) + (t.ok + t.part + t.no ? count(t) : "") : bar ? Prog.bar(n.bar, { tone: "ok" }) : "");
     if (shut) return head + "</div>";
-    return head + (!ok && n.act ? '<div class="ac">' + (n.ready ? act("達成にする", "done", n, "main", "check") : act("達成", "done", n, "sub")) + act("→一部達成", "part", n, "sub") + "</div>" : "") +
+    return head + (!ok && n.act && !n.auto ? '<div class="ac">' + (n.ready ? act("達成にする", "done", n, "main", "check") : act("達成", "done", n, "sub")) + act("→一部達成", "part", n, "sub") + "</div>" : "") +
       (n.more ? '<div class="mr">' + n.more + "</div>" : "") + (n.kids && n.kids.length ? '<div class="ks">' + n.kids.map(node).join("") + "</div>" : "") + "</div>";
   }
   function sum(o) { return Btn.html('<span class="r"><b>' + esc(o.name) + "</b><b>" + Math.round(o.rate) + "%</b></span>" + (o.meta ? '<span class="sub">' + esc(o.meta) + "</span>" : "") + Prog.bar(o.rate, { mt: 1, tone: "ok" }) + (o.ok + o.part + o.no ? count(o) : ""), { kind: "raw", icon: false, cls: "rqs", attr: o.attr }); }
@@ -1727,66 +1992,6 @@ window.Cycle = (function () {
 })();
 </script>
 <!-- /part:Cycle -->
-<!-- part:Gauge v202612312200 needs:Dates -->
-<script>
-/* Gauge: 目標の「どうなったら進んだと数えるか」の計算だけの部品。画面・保存・記録の中身は知らない。達成にするのは人(ここは割合だけ)。
-   条件 = {s(見る記録の印。"el:タスク"・"kp:分野"・"kian"・"min"・"plan"), p("all"=通算・"week"=週に n 以上の週を数える・"day"=1日に n 以上の日を数える), n(1週間・1日の量), g(ゴールの量)}
-   Gauge.fix(値) = 記録に残す形(読めなければ null)
-   Gauge.calc(条件, {from(目標の始め。無ければ ""), today, days(s)→{日付: 量…}, total(s)→通算の量(日ごとに分からない記録だけ。日ごとで数えるなら null)}, 数の書き方, 単位) = {now, pct, val(「120/3000問」「3/12週」), full}
-   Gauge.text(条件, 見る記録の名前, 単位, 数の書き方) = 「短答演習 1週間に 100問 以上を 12週」 */
-window.Gauge = (function () {
-  var PER = { all: "", week: "週", day: "日" };
-  function fix(c) {
-    if (!c || typeof c.s !== "string" || !/^(el:.+|kp:.*|kian|min|plan)$/.test(c.s) || !(+c.g > 0)) return null;
-    var p = PER[c.p] == null || c.s.slice(0, 3) === "kp:" ? "all" : c.p, o = { s: c.s, p: p, g: +c.g }; if (p !== "all") o.n = +c.n > 0 ? +c.n : 1; return o;
-  }
-  function calc(c, src, fmt, unit) {
-    var now = 0, t = c.p === "all" ? src.total(c.s) : null, by = {}, d;
-    if (t != null) now = t;
-    else {
-      d = src.days(c.s);
-      Object.keys(d).forEach(function (k) { if (k > src.today || (src.from && k < src.from)) return; var w = c.p === "all" ? "" : c.p === "day" ? k : Dates.shift(k, -Dates.wd(k)); by[w] = (by[w] || 0) + d[k]; });
-      now = c.p === "all" ? by[""] || 0 : Object.keys(by).filter(function (k) { return by[k] >= c.n - 1e-9; }).length;
-    }
-    return { now: now, pct: Math.min(100, now / c.g * 100), val: fmt(now) + "/" + fmt(c.g) + (PER[c.p] || unit), full: now >= c.g - 1e-9 };
-  }
-  function text(c, name, unit, fmt) { return name + " " + (c.p === "all" ? fmt(c.g) + unit : (c.p === "week" ? "1週間に " : "1日に ") + fmt(c.n) + unit + " 以上を " + fmt(c.g) + PER[c.p]); }
-  return { fix: fix, calc: calc, text: text };
-})();
-</script>
-<!-- /part:Gauge -->
-<!-- part:GaugeForm v202612312200 needs:Ui,Btn,Gauge -->
-<style>
-/* GaugeForm の見た目: 見る記録・数え方・量を、上から順に選ぶ */
-.gau .ln{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1);margin-top:var(--s2)}
-.gau .ln input{width:84px;text-align:right;padding:0 var(--s1)}
-.gau .ln span{color:var(--sub)}
-</style>
-<script>
-/* GaugeForm: 目標の進みの条件(Gauge)を選ぶ欄。保存は知らない。
-   GaugeForm.html(条件か null, [{s, n(名前), u(単位), all(通算だけなら 1), nd(1日ごとでは数えないなら 1), g(ゴールの初めの量)}…]) / GaugeForm.on(種類, 押した要素, 条件か null, 見る記録の並び) = undefined(この部品の印でない)か、{c: 新しい条件か null, r: 描き直すか} */
-window.GaugeForm = (function () {
-  function src(l, s) { return l.filter(function (x) { return x.s === s; })[0] || null; }
-  function html(c, l) {
-    var x = c && (src(l, c.s) || { s: c.s, n: "(消したタスク)", u: "" }), a = 'data-ga="', u = x ? Ui.esc(x.u) : "";
-    function num(k, v, name) { return '<input type="number" inputmode="decimal" min="0" ' + a + k + '" value="' + v + '" aria-label="' + name + '">'; }
-    return '<div class="gau"><label class="f">見る記録</label><select ' + a + 's" aria-label="見る記録">' + Ui.opts([["", "なし(自分で決める)"]].concat((x && !src(l, x.s) ? [x] : []).concat(l).map(function (y) { return [y.s, y.n]; })), c ? c.s : "") + "</select>" +
-      (c ? (x.all ? "" : '<label class="f">数え方</label><div class="seg">' + [["all", "通算"], ["week", "1週間ごと"], ["day", "1日ごと"]].filter(function (y) { return !x.nd || y[0] !== "day"; }).map(function (y) { return Btn.html(y[1], { kind: "raw", icon: false, cls: c.p === y[0] ? "on" : "", attr: a + "p:" + y[0] + '"' }); }).join("") + "</div>") +
-        (c.p === "all" ? "" : '<div class="ln"><span>' + (c.p === "week" ? "1週間に" : "1日に") + "</span>" + num("n", c.n, "1回分の量") + "<span>" + u + " 以上</span></div>") +
-        '<div class="ln"><span>ゴール</span>' + num("g", c.g, "ゴールの量") + "<span>" + (c.p === "week" ? "週" : c.p === "day" ? "日" : u) + "</span></div>" : "") + "</div>";
-  }
-  function on(type, t, c, l) {
-    var b = t.closest ? t.closest("[data-ga]") : null; if (!b) return undefined;
-    var k = b.getAttribute("data-ga").split(":"), v = Math.max(0, parseFloat(b.value) || 0), x;
-    if (type === "click") { if (k[0] !== "p" || c.p === k[1]) return undefined; x = src(l, c.s); return { c: Gauge.fix({ s: c.s, p: k[1], n: c.n || 1, g: k[1] === "all" ? (x && x.g) || 10 : k[1] === "week" ? 10 : 30 }), r: true }; }
-    if (type !== "change") return undefined;
-    if (k[0] === "s") { x = src(l, b.value); return { c: x ? Gauge.fix({ s: x.s, p: "all", g: x.g || 10 }) : null, r: true }; }
-    c[k[0]] = v || 1; return { c: c, r: !v };
-  }
-  return { html: html, on: on };
-})();
-</script>
-<!-- /part:GaugeForm -->
 <!-- part:GoalNotes v202612312200 needs:Gauge -->
 <script>
 /* GoalNotes: 目標ごとに足した覚え(達成できなかったらどうなるか・達成したときの自分への印象・進みの条件)の出し入れ。目標の木(tg)とは別の欄 gx に置くので、前の版が木を書き直しても消えない。画面と保存は知らない。
@@ -1902,11 +2107,11 @@ window.AimBar = (function () {
 })();
 </script>
 <!-- /part:AimBar -->
-<!-- part:GoalAsk v202612312210 needs:Ui,Dates,ReqTree,ReqPick,GaugeForm -->
+<!-- part:GoalAsk v202701021108 needs:Ui,Dates,ReqTree,ReqPick,RuleForm -->
 <script>
 /* GoalAsk: 目標を1つ作る・直すときの質問の組(枠は Ask)。保存は知らない。
-   GoalAsk.spec({list()→目標の木, nodes(除く id)→[{id, name, depth, st}…], srcs()→見る記録の並び, done(答え), quit(), key}) = Ask の組
-   答え = {id, name, up(上の目標。無ければ ""), solo(上なしの単独の目標なら 1), from, due, c(進みの条件), no(達成できなかったらどうなるか), me(自分への前向きな印象)} */
+   GoalAsk.spec({list()→目標の木, nodes(除く id)→[{id, name, depth, st}…], rules(答え)→条件を選ぶ欄に渡すもの(RuleForm の env), done(答え), quit(), key}) = Ask の組
+   答え = {id, name, up(上の目標。無ければ ""), solo(上なしの単独の目標なら 1), from, due, r(達成の条件。無ければ null), no(達成できなかったらどうなるか), me(自分への前向きな印象)} */
 window.GoalAsk = { spec: function (o) {
   var esc = Ui.esc;
   function area(k, d, ph) { return Ui.card('<textarea rows="4" maxlength="300" data-gq="' + k + '" placeholder="' + esc(ph) + '" aria-label="' + esc(ph) + '">' + esc(d[k]) + "</textarea>"); }
@@ -1917,7 +2122,7 @@ window.GoalAsk = { spec: function (o) {
     { id: "up", q: "どの目標の下に入れますか？", html: function (d) {
       return ReqPick.html([{ id: "", name: "最終目標(いちばん上)", depth: 0 }, { id: "-", name: "上の目標なし", depth: 0 }], d.up ? [] : [d.solo ? "-" : ""], function (id) { return 'data-gu="' + id + '"'; }) + ReqPick.html(o.nodes(d.id), d.up ? [d.up] : [], function (id) { return 'data-gu="' + esc(id) + '"'; });
     }, on: function (type, t, d) { var b = type === "click" && t.closest("[data-gu]"), v; if (!b) return null; v = b.getAttribute("data-gu"); d.solo = v === "-" ? 1 : 0; d.up = v === "-" ? "" : v; return "r"; } },
-    { id: "cond", q: "何ができたら達成ですか？", opt: 1, html: function (d) { return Ui.card(GaugeForm.html(d.c, o.srcs())); }, on: function (type, t, d) { var x = GaugeForm.on(type, t, d.c, o.srcs()); if (!x) return null; d.c = x.c; return x.r ? "r" : "s"; }, skip: function (d) { d.c = null; } },
+    { id: "cond", q: "何ができたら達成ですか？", opt: 1, html: function (d) { return Ui.card(RuleForm.html(d.r, o.rules(d))); }, on: function (type, t, d) { var x = RuleForm.on(type, t, d.r, o.rules(d)); if (!x) return null; d.r = x.c; return x.r ? "r" : "s"; }, skip: function (d) { d.r = null; } },
     { id: "due", q: "いつまでに達成しますか？", opt: 1, html: function (d) { return Ui.card('<div class="fr2"><div><label class="f">始める日</label><input type="date" data-gd="from" value="' + d.from + '" aria-label="始める日"></div><div><label class="f">期限</label><input type="date" data-gd="due" value="' + d.due + '" aria-label="期限"></div></div>'); },
       on: function (type, t, d) { var k = type === "change" && t.getAttribute("data-gd"); if (!k) return null; d[k] = Dates.valid(t.value) ? t.value : ""; return "s"; }, check: function (d) { return d.due && d.from && d.due < d.from ? "期限が始める日より前です" : ""; }, skip: function (d) { d.due = ""; } },
     { id: "no", q: "達成できなかったら、どうなりますか？", html: function (d) { return area("no", d, "達成できなかったらどうなるか"); }, on: text, check: must("no", "達成できなかったらどうなるかを入れてください") },
@@ -1992,15 +2197,15 @@ window.Ask = { KEY: "accomplish_ask_v1:", mount: function (box, o) {
 } };
 </script>
 <!-- /part:Ask -->
-<!-- part:ReqForm v202612312200 needs:Ui,Btn,ReqTree,ReqPath,GaugeForm,Field -->
+<!-- part:ReqForm v202701021108 needs:Ui,Btn,ReqTree,ReqPath,RuleForm,Field -->
 <style>
 /* ReqForm の見た目: まだ入れていない大事な2つは、枠の色で分かる */
 .gfm textarea.need{border-color:var(--mark);box-shadow:0 0 0 1px var(--mark) inset}
 </style>
 <script>
 /* ReqForm: 前からある目標を1つ、1画面で直す欄(新しく作るときは GoalAsk)。保存は知らない(下書きを持つだけ)。
-   ReqForm.mount(入れ物, {path(上の目標の id)→[最終目標の名前 … その名前], ups(下書き)→[[id, 名前]…](付け替えられる上の目標), srcs()→見る記録の並び, kids(下書き)→HTML(いまある下の目標), change()})
-     = {open(節, 覚え {no, me, c}), value()→{goal, notes:{no, me, c}, left:[まだ入れていない大事な項目の名前…]}, render()} */
+   ReqForm.mount(入れ物, {path(上の目標の id)→[最終目標の名前 … その名前], ups(下書き)→[[id, 名前]…](付け替えられる上の目標), rules(下書き)→条件を選ぶ欄に渡すもの(RuleForm の env), kids(下書き)→HTML(いまある下の目標), change()})
+     = {open(節, 覚え {no, me, r(達成の条件か null)}), value()→{goal, notes:{no, me, r}, left:[まだ入れていない大事な項目の名前…]}, render()} */
 window.ReqForm = { mount: function (box, o) {
   var D = null, X = null, esc = Ui.esc, MUST = [["no", "達成できなかったらどうなるか", "達成できなかったらどうなるか"], ["me", "達成したときの、自分への前向きな印象", "例: 自分は自分との約束を守る"]];
   function render() {
@@ -2010,9 +2215,9 @@ window.ReqForm = { mount: function (box, o) {
       MUST.map(function (m) { return '<label class="f">' + m[1] + '</label><textarea rows="2" maxlength="300" data-gi="' + m[0] + '" class="' + (X[m[0]].trim() ? "" : "need") + '" placeholder="' + m[2] + '" aria-label="' + m[1] + '">' + esc(X[m[0]]) + "</textarea>"; }).join("") +
       '<div class="fr2 u-mt8"><div><label class="f">始める日</label><input type="date" data-gi="from" value="' + D.from + '" aria-label="始める日"></div><div><label class="f">期限</label><input type="date" data-gi="due" value="' + D.due + '" aria-label="期限"></div></div>' +
       (top && !D.solo ? "" : '<label class="f">上の目標</label><select data-gi="up" aria-label="上の目標">' + Ui.opts((top ? [["", "なし"]] : []).concat(o.ups(D)), D.up) + "</select>")) +
-      "<h2>どうなったら達成か</h2>" + Ui.card(GaugeForm.html(X.c, o.srcs())) + (kids ? "<h2>下の目標</h2>" + Ui.card(kids) : "") + "</div>";
+      "<h2>どうなったら達成か</h2>" + Ui.card(RuleForm.html(X.r, o.rules(D))) + (kids ? "<h2>下の目標</h2>" + Ui.card(kids) : "") + "</div>";
   }
-  function gauge(type, ev) { if (!D) return; var x = GaugeForm.on(type, ev.target, X.c, o.srcs()); if (!x) return; X.c = x.c; if (x.r) render(); o.change(); }
+  function gauge(type, ev) { if (!D) return; var x = RuleForm.on(type, ev.target, X.r, o.rules(D)); if (!x) return; X.r = x.c; if (x.r) render(); o.change(); }
   box.addEventListener("click", function (ev) { gauge("click", ev); });
   box.addEventListener("input", function (ev) { var k = ev.target.getAttribute("data-gi"); if (!D || !k) return; if (k === "name") D.name = ev.target.value; else if (k === "no" || k === "me") { X[k] = ev.target.value; ev.target.classList.toggle("need", !X[k].trim()); } });
   box.addEventListener("change", function (ev) {
@@ -2025,7 +2230,7 @@ window.ReqForm = { mount: function (box, o) {
 } };
 </script>
 <!-- /part:ReqForm -->
-<!-- part:MenuAsk v202701011138 needs:Ui,Btn,ReqPick,Volume,Cycle,Field,LineForm,(手順の図は FlowUI) -->
+<!-- part:MenuAsk v202701021108 needs:Ui,Btn,ReqPick,Volume,Cycle,Field,LineForm,(手順の図は FlowUI) -->
 <style>
 /* MenuAsk の見た目: 分野ごとの種類の並びと、タスク1つぶんの囲み */
 .mq .on small{margin-left:var(--s1);font-variant-numeric:tabular-nums}
@@ -2043,7 +2248,7 @@ window.ReqForm = { mount: function (box, o) {
    MenuAsk.spec({key, menuOnly(計画は作らずメニューだけ直す), done(答え), quit(),
      tasks()→[{id, name, unit, fd(分野), stims(やり方の並び)}…], fields()→[[k, 名前]…], units()→[[k, 名前]…], make(名前, 単位, 分野)→id, stim(id, やり方)=やり方を足す, amt(id)→量の初期値, min(id)→1つあたりの分, hm(分), fmt(数), lib()→保存したメニュー[{id, name, items, fl, rq}…],
      list()→目標の木, nodes()→[{id, name, depth, st}…], goal(上の id か "", 直す id か "", 済んだら呼ぶ関数(id))=目標の質問を開く, flows()→手順の並び[{id, name, boxes}…], boxes(選んだタスク)→はじめの手順, flow(入れ物, 手順, 控える関数)=手順の図を置く,
-     metrics()→量の数え方, metric(名前)→足した名前, shown(松竹梅の形, タスク, 前の合格ライン)→量から出した数と単位, due(答え)→終わりの日の文, dueOf(答え)→終わりの日, preview(計画)→HTML, auto(答え)→自動の名前})
+     metrics()→量の数え方, metric(名前)→足した名前, rules(松竹梅の段の条件を選ぶ欄に渡すもの。RuleForm の env), shown(松竹梅の形, タスク, 前の合格ライン)→量から出した数と単位, due(答え)→終わりの日の文, dueOf(答え)→終わりの日, preview(計画)→HTML, auto(答え)→自動の名前})
    答え = {ids:[目標…], part, items:[{el, amt, v, wy:[やり方…]}…], fl(使う手順の id), bx(手順), bt(手順をさわったか), tot:{タスク: 合計}, p:{kind, wd, n, from, to, tm, te, ln}(繰り返し。曜日の番号は 0=全部・1〜=タスクの番号), lm(1日の松竹梅。Lines の形), name}
    MenuAsk.blank(始める日) = 空の答え / MenuAsk.plan(答え) = 計画に入れる {kind, wd, sets} */
 window.MenuAsk = (function () {
@@ -2068,7 +2273,7 @@ window.MenuAsk = (function () {
     function put(d, el, x) { if (by(el) && !item(d, el)) { var it = { el: el, amt: o.amt(el) }; if (x) ["amt", "v", "wy"].forEach(function (k) { if (x[k] != null) it[k] = JSON.parse(JSON.stringify(x[k])); }); d.items.push(it); } }
     function live(d) { d.items = d.items.filter(function (x) { return by(x.el); }); return d.items; }
     function b(h, act, cls, name) { return Btn.html(h, { kind: "raw", icon: false, cls: cls || "", attr: 'data-mq="' + esc(act) + '"' + (name ? ' aria-label="' + esc(name) + '"' : "") }); }
-    function lines(d) { return LineForm.html(d.lm || {}, o.shown(d.lm || {}, good(d), d.p.ln)); }
+    function lines(d) { return LineForm.html(d.lm || {}, o.shown(d.lm || {}, good(d), d.p.ln), o.rules); }
     function chips(h) { return '<div class="chips u-mt0 u-mb10">' + h + "</div>"; }
     function acted(type, t) { var x = type === "click" && t.closest("[data-mq]"); return x ? x.getAttribute("data-mq") : ""; }
     function wrap(h) { return '<div class="mq">' + h + "</div>"; }
@@ -2113,7 +2318,7 @@ window.MenuAsk = (function () {
         return wrap(Ui.card(live(d).map(function (x) { var t = by(x.el); return '<div class="tk"><b>' + esc(t.name) + "</b>" + Volume.html(x, x.el, t.unit, o.metrics(), o.fmt, t.name) + (t.unit === "分" ? "" : '<div class="sub">' + o.hm(x.amt * o.min(x.el)) + "</div>") + "</div>"; }).join("")) +
           (o.menuOnly ? "" : "<h2>1日のライン</h2>" + Ui.card(lines(d), "lfc")));
       }, on: function (type, t, d) {
-        var l = LineForm.on(type, t, d.lm || {}, o.shown(d.lm || {}, good(d), d.p.ln).v); if (l) { d.lm = l.c; return l.r; }
+        var l = LineForm.on(type, t, d.lm || {}, o.shown(d.lm || {}, good(d), d.p.ln).v, o.rules); if (l) { d.lm = l.c; return l.r; }
         var r = Volume.on(type, t, function (id) { return item(d, id); }, o.metric), k = t.closest(".tk"), x, s;
         if (r === "s") { x = item(d, t.getAttribute("data-vo").split(":")[1]); s = k.querySelector(".sub"); if (s) s.textContent = o.hm(x.amt * o.min(x.el)); s = t.closest(".mq").querySelector(".lfc"); if (s) s.innerHTML = lines(d); } return r;
       }, check: function (d) { return good(d).length ? "" : "量を入れてください"; } },
@@ -2149,7 +2354,7 @@ window.MenuAsk = (function () {
 })();
 </script>
 <!-- /part:MenuAsk -->
-<!-- part:PlanForm v202701011138 needs:Ui,Btn,Plans,Field,ReqPick,Volume,Cycle,LineForm,(手順の図は FlowUI) -->
+<!-- part:PlanForm v202701021108 needs:Ui,Btn,Plans,Field,ReqPick,Volume,Cycle,LineForm,(手順の図は FlowUI) -->
 <style>
 .pvr{display:flex;justify-content:space-between;gap:var(--s2);font-size:var(--f1);padding:var(--s1) 0;border-top:1px solid var(--line)}
 .pvr:first-child{border-top:0}
@@ -2161,7 +2366,7 @@ window.MenuAsk = (function () {
 </style>
 <script>
 /* PlanForm: 前からある計画を1つ、1画面で直す欄(新しく作るときは MenuAsk)。保存は知らない(下書きを持つだけ)。
-   PlanForm.mount(入れ物, {els()→[[id, 名前, 単位, やり方の並び]…], list()→目標の木, nodes()→[{id, name, depth, st}…], link(計画)→{goal, aims, all}, due(計画)→期限, lib()→保存したメニュー, libPut(中身, 手順の id), amt(タスク)→量の初期値, name(下書き)→自動の名前, preview(下書き)→HTML, subj()→[[k, 分野の名前]…], kian(タスク)→起案か, metrics()・metric(名前)=量の数え方, fmt(数), flows()→手順の並び, line(計画の id)→松竹梅の形か null, shown(形, タスク, 前の合格ライン)→量から出した数と単位, change()})
+   PlanForm.mount(入れ物, {els()→[[id, 名前, 単位, やり方の並び]…], list()→目標の木, nodes()→[{id, name, depth, st}…], link(計画)→{goal, aims, all}, due(計画)→期限, lib()→保存したメニュー, libPut(中身, 手順の id), amt(タスク)→量の初期値, name(下書き)→自動の名前, preview(下書き)→HTML, subj()→[[k, 分野の名前]…], kian(タスク)→起案か, metrics()・metric(名前)=量の数え方, fmt(数), flows()→手順の並び, line(計画の id)→松竹梅の形か null, rules(段の条件を選ぶ欄に渡すもの), shown(形, タスク, 前の合格ライン)→量から出した数と単位, change()})
      = {open(計画), value()→{plan, line} か {err}, draft(), render()} */
 window.PlanForm = { mount: function (box, o) {
   var esc = Ui.esc, L = "ABCDEFG", D = null, libOpen = -1, old = false, pick = false;
@@ -2194,17 +2399,17 @@ window.PlanForm = { mount: function (box, o) {
       (Cycle.of(D) === "daily" ? "<h2>進め方</h2>" + Ui.card(seg("turn", [[0, "まとめてやる"], [1, "A→B→C と順に回す"]], D.kind === "rot" ? 1 : 0)) : "") +
       (kian ? "<h2>過去問の分野</h2>" + Ui.card('<select data-pi="sj" aria-label="過去問の分野">' + Ui.opts([["", "自動(分野を順に回す)"]].concat(o.subj()), D.sj || "") + "</select>") : "") +
       "<h2>繰り返し</h2>" + Ui.card(Cycle.html(D, { sets: D.sets.length > 1 ? D.sets.map(function (s, i) { return setName(i); }) : [], due: due ? Dates.md(due) : "" })) +
-      "<h2>1日のライン</h2>" + Ui.card(LineForm.html(D.lm, shown()), "lfc") +
+      "<h2>1日のライン</h2>" + Ui.card(LineForm.html(D.lm, shown(), o.rules), "lfc") +
       "<h2>計画の名前</h2>" + Ui.card('<input type="text" data-pi="name" value="' + esc(D.name) + '" placeholder="' + esc(o.name(D)) + '" aria-label="計画の名前">') +
       "<h2>これから</h2>" + Ui.card(o.preview(D), "pv");
   }
   function done() { render(); o.change(); }
   function shown() { return o.shown(D.lm, used()[0].items, D.ln); }
   /* 文字の欄は、押そうとしたボタンが消えないよう、見通しと自動の名前だけを描き直す */
-  function soft() { if (!box.querySelector(".lfc :focus")) box.querySelector(".lfc").innerHTML = LineForm.html(D.lm, shown()); box.querySelector(".pv").innerHTML = o.preview(D); box.querySelector('[data-pi="name"]').placeholder = o.name(D); o.change(); }
+  function soft() { if (!box.querySelector(".lfc :focus")) box.querySelector(".lfc").innerHTML = LineForm.html(D.lm, shown(), o.rules); box.querySelector(".pv").innerHTML = o.preview(D); box.querySelector('[data-pi="name"]').placeholder = o.name(D); o.change(); }
   function blank(s) { var have = s ? s.items.map(function (x) { return x.el; }) : [], e = o.els().filter(function (x) { return have.indexOf(x[0]) < 0; })[0] || o.els()[0]; return e ? { el: e[0], amt: o.amt(e[0]) } : null; }
   function parts(type, ev) {
-    var l = D && LineForm.on(type, ev.target, D.lm, shown().v); if (l) { D.lm = l.c; if (l.r === "r") done(); else o.change(); return true; }
+    var l = D && LineForm.on(type, ev.target, D.lm, shown().v, o.rules); if (l) { D.lm = l.c; if (l.r === "r") done(); else o.change(); return true; }
     var r = Cycle.on(type, ev.target, D) || Volume.on(type, ev.target, function (k) { var p = k.split("_"); return D.sets[+p[0]] && D.sets[+p[0]].items[+p[1]]; }, o.metric);
     if (r === "r") done(); else if (r) soft(); return !!r;
   }
@@ -3002,9 +3207,9 @@ window.BodyLog = (function () {
 })();
 </script>
 <!-- /part:BodyLog -->
-<!-- part:Shape v202701011138 needs:Dates,ReqTree,AimTiers,Plans,BodyLog,PlanMark,Lines,(選ぶ一覧の直し方 Choices.fix・目標の覚えの直し方 GoalNotes.fix・手順の直し方 FlowUI.fix・席の記録の直し方 SeatBook・状態の記録の直し方 CondBook・控えの直し方 PlanMark) -->
+<!-- part:Shape v202701021108 needs:Dates,ReqTree,AimTiers,Plans,BodyLog,PlanMark,Lines,RuleBook,Clock,(選ぶ一覧の直し方 Choices.fix・目標の覚えの直し方 GoalNotes.fix・手順の直し方 FlowUI.fix・席の記録の直し方 SeatBook・状態の記録の直し方 CondBook・控えの直し方 PlanMark) -->
 <script>
-/* Shape: 記録の形(何がどこに入るか。TODO は todos:[{id, t, d}]、1日の目安は dg:{s, m, l}(分。0 は自動)、最終目標と要件は tg、一部達成の印は pt:{id: 日付}、席の記録は 日ごとの seat と seat:{at, pl}、状態の記録は 日ごとの cond:[{t, f, m}]、「これから・途中・達成」の控えは 日ごとの pg:[{k, o, t}]、タスク(els)が役立つ目標は els の rq:[id…]・分野は fd・自分で足した単位は un、自分で決めた一覧は fd(分野)・un(単位)・vm(量の数え方)、目標ごとの覚えと進みの条件は gx(GoalNotes)、始める時刻は 計画と予定の行の tm、計画ごとの松竹梅は lm(Lines)、自分で入れたその日の数は 日ごとの lc:{計画の id: 数})と、古い形・壊れた形からいまの形への移し替え。画面も保存の場所も知らない。
+/* Shape: 記録の形(何がどこに入るか。前の版の TODO は todos:[{id, t, d}](画面は無い。中身は消さずに残す)、1日の目安は dg:{s, m, l}(分。0 は自動)、最終目標と要件は tg、一部達成の印は pt:{id: 日付}、席の記録は 日ごとの seat と seat:{at, pl}、状態の記録は 日ごとの cond:[{t, f, m}]、「これから・途中・達成」の控えは 日ごとの pg:[{k, o, t}]、タスク(els)が役立つ目標は els の rq:[id…]・分野は fd・自分で足した単位は un、自分で決めた一覧は fd(分野)・un(単位)・vm(量の数え方)、目標ごとの覚えと進みの条件は gx(GoalNotes)、始める時刻は 計画と予定の行の tm、計画ごとの松竹梅は lm(Lines)、目標の達成の条件は gc・松竹梅の段ごとの時刻と条件は lr(RuleBook)、その時刻に届いていた数は 日ごとの tk:{元: [[時刻, 数]…]}・自分で入れた数の時刻は lt:{計画の id: [[時刻, 数]…]}・段の条件にはじめて届いた時刻は lh:{"計画|段|番号": 時刻}、自分で入れたその日の数は 日ごとの lc:{計画の id: 数})と、古い形・壊れた形からいまの形への移し替え。画面も保存の場所も知らない。
    Shape.seed()=空の記録 / Shape.valid(d)=記録として読めるか / Shape.fix(d)=欠けた値を足し、古い形を読み替える(d そのものを直す)
    Shape.day(d, 日付, 作る) / Shape.elById・newElId・elByName(無ければ足す) / Shape.goalOf・setGoal(週・月の量) / Shape.keep(d, 要素の一覧)=記録が使っている要素を戻す / Shape.isDummy(d)
    Shape.setUnit(タスク, 単位) / Shape.METRICS(量の数え方)・UNITS・LOGIC_URL・SUBJ(科目)・CODE(ファイル名の科目)・years(科目)=その科目の年度・year(年度の書き方をそろえる) */
@@ -3087,6 +3292,8 @@ window.Shape = (function () {
     if (S.gx != null) { S.gx = GoalNotes.fix(S.gx); if (!Object.keys(S.gx).length) delete S.gx; }
     if (S.gl != null) { S.gl = AimTiers.fix(S.gl); if (!S.gl) delete S.gl; }
     if (S.lm != null) { S.lm = Lines.fix(S.lm); if (!Object.keys(S.lm).length) delete S.lm; }
+    if (S.gc != null) { S.gc = RuleBook.fixGoals(S.gc); if (!Object.keys(S.gc).length) delete S.gc; }
+    if (S.lr != null) { S.lr = RuleBook.fixLines(S.lr); if (!Object.keys(S.lr).length) delete S.lr; }
     S.goals = S.goals.filter(function (g) { return g && (g.period === "week" || g.period === "month") && +g.amt > 0; });
     if (!S.linkInit) { if (!S.links.logic) S.links.logic = LOGIC_URL; S.linkInit = true; }
     Object.keys(S.days).forEach(function (k) {
@@ -3097,6 +3304,8 @@ window.Shape = (function () {
       if (d.seat != null) d.seat = (Array.isArray(d.seat) ? d.seat : []).map(SeatBook.fixRow).filter(Boolean);
       if (d.pg != null) d.pg = (Array.isArray(d.pg) ? d.pg : []).map(PlanMark.fixRow).filter(Boolean);
       if (d.lc != null) { var lc = {}; if (typeof d.lc === "object" && !Array.isArray(d.lc)) Object.keys(d.lc).forEach(function (id) { if (+d.lc[id] >= 0) lc[id] = +d.lc[id]; }); if (Object.keys(lc).length) d.lc = lc; else delete d.lc; }
+      ["tk", "lt"].forEach(function (f) { if (d[f] != null) { d[f] = Clock.fix(d[f]); if (!d[f]) delete d[f]; } });
+      if (d.lh != null) { var lh = {}; if (typeof d.lh === "object" && !Array.isArray(d.lh)) Object.keys(d.lh).forEach(function (k) { if (Clock.T.test(d.lh[k])) lh[k] = d.lh[k]; }); if (Object.keys(lh).length) d.lh = lh; else delete d.lh; }
       ["fl", "sk"].forEach(function (f) { if (d[f] != null && !Array.isArray(d[f])) delete d[f]; });
       d.plan.forEach(function (p) { if (p.h != null) { var hh = +p.h; if (hh >= 0 && hh <= 23) p.h = Math.floor(hh); else delete p.h; } if (p.tm != null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(p.tm)) delete p.tm; if (p.te != null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(p.te)) delete p.te; });
     });
@@ -3655,12 +3864,12 @@ window.StageCard = (function () {
 })();
 </script>
 <!-- /part:StageCard -->
-<!-- part:DayLog v202701011138 needs:Dates,Shape -->
+<!-- part:DayLog v202701021108 needs:Dates,Shape,Clock -->
 <script>
 /* DayLog: 日ごとの記録(予定・実績・着手チェック・気分・疲労・使える時間)の出し入れ。記録の入れ物は get() で受け取る(画面は知らない。保存は呼ぶ側がする)。
    DayLog.on(get) = {at(日付)=その日(無ければ undefined) / make(日付)=無ければ作る / keys()=記録のある日 / each(fn(日, 日付)) / list(日付, "plan"|"act"|"fr")=無ければ [] / past(日付)=その日までの日(新しい順)
      add(日付, 欄, 行) / remove(日付, 欄, 番号)→消せたか(計画から出た予定は、その日はもう出さない) / drop(日付, 欄, 行)=同じ行を1つ消す→消せたか / move(日付, 番号, 先の日)=予定を移す→{row, undo()} か null
-     set(日付, 名, 値) / count(日付, 計画の id, 数)=松竹梅で自分が入れた数 / toggle(日付, 名, 値)=同じ値なら 0 に戻す / free(日付)=使える時間(分)の初期値 / last(欄, 要素)=一番新しい量(無ければ 0)} */
+     set(日付, 名, 値) / count(日付, 計画の id, 数, 時刻)=松竹梅で自分が入れた数(時刻は今日の分だけ) / ended(日付, 計画の id, 時刻, 数)=終えた時刻を入れる(時刻が空なら消す) / seen(日付, 元, 時刻, 数)=その時刻に届いていた数を控える→足したか / hit(日付, 名前, 時刻)=松竹梅の条件にはじめて届いた時刻を控える / toggle(日付, 名, 値)=同じ値なら 0 に戻す / free(日付)=使える時間(分)の初期値 / last(欄, 要素)=一番新しい量(無ければ 0)} */
 window.DayLog = { on: function (get) {
   function all() { return get().days; }
   function at(date) { return all()[date]; }
@@ -3690,7 +3899,11 @@ window.DayLog = { on: function (get) {
   }
   function set(date, k, v) { make(date)[k] = v; }
   /* 計画ごとの、自分で入れた数(松竹梅用)。消すときは 0 を残す(同期で前の数が戻らないように) */
-  function count(date, id, n) { var d = make(date), lc = d.lc || {}; lc[id] = n > 0 ? n : 0; d.lc = lc; }
+  function count(date, id, n, t) { var d = make(date), lc = d.lc || {}, l = d.lt && d.lt[id]; lc[id] = n > 0 ? n : 0; d.lc = lc; if (!(n > 0)) points(d, "lt", id, []); else if (t) points(d, "lt", id, Clock.add((l || []).filter(function (x) { return x[1] <= n; }), t, n)); }
+  function points(d, f, k, l) { var m = d[f] || {}; if (l.length) m[k] = l; else delete m[k]; if (Object.keys(m).length) d[f] = m; else delete d[f]; }
+  function ended(date, id, t, n) { points(make(date), "lt", id, t && n > 0 ? [[t, n]] : []); }
+  function seen(date, k, t, n) { var d = at(date), l = (d && d.tk && d.tk[k]) || [], a = Clock.add(l, t, n); if (a.length === l.length) return false; points(make(date), "tk", k, a); return true; }
+  function hit(date, k, t) { var d = make(date), m = d.lh || {}; m[k] = t; d.lh = m; }
   function toggle(date, k, v) { var d = make(date); d[k] = d[k] === v ? 0 : v; }
   /* この日に選んだもの→同じ曜日の前回→一番新しいもの→3時間 */
   function free(date) {
@@ -3700,7 +3913,7 @@ window.DayLog = { on: function (get) {
     return k0 ? +at(k0).free : 180;
   }
   function last(f, el) { var n = 0; keys().sort().forEach(function (k) { at(k)[f].forEach(function (x) { if (x.el === el && +x.amt > 0) n = +x.amt; }); }); return n; }
-  return { at: at, make: make, keys: keys, each: each, list: list, past: past, add: add, remove: remove, drop: drop, move: move, set: set, count: count, toggle: toggle, free: free, last: last };
+  return { at: at, make: make, keys: keys, each: each, list: list, past: past, add: add, remove: remove, drop: drop, move: move, set: set, count: count, ended: ended, seen: seen, hit: hit, toggle: toggle, free: free, last: last };
 } };
 </script>
 <!-- /part:DayLog -->
@@ -4231,11 +4444,11 @@ window.KpBook = { on: function (get) {
 } };
 </script>
 <!-- /part:KpBook -->
-<!-- part:Slots v202701011138 needs:(なし) -->
+<!-- part:Slots v202701021108 needs:(なし) -->
 <script>
-/* Slots: 記録の中の、ひとつだけの欄の出し入れ(見直した日・カレンダーの番号・段階・取り込みの控え・1日の目安・TODO・勉強の流れ・B の疲労の控え)。画面と保存は知らない。
+/* Slots: 記録の中の、ひとつだけの欄の出し入れ(見直した日・カレンダーの番号・段階・取り込みの控え・1日の目安・勉強の流れ・B の疲労の控え)。画面と保存は知らない。
    Slots.on(get) = {reviewedAt() / reviewed(日付) / gcalId() / setGcalId(番号) / stage() / logicNote()=ロジックチャートの取り込みの控え(無ければ null) / dayGoal() / setDayGoal(値)
-     todos() / setTodos(並び) / flows() / setFlows(並び) / tiers()・setTiers(並びか null)=目標の段の名前(決めたときだけ) / bDays()=B のファイルから取り込んだ日ごとの疲労
+     flows() / setFlows(並び) / tiers()・setTiers(並びか null)=目標の段の名前(決めたときだけ) / bDays()=B のファイルから取り込んだ日ごとの疲労
      line(計画の id)・setLine(id, 形か null)=計画ごとの松竹梅の決め(形は Lines)} */
 window.Slots = { on: function (get) {
   return {
@@ -4243,7 +4456,6 @@ window.Slots = { on: function (get) {
     gcalId: function () { return get().gcalId; }, setGcalId: function (v) { get().gcalId = v; },
     stage: function () { return get().stage; }, logicNote: function () { return get().imp.logic; },
     dayGoal: function () { return get().dg; }, setDayGoal: function (v) { get().dg = v; },
-    todos: function () { return get().todos; }, setTodos: function (v) { get().todos = v; },
     flows: function () { return get().flows; }, setFlows: function (v) { get().flows = v; },
     tiers: function () { return get().gl; }, setTiers: function (v) { if (v) get().gl = v; else delete get().gl; },
     bDays: function () { return get().bimp.days; },
@@ -4253,79 +4465,6 @@ window.Slots = { on: function (get) {
 } };
 </script>
 <!-- /part:Slots -->
-<!-- part:Todo v202612261652 needs:Ui,Btn,Toast -->
-<style>
-/* Todo の見た目: 見出し(たたむ・ひらく)・入力の行・項目の行。終えたものは線で消して下に */
-.todo-r{display:flex;align-items:center;gap:var(--s2)}
-.todo-f{display:grid;grid-template-columns:1fr auto;gap:var(--s1);align-items:center;margin-top:var(--s2)}
-.todo-f .btn.sm{min-height:40px}
-.todo-l:not(:empty){margin-top:var(--s1)}
-.todo-i{display:flex;align-items:center;gap:var(--s1);border-top:1px solid var(--line)}
-.todo-i:first-child{border-top:0}
-.todo-i label{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s2);min-height:var(--tap);cursor:pointer}
-.todo-i input{flex:none;margin:0}
-.todo-i label span{min-width:0;overflow-wrap:anywhere}
-.todo-i.done label span{color:var(--sub);text-decoration:line-through}
-.todo-x{flex:none;width:var(--tap);height:var(--tap);background:none;border:0;padding:0;color:var(--sub);display:flex;align-items:center;justify-content:center}
-.todo-x .ic{width:18px;height:18px}
-.todo-c:not(:empty){margin-top:var(--s2)}
-</style>
-<script>
-/* Todo: たためる TODO の欄(足す・チェック・消す・元に戻す・終えたものをまとめて消す)。記録の形と保存の場所は知らない。
-   項目 = {id, t(文), d(終えたら 1)}
-   Todo.add(並び, 文)=足した並び(空の文ならそのまま) / Todo.toggle(並び, id) / Todo.take(並び, 選ぶ関数)={list(残り), n(消した数), back(いまの並び)=消したものを元の位置へ} / Todo.shown(並び)=終えたものを下に
-   Todo.mount(置き場の要素, {list()=並び, set(並び), save(), open()=ひらいているか, setOpen(真偽)}) = {render()} */
-window.Todo = (function () {
-  var seq = 0;
-  function newId() { return "t" + Date.now().toString(36) + (seq++).toString(36) + Math.floor(Math.random() * 1296).toString(36); }
-  function add(list, text) { var t = String(text == null ? "" : text).trim(); return t ? list.concat([{ id: newId(), t: t, d: 0 }]) : list; }
-  function toggle(list, id) { return list.map(function (x) { return x.id === id ? { id: x.id, t: x.t, d: x.d ? 0 : 1 } : x; }); }
-  function take(list, pick) {
-    var gone = [], rest = list.filter(function (x, i) { if (!pick(x)) return true; gone.push([i, x]); return false; });
-    return { list: rest, n: gone.length, back: function (cur) {
-      var o = cur.slice();
-      gone.forEach(function (g) { if (!o.some(function (x) { return x.id === g[1].id; })) o.splice(Math.min(g[0], o.length), 0, g[1]); });
-      return o;
-    } };
-  }
-  function shown(list) { return list.filter(function (x) { return !x.d; }).concat(list.filter(function (x) { return x.d; })); }
-  function mount(box, o) {
-    box.innerHTML = '<div class="todo-h"></div><div class="todo-b"><form class="todo-f"><input type="text" maxlength="200" autocomplete="off" aria-label="TODO を足す">' + Btn.html("追加", { kind: "sub", size: "sm", icon: "plus", attr: 'type="submit"' }) + '</form><div class="todo-l"></div><div class="todo-c"></div></div>';
-    var head = box.querySelector(".todo-h"), body = box.querySelector(".todo-b"), input = box.querySelector("input"), rows = box.querySelector(".todo-l"), foot = box.querySelector(".todo-c");
-    function render() {
-      var list = o.list(), open = o.open(), left = list.filter(function (x) { return !x.d; }).length;
-      head.innerHTML = Ui.row("TODO", '<span class="todo-r">' + (left ? Ui.sub(left + "件") : "") + Btn.html(open ? "たたむ" : "ひらく", { kind: "sub", size: "sm", icon: open ? "up" : "down", attr: 'data-todo="fold" aria-expanded="' + !!open + '"' }) + "</span>");
-      Ui.show(body, open);
-      rows.innerHTML = shown(list).map(function (x) {
-        return '<div class="todo-i' + (x.d ? " done" : "") + '"><label><input type="checkbox" data-todo="check" data-id="' + Ui.esc(x.id) + '"' + (x.d ? " checked" : "") + "><span>" + Ui.esc(x.t) + "</span></label>" +
-          Btn.html(Btn.icon("trash"), { kind: "raw", icon: false, cls: "todo-x", attr: 'data-todo="del" data-id="' + Ui.esc(x.id) + '" aria-label="消す"' }) + "</div>";
-      }).join("");
-      foot.innerHTML = list.some(function (x) { return x.d; }) ? Btn.html("完了したものを全部消す", { kind: "sub", size: "sm", icon: "trash", wide: true, attr: 'data-todo="clear"' }) : "";
-    }
-    function commit(list) { o.set(list); o.save(); render(); }
-    function remove(pick, msg) {
-      var r = take(o.list(), pick); if (!r.n) return;
-      commit(r.list); Toast.show(msg, { undo: function () { commit(r.back(o.list())); } });
-    }
-    box.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var list = o.list(), next = add(list, input.value); if (next === list) return;
-      input.value = ""; commit(next); input.focus();
-    });
-    box.addEventListener("change", function (ev) { var t = ev.target; if (t.getAttribute("data-todo") === "check") commit(toggle(o.list(), t.getAttribute("data-id"))); });
-    box.addEventListener("click", function (ev) {
-      var b = ev.target.closest("button[data-todo]"); if (!b) return;
-      var a = b.getAttribute("data-todo"), id = b.getAttribute("data-id");
-      if (a === "fold") { o.setOpen(!o.open()); render(); }
-      else if (a === "del") remove(function (x) { return x.id === id; }, "消しました");
-      else if (a === "clear") remove(function (x) { return x.d; }, "完了したものを消しました");
-    });
-    return { render: render };
-  }
-  return { add: add, toggle: toggle, take: take, shown: shown, mount: mount };
-})();
-</script>
-<!-- /part:Todo -->
 <!-- part:DayGoal v202612270633 needs:Ui,Btn -->
 <style>
 /* DayGoal の見た目: 今日の量と、小・中・大の印が付いた1本の棒。直す欄は −量＋ の3行 */
@@ -4547,7 +4686,7 @@ window.CondBook = (function () {
 })();
 </script>
 <!-- /part:CondBook -->
-<!-- part:QuickBar v202612302019 needs:Ui,Btn,Seg,(本体の CSS: .cl .dock) -->
+<!-- part:QuickBar v202701021108 needs:Ui,Btn,Seg,(本体の CSS: .cl .dock) -->
 <style>
 /* QuickBar の見た目: ホームの下に固定の3つ(着席・終了/疲労・モチベ/ブレスワークへ)。真ん中を押すと、すぐ上に数字が出る */
 .qb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1)}
@@ -4556,6 +4695,7 @@ window.CondBook = (function () {
 .qb button.on{background:var(--soft);border-color:var(--mark);color:var(--soft-t)}
 .qb .v{display:flex;align-items:center;gap:var(--s1);min-height:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .qb .v .ic{width:22px;height:22px}
+.qb button:nth-child(1) .v .ic{width:28px;height:28px}
 .qb small{font-size:var(--f1);font-weight:700;white-space:nowrap}
 .qb button:nth-child(1) .v .ic{color:var(--c2,inherit)}.qb button:nth-child(2) .v{color:var(--c1,inherit)}.qb button:nth-child(3) .v .ic{color:var(--c4,inherit)}
 .qp{margin-bottom:var(--s2)}
@@ -4572,7 +4712,7 @@ window.QuickBar = (function () {
   function nums(name, k, v) { return '<div class="cl"><span>' + name + '</span><div class="seg" role="group" aria-label="' + name + '">' + Seg.nums(5).map(function (x) { return Btn.html(String(x[1]), { kind: "raw", icon: false, cls: x[0] === v ? "on" : "", attr: 'data-qb="' + k + ":" + x[0] + '" aria-label="' + name + " " + x[1] + '"' }); }).join("") + "</div></div>"; }
   function html(o) {
     return (o.pick ? '<div class="qp">' + nums("疲労", "f", o.pick.f) + nums("モチベ", "m", o.pick.m) + "</div>" : "") + '<div class="qb">' +
-      (o.seat == null ? b(Btn.icon("play"), "着席", 'data-seat="in"', false, "着席") : b(Btn.icon("stop") + "<span>" + clock(o.seat) + "</span>", o.late ? "終了?" : "終了", 'data-seat="out"', true, "終了 " + clock(o.seat))) +
+      (o.seat == null ? b(Btn.icon("desk"), "着席", 'data-seat="in"', false, "着席") : b(Btn.icon("desk") + "<span>" + clock(o.seat) + "</span>", o.late ? "終了?" : "終了", 'data-seat="out"', true, "終了 " + clock(o.seat))) +
       b(o.f || o.m ? (o.f || "–") + " ・ " + (o.m || "–") : Btn.icon("pulse"), "疲労・モチベ", 'data-qb="cond" aria-expanded="' + !!o.pick + '"', !!o.pick, "疲労 " + (o.f || "まだ") + " モチベ " + (o.m || "まだ")) +
       b(Btn.icon("breath"), "ブレスワークへ", 'data-qb="breath"', false, "ブレスワークへ") + "</div>";
   }
@@ -4702,10 +4842,10 @@ window.ToolTable = { html: function (rows, head) {
 } };
 </script>
 <!-- /part:ToolTable -->
-<!-- part:ReqBook v202612312200 needs:Dates,ReqTree -->
+<!-- part:ReqBook v202701021108 needs:Dates,ReqTree -->
 <script>
 /* ReqBook: 最終目標と要件(tg)・一部達成の印(pt)の出し入れ。達成の印は WonBook に控える。画面は知らない。保存(saveNow)と描き直しは呼ぶ側。
-   ReqBook.on(記録を返す関数, {won: WonBook, notes: GoalNotes(目標ごとの覚え), newId(頭の字)}) = {list(), any(), by(id), roots(), kids(id), under(id), path(id), root(id), flat(id), dueOn(日), parts()=一部達成の印,
+   ReqBook.on(記録を返す関数, {won: WonBook, notes: GoalNotes(目標ごとの覚え), rules: RuleBook(達成の条件), newId(頭の字)}) = {list(), any(), by(id), roots(), kids(id), under(id), path(id), root(id), flat(id), dueOn(日), parts()=一部達成の印,
      replace(一覧), shift(id, 日数)=期限をずらす, save(節, [新しい下の要件の名前…]), add(上の id, 名前, {from, due, chk, solo(木に無い単独の目標), tr(段)})→id,
      toggle(id, 今日)=達成⇔取り消し(達成にしたら true), part(id, {ok, made, left}, 今日)=一部達成にする(ok=できた下の要件・made=できた分・left=まだの分), unpart(id)=一部達成の印を外す,
      remove(id)=要件は、下の要件を上につなぐ。最終目標は、下の要件ごと消す → {gone:[消えた id…], up}, snapshot()/restore(控え)=目標・印・達成の控え} */
@@ -4745,11 +4885,11 @@ window.ReqBook = { on: function (get, o) {
     unpart: function (id) { delete pt()[id]; },
     remove: function (id) {
       var g = by(id), up = g ? g.up : "", gone = g && !up ? [id].concat(ReqTree.under(list(), id)) : [id];
-      o.notes.drop(gone); replace(list().filter(function (x) { return gone.indexOf(x.id) < 0; }).map(function (x) { if (x.up === id) x.up = up; return x; }));
+      o.notes.drop(gone); o.rules.drop(gone); replace(list().filter(function (x) { return gone.indexOf(x.id) < 0; }).map(function (x) { if (x.up === id) x.up = up; return x; }));
       return { gone: gone, up: up };
     },
-    snapshot: function () { return JSON.stringify([list(), pt(), o.won.all(), o.notes.all()]); },
-    restore: function (s) { var a = JSON.parse(s); replace(a[0]); get().pt = a[1]; o.won.set(a[2]); o.notes.set(a[3]); }
+    snapshot: function () { return JSON.stringify([list(), pt(), o.won.all(), o.notes.all(), o.rules.all()]); },
+    restore: function (s) { var a = JSON.parse(s); replace(a[0]); get().pt = a[1]; o.won.set(a[2]); o.notes.set(a[3]); o.rules.set(a[4]); }
   };
 } };
 </script>
@@ -4812,7 +4952,7 @@ window.WonBook = { on: function (get) {
 <!-- /part:WonBook -->
 <script>
 (function () {
-  var VER = "202701011632";
+  var VER = "202701021108";
   var S = null;
   var UNITS = Shape.UNITS, KP_SUBJ = Shape.SUBJ, kpYears = Shape.years, kpYear = Shape.year;
   var CATS = [["", "未設定"], ["desk", "デスク"], ["active", "アクティブ"]];
@@ -4829,7 +4969,7 @@ window.WonBook = { on: function (get) {
   function fmt(n) { return Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1); }
 
   var Rev = 0;   /* 記録が変わるたびに増える(計算の使い回しの目印) */
-  var SYNC_KEYS = ["tg", "plans", "sets", "won", "rv", "els", "goals", "links", "tpl", "stage", "kg", "flows", "kp", "imp", "bimp", "gcalId", "todos", "dg", "pt", "seat", "gl", "gx", "fd", "un", "vm", "lm"];
+  var SYNC_KEYS = ["tg", "plans", "sets", "won", "rv", "els", "goals", "links", "tpl", "stage", "kg", "flows", "kp", "imp", "bimp", "gcalId", "todos", "dg", "pt", "seat", "gl", "gx", "fd", "un", "vm", "lm", "gc", "lr"];
   /* 記録の読み書きは部品 Store(保存)と Shape(形・古い形からの移し替え)。本体は読み込んだ記録 S を受け取って使い、直したら saveNow() を呼ぶ */
   var rec = Store.open({ key: "benkyo_data_v1", shape: Shape, keys: SYNC_KEYS, sync: DriveSync,
     use: function (d) { S = d; }, touch: function () { Rev++; }, settle: function () { Aim.settle(); },
@@ -4840,14 +4980,14 @@ window.WonBook = { on: function (get) {
 
   var cur = dstr(new Date());
   var viewY = +cur.slice(0, 4), viewM = +cur.slice(5, 7);
-  var FL = null, IC = null, SC = null, TODO = null, SF = null, SE = null, PA = null, tab = "home", calMode = "week", viewAnchor = cur, anDays = 7, anWeek = true;
+  var FL = null, IC = null, SC = null, SF = null, SE = null, PA = null, tab = "home", calMode = "week", viewAnchor = cur, anDays = 7, anWeek = true;
   var fx = { heavy: 0, conf: 0, time: -1 };
   var WD = ["日", "月", "火", "水", "木", "金", "土"];
 
   /* 記録の出し入れは部品に頼む(日ごと=DayLog・要素=Elements・数え上げ=Tally・最終目標と要件=ReqBook・計画=PlanBook・達成の控え=WonBook・席の記録=SeatBook・状態の記録=CondBook) */
   function state() { return S; }
   var LOG = DayLog.on(state), ELS = Elements.on(state), TALLY = Tally.on(state);
-  var PLANS = PlanBook.on(state), WON = WonBook.on(state), NOTES = GoalNotes.on(state), REQ = ReqBook.on(state, { won: WON, notes: NOTES, newId: newId }), SEAT = SeatBook.on(state, { log: LOG, newId: newId }), COND = CondBook.on({ log: LOG });
+  var PLANS = PlanBook.on(state), WON = WonBook.on(state), NOTES = GoalNotes.on(state), RULES = RuleBook.on(state), REQ = ReqBook.on(state, { won: WON, notes: NOTES, rules: RULES, newId: newId }), SEAT = SeatBook.on(state, { log: LOG, newId: newId }), COND = CondBook.on({ log: LOG });
   var PB = null, RM = Remind.on(Store, "accomplish_remind_v1"), MARK = PlanMark.on(LOG);   /* 計画のリマインド通知とのつなぎ(アプリ版だけ)・その設定・「これから・まだ途中・達成」の控え */
   var SB = null;   /* 着席ウィジェットとのつなぎ(アプリ版だけ。下で作る) */
   /* 住所=Links・起案の目標=KianGoal・過去問の進み=KpBook・そのほかの欄=Slots・ダミーと計画の要素=Sample */
@@ -5036,7 +5176,6 @@ window.WonBook = { on: function (get) {
     else if (tab === "stat") renderStat();
     else if (tab === "edit") renderEdit();
     else if (tab === "review") renderReview();
-    else if (tab === "todo") TODO.render();
     else if (tab === "today") renderToday();
     else if (tab === "hist") renderHist();
     else if (tab === "won") renderWon();
@@ -5053,8 +5192,8 @@ window.WonBook = { on: function (get) {
     if (PB) PB.later();
   }
   /* 下のタブ=まとまり(計画・目標・実績)。まとまりの中の画面は、上の並びで切り替える */
-  var NAV = { ask: "g:plan", tree: "g:goal", menu: "g:plan", start: "g:plan", flow: "g:plan", todo: "g:plan", today: "g:act", hist: "g:act", days: "g:plan", plan: "g:plan", next: "g:goal", stat: "g:goal", edit: "g:goal", goal: "g:goal", pf: "g:goal", review: "g:goal", won: "g:act", seat: "g:act", anal: "g:act" };
-  var SUB = { "g:plan": [["days", "数日"], ["plan", "1日"], ["menu", "メニュー"], ["todo", "TODO"]], "g:goal": [["stat", "目標"], ["next", "次"], ["tree", "階層"], ["edit", "計画一覧"]], "g:act": [["today", "今日"], ["hist", "これまで"], ["won", "達成"], ["seat", "席"], ["anal0", "分析"]] };
+  var NAV = { ask: "g:plan", tree: "g:goal", menu: "g:plan", start: "g:plan", flow: "g:plan", today: "g:act", hist: "g:act", days: "g:plan", plan: "g:plan", next: "g:goal", stat: "g:goal", edit: "g:goal", goal: "g:goal", pf: "g:goal", review: "g:goal", won: "g:act", seat: "g:act", anal: "g:act" };
+  var SUB = { "g:plan": [["days", "数日"], ["plan", "1日"], ["menu", "メニュー"]], "g:goal": [["stat", "目標"], ["next", "次"], ["tree", "階層"], ["edit", "計画一覧"]], "g:act": [["today", "今日"], ["hist", "これまで"], ["won", "達成"], ["seat", "席"], ["anal0", "分析"]] };
   var FORM = { ask: 1, goal: 1, pf: 1, review: 1, start: 1, flow: 1 };
   function showTab(t) {
     if (SUB[t]) t = SUB[t][0][0];
@@ -5066,7 +5205,7 @@ window.WonBook = { on: function (get) {
     if (t !== "stat" && PA) PA.close();
     if (t !== "seat" && SE) SE.close();
     if (t !== "ask" && ASK) ASK.close();
-    ["home", "days", "ask", "menu", "plan", "next", "stat", "tree", "edit", "goal", "pf", "review", "todo", "today", "hist", "won", "seat", "past", "start", "anal", "flow", "data", "set"].forEach(function (v) { $("view-" + v).classList.toggle("on", v === t); });
+    ["home", "days", "ask", "menu", "plan", "next", "stat", "tree", "edit", "goal", "pf", "review", "today", "hist", "won", "seat", "past", "start", "anal", "flow", "data", "set"].forEach(function (v) { $("view-" + v).classList.toggle("on", v === t); });
     Array.prototype.forEach.call(document.querySelectorAll("nav.bot button"), function (bt) { var on = bt.getAttribute("data-tab") === (NAV[t] || t); bt.className = on ? "on" : ""; if (on) bt.setAttribute("aria-current", "page"); else bt.removeAttribute("aria-current"); });
     var sb = !FORM[t] && SUB[NAV[t]]; Ui.show($("subseg"), !!sb);
     if (sb) { $("subseg").innerHTML = Seg.html("tab", sb); Seg.set("subseg", "tab", t === "anal" ? "anal0" : t); }
@@ -5308,8 +5447,8 @@ window.WonBook = { on: function (get) {
   /* 取り込みは部品 Importer(読み方と入れ方)・ImportCard(欄)、段階カードは部品 StageCard */
   function impStamp(ts) { return ts && ts.length >= 12 ? (+ts.slice(4, 6)) + "/" + (+ts.slice(6, 8)) + " " + ts.slice(8, 10) + ":" + ts.slice(10, 12) : ""; }
   /* ドライブ同期(部品 GAuth・DriveSync を使う)。直した時刻を欄ごとに持ち、新しい方を取り込む。混ぜ方と送る中身は部品 Store */
-  var SYNC = { folder: "accomplish_sync", file: "accomplish_data.json", backup: "accomplish_data_前回.json", app: "accomplish", sum: "学習の要約.json", tsum: "tanto_study_summary.json", kp: "起案の進み_自動.csv" };
-  var AT_KEY = "accomplish_sync_at", DS_KEY = "accomplish_lsum_drive", LS_KEY = "lc_study_summary_v1", TS_KEY = "tt_study_summary_v1", TD_KEY = "accomplish_tsum_drive";
+  var SYNC = { folder: "accomplish_sync", file: "accomplish_data.json", backup: "accomplish_data_前回.json", app: "accomplish", sum: "学習の要約.json", tsum: "tanto_study_summary.json", kp: "起案の進み_自動.csv", kpj: "過去問の進み.json" };
+  var AT_KEY = "accomplish_sync_at", DS_KEY = "accomplish_lsum_drive", LS_KEY = "lc_study_summary_v1", TS_KEY = "tt_study_summary_v1", TD_KEY = "accomplish_tsum_drive", KJ_KEY = "accomplish_kpj_drive";
   var syncing = false;
   function renderSync() {
     var at = Store.read(AT_KEY);
@@ -5327,13 +5466,14 @@ window.WonBook = { on: function (get) {
     if (!GAuth.ok()) { if (!quiet) { showTab("data"); say("sync-msg", "クライアント ID がありません", true); renderSync(); } return; }
     if (Shape.isDummy(S) && (quiet || !window.confirm("ダミー(見本)が入っています。このまま同期しますか?"))) return;
     syncing = true; say("sync-msg", "", false); if (!quiet) Toast.show("同期中", { ms: 60000 });
-    DriveSync.sync({ folder: SYNC.folder, file: SYNC.file, backup: SYNC.backup, app: SYNC.app, data: function () { return rec.pack(SYNC.app); }, apply: rec.merge, extra: [SYNC.sum, SYNC.tsum, SYNC.kp] }).then(function (res) {
+    DriveSync.sync({ folder: SYNC.folder, file: SYNC.file, backup: SYNC.backup, app: SYNC.app, data: function () { return rec.pack(SYNC.app); }, apply: rec.merge, extra: [SYNC.sum, SYNC.tsum, SYNC.kp, SYNC.kpj] }).then(function (res) {
       syncing = false;
       var sm = res.extra[SYNC.sum];
       if (sm && sm.app === "logic_chart-summary") Store.write(DS_KEY, JSON.stringify(sm));
       if (isTsum(res.extra[SYNC.tsum])) Store.write(TD_KEY, JSON.stringify(res.extra[SYNC.tsum]));
+      if (res.extra[SYNC.kpj] && Array.isArray(res.extra[SYNC.kpj]["年度別"])) Store.write(KJ_KEY, JSON.stringify(res.extra[SYNC.kpj]));
       Src.keep(); kpAuto(res.extra[SYNC.kp]);
-      rec.keep(); Store.write(AT_KEY, stamp()); Sched.fill(); autoRecord();
+      rec.keep(); Store.write(AT_KEY, stamp()); Sched.fill(); autoRecord(); judge();
       render(); renderSync();
       if (!quiet) Toast.show("同期しました", { ok: true });
     }, function (e) {
@@ -5399,7 +5539,6 @@ window.WonBook = { on: function (get) {
   }
 
   /* カレンダー(部品 GCal)。表示と書き出しのボタンは端末ごとの設定。既定はどちらもオフ */
-  var TODO_KEY = "accomplish_todo_open_v1";   /* TODO の欄をたたんだか(端末ごと) */
   var GR_KEY = "accomplish_gcal_read", GW_KEY = "accomplish_gcal_write";
   var evs = {}, evBusy = "";
   function calRead(date, byButton) {
@@ -5564,10 +5703,17 @@ window.WonBook = { on: function (get) {
     AutoLog.history(t).forEach(function (x) { more(tn, x.d, x.solved); });
     if (l && l["今日"]) { var x = l["今日"], rated = ["自信あり", "覚えかけ", "うろ覚え", "苦手"].reduce(function (s, k) { return s + (+x[k] || 0); }, 0); more(ln, String(l["日付"] || ""), Math.max(rated, +x["聞いた"] || 0)); }
     if (t && t.today) { var at = upd(t); more(tn, at.slice(0, 4) + "-" + at.slice(4, 6) + "-" + at.slice(6, 8), +t.today.solved || 0); }
+    /* 要約が書かれた時刻までに、少なくともこれだけ済んでいた(松竹梅の「いつまでに」用。その日のうちに書かれた要約だけ) */
+    [[l, "lsum", ln], [l, "ledit", le], [t, "tsum", tn]].forEach(function (x) { var u = x[0] ? upd(x[0]) : "", d = u && u.slice(0, 4) + "-" + u.slice(4, 6) + "-" + u.slice(6, 8); if (d && d <= today && x[2][d] > 0 && LOG.seen(d, x[1], u.slice(8, 10) + ":" + u.slice(10, 12), x[2][d])) changed = true; });
     Object.keys(ln).sort().forEach(function (d) { put("L", "lsum", d, ln[d], "枚"); });
     Object.keys(le).sort().forEach(function (d) { putEdit(d, le[d]); });
     Object.keys(tn).sort().forEach(function (d) { put("T", "tsum", d, tn[d], "問"); });
     if (changed) { Rev++; saveQuiet(); }
+  }
+  /* 届いた数で、計画と条件のある目標の達成を確かめ直す(変わったときだけ保存する) */
+  function judge() {
+    var had = WON.ids(), l; if (!Aim.settle()) return; saveNow();
+    l = WON.ids().filter(function (k) { return had.indexOf(k) < 0 && WON.at(k).lv; }); if (l.length) Toast.show(WON.at(l[0]).n + (l.length > 1 ? " ほか" + (l.length - 1) : "") + " を達成", { ok: true });
   }
   /* 起案の進みに、あたらしく「済」が付いた年度を実績にする(深夜に作られた分は前の日) */
   function draftsIn(prev, rows, at) {
@@ -5674,7 +5820,9 @@ window.WonBook = { on: function (get) {
     cs.forEach(function (c) { K += c.k; R += c.r; N += c.n; });
     var m = cs[0].m, full = KianCount.fullYears(KP_SUBJ, kpYears, function (s, y) { var x = m[s + "|" + y]; return x && x.k; });
     var hk = kianHtml(t); $("kiancard").innerHTML = hk; Ui.show($("kiancard"), !!hk);
-    $("pastcard").innerHTML = '<div class="wsum big"><div><b>' + KianCount.text(Past.total(), fmt) + '</b><span>起案 合計</span></div><div><b>' + full + '年</b><span>全部そろった年度</span></div><div><b>' + R + '</b><span>論証 /' + N + '</span></div></div>' + Prog.bar(K / N * 100, { mt: 1, tone: "ok" }) + Ui.note(Math.round(K / N * 100) + "%", 6) +
+    /* 1つの科目+年度で1通。同じ年度を2回やった分も入る合計は、となりに */
+    var dn = kakoCount({ k: "kako", st: "x", sj: "", yr: "" });
+    $("pastcard").innerHTML = '<div class="wsum big"><div><b>' + K + "/" + N + '</b><span>起案済み</span></div><div><b>' + R + "/" + N + '</b><span>論証済み</span></div><div><b>' + KianCount.text(Past.total(), fmt) + '</b><span>起案 合計</span></div></div>' + Prog.bar(K / N * 100, { mt: 1, tone: "ok" }) + Ui.note(Math.round(K / N * 100) + "% ・ 全部そろった年度 " + full + "年" + (dn ? " ・ 処理ずみ " + dn.n + "/" + dn.of : ""), 6) +
       YearGrid.html(cs.map(function (c) {
         return { name: FD.name(c.s) !== c.s ? FD.name(c.s) : Past.SHORT[c.s] || c.s, sub: c.k + "/" + c.n, sub2: c.t ? c.t + "通" : "", cells: c.ys.map(function (y) { var k = c.s + "|" + y, m = c.m[k] || { k: 0, r: 0 }; return { key: k, label: y.replace("水町", "水"), title: c.s + " " + y, k: m.k, r: m.r, plan: pl[k], on: k === ygSel }; }) };
       }));
@@ -5686,7 +5834,7 @@ window.WonBook = { on: function (get) {
   function newId(c) { return c + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
   /* 記録が変わるまで、前に計算したものを使う */
   var memos = {};
-  function memo(k, f) { var o = lsum(), key = Rev + "|" + dstr(new Date()) + "|" + (o ? o.updated : ""), m = memos[k]; if (!m || m.key !== key) m = memos[k] = { key: key, v: f() }; return m.v; }
+  function memo(k, f) { var o = lsum(), q = tsum(), j = Store.json(KJ_KEY), key = [Rev, dstr(new Date()), o ? o.updated : "", q ? q.updated : "", j ? j.updated : ""].join("|"), m = memos[k]; if (!m || m.key !== key) m = memos[k] = { key: key, v: f() }; return m.v; }
 
   /* 計画 → 日ごとの予定。今日までの分は記録の中に行を作り、明日からは計算だけで見せる(手で直した日は行を作る) */
   var Sched = {
@@ -5822,9 +5970,90 @@ window.WonBook = { on: function (get) {
     load: function (runs) { var m = {}, s = 0; runs.forEach(function (x) { x.items.forEach(function (i) { var v = i.amt * perOf(i.el, Task.toolOf(i.el)); m[x.date] = (m[x.date] || 0) + v; s += v; }); }); var n = Object.keys(m).length; return n ? s / n : 0; }
   };
   function dayRows(date) { return Task.planRows({ plan: Sched.plan(date), act: LOG.list(date, "act") }); }
+  /* ----- 条件(部品 Rule)の材料。データがまだ届いていないものは null(画面では「未接続」) ----- */
+  function dayOf(at) { return at ? at.slice(0, 4) + "-" + at.slice(4, 6) + "-" + at.slice(6, 8) : ""; }
+  function subjOf(n) { return n === "要件事実" ? "民事実務基礎" : fullSubj(n); }
+  /* ロジックチャートのカード: 科目ごと(要約の「科目別」)・重要度ごと(要約の「重要度別」)。重要度別がまだ無い間、重要度1と2の「覚えかけ以上」だけは、取り込んだ件数の表で分かる */
+  function cardCount(x) {
+    var o = lsum(), l = null, n = 0, of = 0, g;
+    if (o) l = x.im ? (Array.isArray(o["重要度別"]) ? o["重要度別"] : []).filter(function (c) { return c && +c["重要度"] === x.im; }) : x.sj ? o["科目別"] || [] : o["全体"] ? [o["全体"]] : [];
+    if (l && x.sj) l = l.filter(function (c) { return c && subjOf(c["科目"]) === x.sj; });
+    else if (l && x.im && l.some(function (c) { return !c["科目"]; })) l = l.filter(function (c) { return !c["科目"]; });
+    if (!l || !l.length) { g = x.im && x.im < 3 && !x.sj && x.lv === 3 ? SLOT.logicNote() : null; l = g && [x.im === 1 ? g.m : g.m2, x.im === 1 ? g.t : g.t2]; return l && l[1] > 0 && l[0] != null ? { n: l[0], of: l[1], unit: "枚" } : null; }
+    l.forEach(function (c) { of += +c["枚数"] || 0; Rule.ST.forEach(function (k, i) { if (i >= x.lv) n += +c[k] || 0; }); });
+    return { n: n, of: of, unit: "枚" };
+  }
+  /* 過去問の進みの年度別の行(ロジックチャートの要約と、毎晩の「過去問の進み」)から、年度ごとの {n(反映か不採用で処理ずみのカード), of(全部のカード), at(起案を終えた時刻)} */
+  function kpCards() {
+    return memo("kpCards", function () {
+      var o = lsum(), j = Store.json(KJ_KEY), m = {}, any = false;
+      [j && j["年度別"], o && o["過去問の進み"] && o["過去問の進み"]["年度別"]].forEach(function (l) {
+        (Array.isArray(l) ? l : []).forEach(function (c) {
+          if (!c) return; var k = subjOf(c["科目"]) + "|" + kpYear(c["年度"]), y = m[k] || (m[k] = { n: 0, of: 0, at: "" });
+          if (+c["全カード"] > 0) { any = true; y.of = +c["全カード"]; y.n = Math.min(y.of, +c["処理済カード"] || 0); }
+          if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(c["起案日時"] || "")) y.at = c["起案日時"].slice(0, 16);
+        });
+      });
+      return { any: any, m: m };
+    });
+  }
+  function kianAt(kp, date) { var y = kpCards().m[kp]; return y && y.at.slice(0, 10) === date ? y.at.slice(11) : ""; }
+  /* 過去問: 1つの科目+年度で1通 */
+  function kakoCount(x) {
+    var P = x.st === "x" ? kpCards() : null, c, k = x.sj + "|" + x.yr, n = 0, of = 0; if (P && !P.any) return null;
+    if (x.yr) { c = P ? P.m[k] : Past.marks()[k]; return P ? (c && c.of ? { n: c.n, of: c.of, unit: "枚" } : { n: 0, of: 1, unit: "通" }) : { n: c ? c[x.st] : 0, of: 1, unit: "通" }; }
+    Past.counts().forEach(function (y) { if (x.sj && y.s !== x.sj) return; of += y.n; n += P ? y.ys.filter(function (q) { var z = P.m[y.s + "|" + q]; return z && z.of > 0 && z.n >= z.of; }).length : y[x.st]; });
+    return { n: n, of: of, unit: "通" };
+  }
+  function tanCount(x) {
+    var o = tsum(), a = o && (x.sj ? (o.subjects || []).filter(function (c) { return c && subjOf(c.name) === x.sj; })[0] : o.all);
+    return a ? { n: +a.solved || 0, of: +a.total || 0, unit: tUnitOf(o) } : null;
+  }
+  function bodyHas(b, w) { return !!b && (w === "tr" ? b.td : w === "food" ? b.me : b.md) > 0; }
+  /* 目標の条件が見るもの(from=目標の始め) */
+  function goalSrc(id, from, kids) {
+    var t = dstr(new Date());
+    return { today: t, card: cardCount, kako: kakoCount, tan: tanCount, kids: function () { return kids; },
+      body: function (x) { var m = bSrc().map, ks = Object.keys(m), to = x.by && x.by < t ? x.by : t; return ks.length ? { n: ks.filter(function (k) { return k <= to && (!from || k >= from) && bodyHas(m[k].b, x.w); }).length, unit: "日" } : null; },
+      gauge: function (x) { var sum = x.p === "all" && x.s === "kian", r = Gauge.calc(x, { from: from, today: x.by && x.by < t ? x.by : t, days: function (s) { return srcDays(s, id); }, total: function () { return sum ? Past.total() : null; } }, fmt, srcOf(x.s).u); r.snap = sum; return r; } };
+  }
+  /* 1日の段の条件が見るもの。その日の実績は acts(時刻を決めた段では、その時刻までの分)。カード・処理ずみ・ボディメイクは今の姿しか分からないので、はじめて届いた時刻を控えて、それで見る(hits に足りない控えを集める) */
+  function daySrc(date, t, acts, key, hits) {
+    var today = dstr(new Date());
+    function sum(f) { return acts.reduce(function (n, a) { return n + (f(a) ? +a.amt || 0 : 0); }, 0); }
+    function live(x) { return x.k === "card" || x.k === "body" || (x.k === "kako" && x.st !== "k"); }
+    function met(x) { var o = x.k === "card" ? lsum() : null, u = o ? upd(o) : "", n = nowAt().slice(11); return dayOf(u) === today && u.slice(8, 10) + ":" + u.slice(10, 12) < n ? u.slice(8, 10) + ":" + u.slice(10, 12) : n; }
+    return { today: date, card: cardCount, tan: function (x) { return { n: sum(function (a) { return Task.toolOf(a.el) === "T" && elUnit(a.el) !== "分"; }), of: x.n || 1, unit: "問" }; },
+      kako: function (x) { if (x.st !== "k") return kakoCount(x); var m = {}; acts.forEach(function (a) { var p = (a.kp || "").split("|"); if (p[1] && +a.amt > 0 && (!x.sj || p[0] === x.sj)) m[a.kp] = 1; }); return { n: Object.keys(m).length, of: x.n || 1, unit: "通" }; },
+      body: function (x) { var m = bSrc().map; return Object.keys(m).length ? { n: m[date] && bodyHas(m[date].b, x.w) ? 1 : 0, unit: "日" } : null; }, kids: function () { return null; },
+      gauge: function (x) {
+        var n = x.s === "min" ? dayMin({ act: acts }) / 60 : x.s === "kian" ? sum(function (a) { return Task.toolOf(a.el) === "K" && elUnit(a.el) !== "分"; }) : sum(function (a) { return "el:" + a.el === x.s; });
+        return { pct: Math.min(100, n / x.g * 100), val: fmt(n) + "/" + fmt(x.g) + srcOf(x.s).u, full: n >= x.g - 1e-9 };
+      },
+      seen: function (x, i, full) {
+        if (!live(x)) return full; var d = LOG.at(date), k = key + "|" + i, h = (d && d.lh && d.lh[k]) || "";
+        if (!h && date === today && full) { h = met(x); if (hits) hits[k] = h; }
+        return !!h && (!t || h <= t);
+      } };
+  }
+  /* 条件を選ぶ欄(部品 RuleForm)に渡すもの */
+  function ruleEnv(day, show) {
+    return { day: day ? 1 : 0, kids: !day, show: show, subj: function () { return KP_SUBJ.map(function (k) { return [k, FD.name(k)]; }); }, years: kpYears, srcs: function () { return goalSrcs().filter(function (x) { return x.s.slice(0, 3) !== "kp:" && (!day || x.s !== "plan"); }); } };
+  }
+  function goalEnv(d) { return ruleEnv(false, function (c) { var ks = REQ.kids(d.id), ev = Aim.ev(); return Rule.calc(c, goalSrc(d.id, d.from, { n: ks.filter(function (k) { return ev[k.id].st === "ok"; }).length, of: ks.length, unit: "個" }), fmt); }); }
+  var DAYRULE = ruleEnv(true, function (c) { var t = dstr(new Date()), d = LOG.at(t); return Rule.calc(c, daySrc(t, "", d ? d.act : [], "", null), fmt); });
+  /* その目標の達成の条件(足した条件 → 前の版の「進みの条件」 → 前の版の「過去問の本数」)。無ければ null */
+  function ruleOf(g) { var m; return RULES.at(g.id) || Rule.of(NOTES.at(g.id).c) || (REQ.kids(g.id).length || !(m = ReqTree.measure(g)) ? null : Rule.of({ s: "kp:" + m.sj, p: "all", g: m.n })); }
+  var RULETEXT = { sj: function (k) { return FD.name(k); }, src: function (s) { return srcOf(s); }, fmt: fmt, md: md };
+
   /* ----- 1日の松竹梅(計算は Lines、見せ方は Stamp) -----
      その日の行を計画ごとにまとめて、届いた一番上のラインを出す。梅に届けば、その日のその計画は達成 */
-  function lineOf(id) { return SLOT.line(id); }
+  /* 松竹梅の形(数)と、段ごとの「いつまでに」・条件を1つにして渡す */
+  function lineOf(id) {
+    var c = SLOT.line(id), l = RULES.line(id), o = {}, v; if (!l) return c;
+    if (c && c.s) o.s = c.s; v = l.every(function (y) { return y.n > 0; }) ? l.map(function (y) { return y.n; }) : c && c.v; if (v) o.v = v;
+    o.x = l.map(function (y) { return { t: y.t, r: y.r }; }); return o;
+  }
   function lineBase(items) {
     var o = { kian: 0, kp: 0, tanto: 0, min: 0 };
     items.forEach(function (x) {
@@ -5849,7 +6078,7 @@ window.WonBook = { on: function (get) {
     var rows = items.filter(function (x) { return x.amt > 0 && elById(x.el); }).map(function (x) { return { el: x.el, amt: x.amt, done: 0, unit: elUnit(x.el) }; });
     return Lines.judge(conf, ln, { rows: rows, by: {}, base: lineBase(rows) });
   }
-  function lineDay(date, rows) {
+  function lineRows(rows) {
     var by = {}, ids = [];
     rows.forEach(function (r) {
       if (!r.pl || !PLANS.by(r.pl)) return;
@@ -5860,11 +6089,18 @@ window.WonBook = { on: function (get) {
     (rows.more || []).forEach(function (a) {
       for (var i = ids.length - 1; i >= 0; i--) { var l = by[ids[i]].filter(function (r) { return r.el === a.el; }); if (l.length) { l[l.length - 1].done += a.left; break; } }
     });
-    var d = LOG.at(date), acts = d ? d.act : [];
-    return ids.map(function (id) {
-      var p = PLANS.by(id), l = by[id], els = {}, hand = d && d.lc ? d.lc[id] || 0 : 0; l.forEach(function (r) { els[r.el] = 1; });
-      var x = Lines.judge(lineOf(id), p.ln, { rows: l, by: lineCounts(acts, els), base: lineBase(l), hand: hand });
-      x.id = id; x.name = Sched.name(p); x.hand = hand; return x;
+    return { by: by, ids: ids };
+  }
+  function lineDay(date, rows, hits) {
+    var g = lineRows(rows), d = LOG.at(date), acts = d ? d.act : [], tl = {};
+    /* その時刻までに済んでいた分で、同じ計算をする */
+    function till(t) { if (!tl[t]) { var a = Clock.till(acts, t, { pts: (d && d.tk) || {}, when: function (kp) { return kianAt(kp, date); } }); tl[t] = { acts: a, by: lineRows(Task.planRows({ plan: Sched.plan(date), act: a })).by }; } return tl[t]; }
+    return g.ids.map(function (id) {
+      var p = PLANS.by(id), l = g.by[id], els = {}, hand = d && d.lc ? d.lc[id] || 0 : 0, pts = (d && d.lt && d.lt[id]) || [], conf = lineOf(id); l.forEach(function (r) { els[r.el] = 1; });
+      var x = Lines.judge(conf, p.ln, { rows: l, by: lineCounts(acts, els), base: lineBase(l), hand: hand,
+        till: function (t) { var y = till(t); return { rows: y.by[id] || [], by: lineCounts(y.acts, els), hand: Clock.most(pts, t) }; },
+        rule: function (i) { var y = conf.x[i]; return Rule.calc(y.r, daySrc(date, y.t, y.t ? till(y.t).acts : acts, id + "|" + i, hits), fmt); } });
+      x.id = id; x.name = Sched.name(p); x.hand = hand; x.end = pts.length ? pts[pts.length - 1][0] : ""; return x;
     });
   }
   /* 計画から出ていない行(1日だけの計画)は、量に届いたら達成(松) */
@@ -5883,7 +6119,8 @@ window.WonBook = { on: function (get) {
     var l = lineDay(date, rows);
     return l.length ? "<h2>松竹梅</h2>" + Stamp.card(l, { fmt: fmt, date: date, input: date <= dstr(new Date()) }) : "";
   }
-  function setHand(v, n) { var i = v.indexOf("|"); LOG.count(v.slice(0, i), v.slice(i + 1), n); saveNow(); render(true); }
+  function setHand(v, n) { var i = v.indexOf("|"), d = v.slice(0, i), t = nowAt(); LOG.count(d, v.slice(i + 1), n, t.slice(0, 10) === d ? t.slice(11) : ""); saveNow(); render(true); }
+  function setEnd(v, t) { var i = v.indexOf("|"), d = v.slice(0, i), id = v.slice(i + 1), x = lineDay(d, dayRows(d)).filter(function (y) { return y.id === id; })[0]; LOG.ended(d, id, t, x ? x.now : 0); saveNow(); render(true); }
   /* 予定の行が役立つ先: {goal(最終目標), reqs:[要件…]}(無ければ null) */
   function aimOfRow(r) {
     var p = r.pl ? PLANS.by(r.pl) : null, l = r.g || p ? ReqLink.of(r.g ? { g: r.g } : p, REQ.list()) : null;
@@ -5917,10 +6154,18 @@ window.WonBook = { on: function (get) {
         return ReqState.all(REQ.list(), { won: WON.all(), part: REQ.parts(), count: Aim.count, plans: function (id) { return by[id] || []; }, gauge: gaugeOf });
       });
     },
+    /* 計画と、条件のある目標の達成を控える。期限つきの条件・松竹梅の段の条件に、はじめて届いた時刻も控える → 変わったか */
     settle: function () {
-      var t = dstr(new Date()), ch = false;
+      var t = dstr(new Date()), ch = false, ev, hits = {}, now = nowAt(), u;
       PLANS.each(function (p) { var x = Aim.prog(p); if (WON.note("p:" + p.id, x.ok, x.name, 0, t)) ch = true; });
+      ev = Aim.ev(); u = lsum() ? upd(lsum()) : "";
+      REQ.list().forEach(function (g) {
+        var x = ev[g.id]; if (!x.rule) return; if (WON.note(g.id, x.full, g.name, g.up || g.solo ? 2 : 3, t)) ch = true;
+        var c = RULES.at(g.id); if (c && c.r.some(function (y) { return y.by && !y.at; })) gaugeOf(g.id).items.forEach(function (y, i) { var at = c.r[i].k === "card" && u && u.slice(0, 8) < t.replace(/-/g, "") ? dayOf(u) + "T" + u.slice(8, 10) + ":" + u.slice(10, 12) : now; if (y.now && RULES.latch(g.id, i, at)) ch = true; });
+      });
+      lineDay(t, dayRows(t), hits); Object.keys(hits).forEach(function (k) { LOG.hit(t, k, hits[k]); ch = true; });
       if (ch) Rev++;
+      return ch;
     },
     misses: function () { return memo("miss", function () { return Records.misses(dayRows, dstr(new Date()), SLOT.reviewedAt(), 14, function (rs, d) { return dayOk(d, rs); }); }); },
     /* 最終目標か要件を1つ選ぶ欄の並び(木の順) */
@@ -5951,7 +6196,7 @@ window.WonBook = { on: function (get) {
     node: function (g, o) {
       var x = Aim.ev()[g.id], pc = ReqState.pace(g, x.pct, dstr(new Date())), on = o.open === g.id, ks = o.deep ? REQ.kids(g.id) : [], fold = o.fold && (ks.length || !g.up) ? (o.fold.has(g.id) ? "open" : "shut") : "";
       if (fold === "shut") ks = [];
-      return { fold: fold, id: g.id, name: g.name, st: x.st, own: x.own, ready: x.ready, val: x.st === "ok" ? "" : x.val, act: 1, sub: g.up ? 1 : 0, top: fold ? { rate: x.rate, ok: x.ok, part: x.part, no: x.no } : null,
+      return { fold: fold, id: g.id, name: g.name, st: x.st, own: x.own, ready: x.ready, auto: x.rule && !(x.own && !x.full) ? 1 : 0, val: x.st === "ok" ? "" : x.val, act: 1, sub: g.up ? 1 : 0, top: fold ? { rate: x.rate, ok: x.ok, part: x.part, no: x.no } : null,
         meta: Aim.meta(g, x, pc), bar: x.ga ? x.pct : null, tone: x.st === "ok" ? "ok" : pc.st === "over" ? "over" : pc.st === "late" ? "late" : "", more: o.more && fold !== "shut" ? o.more(g, on) : "", kids: ks.map(function (k) { return Aim.node(k, o); }) };
     }
   };
@@ -6014,7 +6259,7 @@ window.WonBook = { on: function (get) {
     if (PA.at() === g.id) return PA.html();
     if (!on && g.up && !REQ.kids(g.id).length) return "";   /* 開いた最終目標と、下のある要件は、いつも下にボタンを出す */
     var b = [["下の目標", "kid", "plus"], ["計画", "plan", "plus"], ["直す", "edit", "edit"]]; if (g.due) b.push(["1週間遅く", "due", "skip"]);
-    return goalNotes(g) + Aim.lines(g, 1) + Ui.btns(b.map(function (x) { return Btn.html(x[0], { kind: "sub", size: "sm", icon: x[2], attr: 'data-rq="' + x[1] + ":" + g.id + '"' }); }).join(""));
+    return goalNotes(g) + goalRules(g) + Aim.lines(g, 1) + Ui.btns(b.map(function (x) { return Btn.html(x[0], { kind: "sub", size: "sm", icon: x[2], attr: 'data-rq="' + x[1] + ":" + g.id + '"' }); }).join(""));
   }
   function renderStat() {
     $("statbox").innerHTML = REQ.any() ? ReqNode.html(REQ.roots().map(function (g) { return Aim.node(g, { deep: 1, open: rqOpen, more: rqMore, fold: FOLD }); }))
@@ -6066,7 +6311,7 @@ window.WonBook = { on: function (get) {
     else if (p[0] === "edit") openReq(g);
     else if (p[0] === "due") { REQ.shift(id, 7); reqChanged(id); render(true); }
     else if (p[0] === "subj") {
-      var s0 = REQ.snapshot(), x0 = NOTES.at(id); g.chk = []; NOTES.put(id, { no: x0.no, me: x0.me, c: null });
+      var s0 = REQ.snapshot(), x0 = NOTES.at(id); g.chk = []; NOTES.put(id, { no: x0.no, me: x0.me, c: null }); RULES.put(id, null);
       inherit(id, function () { KP_SUBJ.forEach(function (s) { REQ.add(id, FD.name(s) + " " + kpYears(s).length + "本", { chk: [{ id: "c", k: "n", sj: s, n: kpYears(s).length }] }); }); });
       saveNow(); rqOpen = id; unfold(id); showTab("stat"); Toast.show("分野に分けました", { undo: function () { REQ.restore(s0); saveNow(); render(true); } });
     }
@@ -6106,28 +6351,32 @@ window.WonBook = { on: function (get) {
     });
     return o;
   }
-  function gaugeOf(id) {
-    var c = NOTES.at(id).c; if (!c) return null;
-    return Gauge.calc(c, { from: REQ.by(id).from, today: dstr(new Date()), days: function (s) { return srcDays(s, id); }, total: function (s) { return s === "kian" ? Past.total() : s.slice(0, 3) === "kp:" ? Aim.count(s.slice(3)) : null; } }, fmt, srcOf(c.s).u);
+  /* 目標の条件の今(条件が無ければ null)。kids=達成した下の目標の数 */
+  function gaugeOf(id, kids) {
+    var g = REQ.by(id), c = ruleOf(g); if (!c) return null;
+    if (!kids) kids = { n: REQ.kids(id).filter(function (k) { return Aim.ev()[k.id].st === "ok"; }).length, of: REQ.kids(id).length, unit: "個" };
+    return Rule.calc(c, goalSrc(id, g.from, kids), fmt);
   }
-  /* 覚えの写し。前からある「過去問の本数」で数える目標は、進みの条件として見せる */
-  function notesOf(g) { var x = JSON.parse(JSON.stringify(NOTES.at(g.id))), m = ReqTree.measure(g); if (!x.c && m) x.c = { s: "kp:" + m.sj, p: "all", g: m.n }; return x; }
+  /* 覚えと条件の写し。前からある「過去問の本数」で数える目標も、条件として見せる */
+  function notesOf(g) { var x = NOTES.at(g.id), m = ReqTree.measure(g); return { no: x.no, me: x.me, r: JSON.parse(JSON.stringify(ruleOf(g) || (m ? Rule.of({ s: "kp:" + m.sj, p: "all", g: m.n }) : null))) }; }
+  /* 前の版の形で表せる条件は、前の版でも読める所(gx)に置く。条件を変えたら、自動で控えた達成は取り直す */
   function putNotes(g, x) {
-    var same = JSON.stringify(x.c) === JSON.stringify(notesOf(g).c);
-    if (!same) g.chk = g.chk.filter(function (c) { return c.k !== "n"; });
-    NOTES.put(g.id, { no: x.no, me: x.me, c: same ? NOTES.at(g.id).c : x.c });
+    var same = JSON.stringify(x.r) === JSON.stringify(notesOf(g).r), old = NOTES.at(g.id).c, c = Rule.gauge(x.r);
+    if (!same) { g.chk = g.chk.filter(function (y) { return y.k !== "n"; }); RULES.put(g.id, c ? null : x.r); if (WON.has(g.id) && !WON.at(g.id).m) WON.drop(g.id); }
+    NOTES.put(g.id, { no: x.no, me: x.me, c: same ? old : c });
   }
   /* 1つの目標を分けて作った下の目標は、覚えの2つを上から引き継ぐ */
   function inherit(id, f) { var had = REQ.list().map(function (g) { return g.id; }), x = NOTES.at(id); f(); REQ.list().forEach(function (g) { if (had.indexOf(g.id) < 0) NOTES.put(g.id, { no: x.no, me: x.me, c: null }); }); }
-  function goalNotes(g) { var x = notesOf(g), s = x.c && srcOf(x.c.s); return ReqNode.notes([["進みの条件", s ? Gauge.text(x.c, s.n, s.u, fmt) : ""], ["できなければ", x.no], ["できたら", x.me]]); }
+  function goalNotes(g) { var x = NOTES.at(g.id), c = ruleOf(g); return ReqNode.notes([["条件", c && c.m === "any" && c.r.length > 1 ? "どれか1つ" : ""], ["できなければ", x.no], ["できたら", x.me]]); }
+  function goalRules(g) { var c = ruleOf(g); return c ? gaugeOf(g.id).items.map(function (y, i) { return ReqNode.line({ name: Rule.text(c.r[i], RULETEXT), val: y.val + (y.over ? " 期限すぎ" : ""), ok: y.ok, mark: y.ok ? "ok" : y.pct > 0 ? "part" : "no" }); }).join("") : ""; }
 
   /* ----- 質問に答えて作る(枠は部品 Ask・質問は部品 GoalAsk と MenuAsk) ----- */
   var ASK = null, TREE = null, askFrom = "days";
   function startLabel() { return REQ.any() ? "計画を足す" : ""; }
   function askTab(nav) { if (tab !== "ask") askFrom = tab; NAV.ask = nav; showTab("ask"); }
   function goalNodes(id) { var no = id ? REQ.under(id).concat([id]) : [], ev = Aim.ev(); return REQ.flat().filter(function (x) { return no.indexOf(x.g.id) < 0; }).map(function (x) { return { id: x.g.id, name: x.g.name, depth: x.depth, st: ev[x.g.id].st }; }); }
-  function goalSpec(key, done) { return GoalAsk.spec({ key: key, list: REQ.list, nodes: goalNodes, srcs: goalSrcs, done: function (d) { done(saveGoal(d)); } }); }
-  function goalData(g, up) { var x = g ? notesOf(g) : { no: "", me: "", c: null }; return { id: g ? g.id : newId(up ? "r" : "g"), name: g ? g.name : "", up: g ? g.up : up || "", solo: g && g.solo ? 1 : 0, from: g ? g.from : dstr(new Date()), due: g ? g.due : "", c: x.c, no: x.no, me: x.me }; }
+  function goalSpec(key, done) { return GoalAsk.spec({ key: key, list: REQ.list, nodes: goalNodes, rules: goalEnv, done: function (d) { done(saveGoal(d)); } }); }
+  function goalData(g, up) { var x = g ? notesOf(g) : { no: "", me: "", r: null }; return { id: g ? g.id : newId(up ? "r" : "g"), name: g ? g.name : "", up: g ? g.up : up || "", solo: g && g.solo ? 1 : 0, from: g ? g.from : dstr(new Date()), due: g ? g.due : "", r: x.r, no: x.no, me: x.me }; }
   function saveGoal(d) {
     var old = REQ.by(d.id), g = old ? JSON.parse(JSON.stringify(old)) : { id: d.id, lv: 1, up: "", name: "", from: "", due: "", chk: [] };
     if (g.up !== d.up) delete g.tr; if (!REQ.by(d.up)) d.up = "";
@@ -6150,7 +6399,7 @@ window.WonBook = { on: function (get) {
       make: function (n, u, f) { var e = ELS.find(n) || ELS.add(n, u, "", []); if (f) e.fd = f; saveNow(); return e.id; }, stim: function (id, v) { ELS.addStim(id, v); saveNow(); },
       goal: function (up, id, then) { ASK.open(goalSpec(id ? "goal:edit:" + id : "goal:" + up, then), goalData(id ? REQ.by(id) : null, up), !!id); },
       boxes: function (els) { return JSON.parse(JSON.stringify(els.some(isKian) ? StepRun.KIAN : [])); }, flow: function (el, bx, keep) { FlowUI.mount(el, { one: bx, save: keep }); },
-      due: function (d) { var x = dueOf(d); return x ? md(x) : ""; }, dueOf: dueOf, shown: lineShown, auto: function (d) { return Sched.items(MenuAsk.good(d)); },
+      due: function (d) { var x = dueOf(d); return x ? md(x) : ""; }, dueOf: dueOf, shown: lineShown, rules: DAYRULE, auto: function (d) { return Sched.items(MenuAsk.good(d)); },
       preview: function (d) { pe = ""; return pfPreview(planOf(d)); }, done: mid ? function (d) { putMenu(d, mid); saveNow(); showTab("menu"); Toast.show("保存しました", { ok: true }); } : saveMenu });
   }
   function openMenu(o) {
@@ -6184,7 +6433,7 @@ window.WonBook = { on: function (get) {
   }
   /* 計画ごとの松竹梅の形(null = 前の版の計画のまま) */
   function setLine(id, conf) {
-    SLOT.setLine(id, conf ? Lines.one(conf) : null);
+    SLOT.setLine(id, conf ? Lines.one(conf) : null); RULES.putLine(id, conf && conf.x ? conf.x.map(function (y, i) { return { t: y.t, r: y.r, n: conf.v ? conf.v[i] : 0 }; }) : null);
   }
   /* ----- 保存したメニューの一覧 ----- */
   var mnOpen = "";
@@ -6201,7 +6450,7 @@ window.WonBook = { on: function (get) {
   /* ----- 前からある目標を1つ直す ----- */
   var RF = null, reBack = "stat";
   function openReq(g) {
-    Toast.hide(); reBack = tab === "tree" ? "tree" : "stat"; RF.open(g, notesOf(g)); showTab("goal"); var c = notesOf(g).c;
+    Toast.hide(); reBack = tab === "tree" ? "tree" : "stat"; RF.open(g, notesOf(g)); showTab("goal"); var c = Rule.gauge(notesOf(g).r);
     $("goalmore").innerHTML = Ui.btns((c && c.s === "kp:" && !REQ.kids(g.id).length ? Btn.html("分野に分ける", { kind: "sub", size: "sm", icon: "grid", attr: 'data-rq="subj:' + g.id + '"' }) : "") + Btn.html("消す", { kind: "warn", size: "sm", attr: 'data-rq="del:' + g.id + '"' }));
   }
   function saveReq() {
@@ -6309,7 +6558,7 @@ window.WonBook = { on: function (get) {
     var a = v.split(":"), p = PLANS.by(a[1]), q = p && Plans.ease(p, a[0], missByDay(p)); if (!q) return;
     if (a[0] === "off") q.off = dstr(new Date());
     var c = a[0] === "amt" && lineOf(p.id);   /* 自分で決めた松竹梅も、量といっしょに軽くする */
-    swapPlan(q, p.id, easeText(p, q, a[0]), c && c.v && c.s !== "kp" ? { s: c.s, v: c.v.map(Plans.cut) } : null);
+    swapPlan(q, p.id, easeText(p, q, a[0]), c && c.v && c.s !== "kp" ? { s: c.s, v: c.v.map(Plans.cut), x: c.x } : null);
   }
 
   /* ----- 実績・達成 ----- */
@@ -6456,7 +6705,7 @@ window.WonBook = { on: function (get) {
   }
   function renderHome() {
     var h = homeState(), list = [], left = h.all.filter(function (r) { return !r.ok; });
-    var ev = Aim.ev(), tops = REQ.roots().filter(function (g) { return !g.solo; }), meas = REQ.flat().map(function (x) { return x.g; }).filter(function (g) { return (g.up || g.solo) && ev[g.id].st !== "ok" && NOTES.at(g.id).c; }).slice(0, 4);
+    var ev = Aim.ev(), tops = REQ.roots().filter(function (g) { return !g.solo; }), meas = REQ.flat().map(function (x) { return x.g; }).filter(function (g) { return (g.up || g.solo) && ev[g.id].st !== "ok" && ev[g.id].rule; }).slice(0, 4);
     Ui.show($("goalsec"), tops.length + meas.length > 0); $("goalsec").firstChild.textContent = tops.length ? "最終目標" : "目標";
     $("goalsum").innerHTML = tops.map(function (g) { return rootSum(g, 'data-tab="stat"'); }).join("") + meas.map(function (g) { return ReqNode.sum({ name: g.name, rate: ev[g.id].pct || 0, ok: 0, part: 0, no: 0, meta: [ev[g.id].val, Aim.meta(g, ev[g.id], ReqState.pace(g, ev[g.id].pct, h.t))].filter(Boolean).join(" ・ "), attr: 'data-rq="open:' + g.id + '"' }); }).join("");
     $("hhead").innerHTML = md(h.t) + "(" + WD[wdOf(h.t)] + ")" + (h.rows.length ? ' <b class="' + (h.ok === h.rows.length ? "okt" : "") + '">' + h.ok + "/" + h.rows.length + "</b>" : "") + Stamp.html(dayRank(h.t, Task.planRows(LOG.at(h.t))));
@@ -6473,7 +6722,7 @@ window.WonBook = { on: function (get) {
     $("tasks").innerHTML = list.length ? TaskList.html(list) : Ui.card(Ui.empty(h.rows.length ? "全部終えました" : "計画なし"));
     var dn = doneOn(h.t); Ui.show($("donesec"), dn.any); $("daydone").innerHTML = dn.any ? DoneList.card(dn, DONE, 'data-tab="today"') : "";
     var st = TALLY.history(h.t, dayMin), tot = ELS.list().filter(function (e) { return st.tot[e.id] > 0 && (Task.toolOf(e.id) !== "K" || e.unit === "分"); }).map(function (e) { return e.name + " " + fmt(st.tot[e.id]) + e.unit; });
-    var drafts = Past.total(), ke = kEl(); if (drafts > 0) tot.unshift((ke ? ke.name : "起案") + " 合計 " + KianCount.text(drafts, fmt));
+    var drafts = Past.total(), ke = kEl(); if (drafts > 0) tot.unshift((ke ? ke.name : "起案") + " " + Past.counts().reduce(function (n, c) { return n + c.k; }, 0) + "/" + Past.counts().reduce(function (n, c) { return n + c.n; }, 0) + " ・ 合計 " + KianCount.text(drafts, fmt));
     $("stack").innerHTML = Stack.html({ attr: 'data-tab="hist"', nums: [[st.days + "日", "勉強した日"], [st.min < 600 ? hm(st.min) : Math.round(st.min / 60) + "時間", "時間"], [st.run + "日", "続けて"]], tot: tot });
     lateSeat();
   }
@@ -6591,13 +6840,13 @@ window.WonBook = { on: function (get) {
     }
     return o;
   }
-  /* 達成: その計画の、まだの分を実績にする。was=ほかのアプリから届いていた量(あとで届く数と二重に数えないため) */
-  function finish(date, k) {
+  /* 達成: その計画の、まだの分を実績にする。t=押した時刻、was=ほかのアプリから届いていた量(あとで届く数と二重に数えないため) */
+  function finish(date, k, t) {
     PlanMark.group(dayRows(date)).filter(function (u) { return u.k === k; }).forEach(function (u) {
       u.rows.forEach(function (r) {
         var left = Math.round((r.amt - r.done) * 100) / 100, was = 0; if (!(left > 0)) return;
         LOG.list(date, "act").forEach(function (a) { if (a.el === r.el && AUTO_FROM[a.src]) was += +a.amt || 0; });
-        var x = { el: r.el, amt: left, stim: "", src: "btn", pk: k }; if (was) x.was = was; if (/\|./.test(r.kp)) x.kp = r.kp; if (r.rev) x.rev = r.rev;
+        var x = { el: r.el, amt: left, stim: "", src: "btn", pk: k }; if (was) x.was = was; if (/\|./.test(r.kp)) x.kp = r.kp; if (r.rev) x.rev = r.rev; if (t) x.at = t;
         LOG.add(date, "act", x);
       });
     });
@@ -6607,7 +6856,7 @@ window.WonBook = { on: function (get) {
     l.forEach(function (x) {
       var s = PlanMark.split(x.k), d = x.t.slice(0, 10), t = x.t.slice(11); if (!s || !MARK.add(s.date, s.k, x.o, t)) return;
       n++;
-      if (x.o === "done") finish(s.date, s.k);
+      if (x.o === "done") finish(s.date, s.k, d === s.date ? t : "");
       /* これから=着席。もう座っているときと、その時刻のあとに席の記録があるときは、席は変えない */
       if (x.o === "go" && !SEAT.at() && !SEAT.rows().some(function (r) { return r.d > d || (r.d === d && r.b > t); })) SEAT.enter(x.t);
     });
@@ -6720,7 +6969,7 @@ window.WonBook = { on: function (get) {
   var lastDay = "";
   function tickDay() {
     var now = dstr(new Date());
-    if (lastDay && now !== lastDay) { if (cur === lastDay) { cur = now; viewAnchor = now; } Sched.fill(); openKey = ""; lastDay = now; render(true); Notifier.flush(); }
+    if (lastDay && now !== lastDay) { if (cur === lastDay) { cur = now; viewAnchor = now; } Sched.fill(); judge(); openKey = ""; lastDay = now; render(true); Notifier.flush(); }
     lastDay = now; if (tab === "home") SR.tick();
     if (tab === "home" && SEAT.at() && !SF.isOpen() && seatMin !== nowAt()) { lateSeat(); renderDock(); }
   }
@@ -6842,8 +7091,8 @@ window.WonBook = { on: function (get) {
     kp: function () { return KPB.has() ? KPB.calc() : null; }, drafts: draftsIn, b: bSrc });
   SC = StageCard.mount($("stagecard"), { get: SLOT.stage, save: saveNow, fmt: fmt,
     note: function () { var g = SLOT.logicNote(); return g ? "取り込み " + impStamp(g.at) + (g.d ? "(件数の日 " + md(g.d) + ")" : "") : ""; } });
-  /* 要件と計画の入力欄 */
-  RF = ReqForm.mount($("goalform"), { change: renderDock, path: reqPath, srcs: goalSrcs, kids: function (d) { return REQ.kids(d.id).map(Aim.upline).join(""); },
+  /* 目標と計画の入力欄 */
+  RF = ReqForm.mount($("goalform"), { change: renderDock, path: reqPath, rules: goalEnv, kids: function (d) { return REQ.kids(d.id).map(Aim.upline).join(""); },
     ups: function (d) { var no = REQ.under(d.id).concat([d.id]); return Aim.opts().filter(function (x) { return no.indexOf(x[0]) < 0; }); } });
   PA = ReqPart.mount($("statbox"), { path: reqPath, kids: function (id) { var ev = Aim.ev(); return REQ.kids(id).map(function (k) { return { id: k.id, name: k.name, ok: ev[k.id].own }; }); }, flagged: function (id) { return !!REQ.parts()[id]; }, change: function () { renderStat(); renderDock(); } });
   /* 席の記録の窓(ホームの「終了」と、一覧での直し) */
@@ -6854,7 +7103,7 @@ window.WonBook = { on: function (get) {
   TREE = AimTree.mount($("treebox"), { names: function () { return AimTiers.names(SLOT.tiers()); }, list: REQ.list, st: function (id) { return Aim.ev()[id].st; }, act: onBoard, edit: function (id) { openReq(REQ.by(id)); }, add: function () { openGoal(""); } });
   PF = PlanForm.mount($("planform"), { els: function () { return ELS.list().map(function (e) { return [e.id, e.name, e.unit, e.stims]; }); }, list: REQ.list, nodes: goalNodes, link: function (p) { return ReqLink.of(p, REQ.list()); }, due: function (p) { return ReqLink.due(ReqLink.put({}, p.rq || [], REQ.list()), REQ.list()); },
     lib: PLANS.lib, libPut: function (it, fl) { it = Plans.items(it); if (!it.length) return; PLANS.libAdd(newId("s"), Sched.items(it), it, { fl: fl }); saveNow(); Toast.show("メニューを保存しました", { ok: true }); },
-    amt: amtGuess, name: Sched.name, preview: pfPreview, subj: function () { return KP_SUBJ.map(function (k) { return [k, FD.name(k)]; }); }, kian: isKian, metrics: MT.names, metric: function (n) { var k = MT.add(n); saveNow(); return k; }, fmt: fmt, flows: SLOT.flows, line: function (id) { return PLANS.by(id) ? lineOf(id) : {}; }, shown: lineShown, change: renderDock });
+    amt: amtGuess, name: Sched.name, preview: pfPreview, subj: function () { return KP_SUBJ.map(function (k) { return [k, FD.name(k)]; }); }, kian: isKian, metrics: MT.names, metric: function (n) { var k = MT.add(n); saveNow(); return k; }, fmt: fmt, flows: SLOT.flows, line: function (id) { return PLANS.by(id) ? lineOf(id) : {}; }, rules: DAYRULE, shown: lineShown, change: renderDock });
   (function () {
     function kept() { saveNow(); render(true); }
     LISTS = [
@@ -6864,8 +7113,6 @@ window.WonBook = { on: function (get) {
       ListEdit.mount($("pllist"), { title: "席の場所", ph: "新しい場所", src: Choices.plain(SEAT.placeList, SEAT.setPlaces), change: kept })
     ];
   })();
-  TODO = Todo.mount($("todocard"), { list: SLOT.todos, set: SLOT.setTodos, save: saveNow,
-    open: function () { return Store.read(TODO_KEY) !== "0"; }, setOpen: function (v) { Store.write(TODO_KEY, v ? "1" : "0"); } });
   Btn.decorate(document);
   (function () {
     var a = [["", "始め"]], b = [["", "終わり"]]; for (var q = 5; q <= 23; q++) { a.push([q, q + "時"]); b.push([Dates.p2(q) + ":00", q + "時"]); }
@@ -6965,6 +7212,7 @@ window.WonBook = { on: function (get) {
     var t = ev.target, a;
     if (!t.getAttribute) return;
     if ((a = t.getAttribute("data-lc")) != null) { setHand(a, num(t.value)); return; }
+    if ((a = t.getAttribute("data-le")) != null) { setEnd(a, t.value); return; }
     if ((a = t.getAttribute("data-elname")) != null && ELS.edit(+a, "name", t.value)) { saveNow(); render(true); return; }
     if ((a = t.getAttribute("data-elunit")) != null && ELS.edit(+a, "unit", t.value)) { saveNow(); render(true); return; }
     if ((a = t.getAttribute("data-ellk")) != null) { if (t.value) { ELS.link(+a, t.value); saveNow(); render(); } return; }
@@ -6996,9 +7244,9 @@ window.WonBook = { on: function (get) {
   rec.start();
   $("gcal-on").checked = Store.read(GR_KEY) === "1"; $("gcal-wr").checked = Store.read(GW_KEY) === "1";
   window.addEventListener("storage", function (e) { if (e.key === B_KEY && LIVE[tab]) render(true);
-    if (e.key === LS_KEY || e.key === TS_KEY) { Src.keep(); autoRecord(); if (LIVE[tab]) render(true); } });
+    if (e.key === LS_KEY || e.key === TS_KEY) { Src.keep(); autoRecord(); judge(); if (LIVE[tab]) render(true); } });
   GAuth.preload();
-  Src.keep(); Sched.fill(); autoRecord();
+  Src.keep(); Sched.fill(); autoRecord(); judge();
   showTab("home");
   tickDay();
   SB = seatBridge(); SB.report(); pullSeat();
@@ -7013,7 +7261,7 @@ window.WonBook = { on: function (get) {
     }
   }
   setInterval(tickDay, 1000);
-  document.addEventListener("visibilitychange", function () { tickDay(); if (!document.hidden) { pullSeat(); PB.pull(); Rev++; Src.keep(); autoRecord(); if (LIVE[tab]) render(true); } });
+  document.addEventListener("visibilitychange", function () { tickDay(); if (!document.hidden) { pullSeat(); PB.pull(); Rev++; Src.keep(); autoRecord(); judge(); if (LIVE[tab]) render(true); } });
 })();
 </script>
 </body>

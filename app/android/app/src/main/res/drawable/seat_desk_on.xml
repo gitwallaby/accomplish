@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 着席の絵: 本を開いて机に向かう人(座っている間の色)。アプリの中の着席ボタン(index.html の Btn の desk)と同じ形 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp" android:height="36dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFF6EBDD" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"
+        android:pathData="M12,2.5a2.8,2.8 0 1,0 0,5.6a2.8,2.8 0 1,0 0,-5.6zM5.5,13.5c0.3,-2 2,-3.2 3.8,-3.2h5.4c1.8,0 3.5,1.2 3.8,3.2M12,14.2c-1.6,-1.2 -3.8,-1.5 -6,-1.3v5.6c2.2,-0.2 4.4,0.1 6,1.3c1.6,-1.2 3.8,-1.5 6,-1.3v-5.6c-2.2,-0.2 -4.4,0.1 -6,1.3zM12,14.2v5.6M2.5,21.5h19" />
+</vector>

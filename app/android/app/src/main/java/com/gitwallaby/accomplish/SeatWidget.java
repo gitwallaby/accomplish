@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.Toast;
 import java.text.SimpleDateFormat;
@@ -15,7 +16,7 @@ import java.util.Locale;
 
 /**
  * ホーム画面の小さいボタン『着席』。押すと、アプリを開かずに着席の時刻を端末に置く(アプリを開いたときに記録へ入る)。
- * 座っている間は「着席中 時刻」と出し、押すとアプリが開く(終了と時刻の直しはアプリで)。
+ * ふだんは机に向かう人の絵だけ、座っている間は絵の下に時刻を出し、押すとアプリが開く(終了と時刻の直しはアプリで)。
  */
 public class SeatWidget extends AppWidgetProvider {
     private static final String TAP = "com.gitwallaby.accomplish.SEAT_TAP";
@@ -65,10 +66,12 @@ public class SeatWidget extends AppWidgetProvider {
     private static RemoteViews views(Context context, String at) {
         boolean seated = at.length() >= 16;
         RemoteViews v = new RemoteViews(context.getPackageName(), R.layout.widget_seat);
-        v.setTextViewText(R.id.widget_seat_text, seated ? "着席中\n" + at.substring(11) : context.getString(R.string.widget_seat));
-        v.setTextColor(R.id.widget_seat_text, seated ? 0xFFF6EBDD : 0xFF2E150C);
-        v.setInt(R.id.widget_seat_text, "setBackgroundResource", seated ? R.drawable.widget_seat_on : R.drawable.widget_seat_off);
-        v.setOnClickPendingIntent(R.id.widget_seat_text, seated ? open(context) : tap(context));
+        v.setInt(R.id.widget_seat_root, "setBackgroundResource", seated ? R.drawable.widget_seat_on : R.drawable.widget_seat_off);
+        v.setImageViewResource(R.id.widget_seat_icon, seated ? R.drawable.seat_desk_on : R.drawable.seat_desk_off);
+        v.setViewVisibility(R.id.widget_seat_text, seated ? View.VISIBLE : View.GONE);
+        v.setTextViewText(R.id.widget_seat_text, seated ? at.substring(11) : "");
+        v.setContentDescription(R.id.widget_seat_root, context.getString(R.string.widget_seat) + (seated ? " " + at.substring(11) : ""));
+        v.setOnClickPendingIntent(R.id.widget_seat_root, seated ? open(context) : tap(context));
         return v;
     }
 

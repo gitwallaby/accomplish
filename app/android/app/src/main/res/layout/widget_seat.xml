@@ -1,15 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ホーム画面の『着席』。全体が1つのボタン -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_seat_text"
+<!-- ホーム画面の『着席』。全体が1つのボタン。ふだんは絵だけ、座っている間は絵の下に時刻 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_seat_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_seat_off"
     android:clickable="true"
+    android:contentDescription="@string/widget_seat"
     android:gravity="center"
-    android:maxLines="2"
-    android:padding="4dp"
-    android:text="@string/widget_seat"
-    android:textColor="#2E150C"
-    android:textSize="15sp"
-    android:textStyle="bold" />
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <ImageView
+        android:id="@+id/widget_seat_icon"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/seat_desk_off" />
+
+    <TextView
+        android:id="@+id/widget_seat_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="#F6EBDD"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+</LinearLayout>
