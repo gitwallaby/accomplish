@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>accomplish 版 202701021108</title>
+<title>accomplish 版 202701021113</title>
 <style>
 /* 大きさと色はここだけで決める(部品と画面には直接書かない)。
    文字3段 --f1 小・--f2 本文・--f3 大 / 余白3段 --s1・--s2・--s3 / 角の丸み --r1 押すもの・--r2 囲み(--r0 は細い棒と小さな印)
@@ -148,7 +148,7 @@ window.Theme = (function () {
 /* /part:Theme */
 </script>
 <div id="app">
-<header class="top"><h1><span>accomplish<span class="ver">版 202701021108</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
+<header class="top"><h1><span>accomplish<span class="ver">版 202701021113</span></span><span class="hr"><button class="gear" id="cloud" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="data" data-ico="data" aria-label="データ"></button><button class="gear" data-tab="set" data-ico="gear" aria-label="設定"></button></span></h1></header>
 <div class="banner u-hide" id="banner">この端末では保存できません(開いている間だけ有効)</div>
 <main>
 <div id="nudge"></div>
@@ -460,7 +460,7 @@ window.ReqTree = (function () {
 })();
 </script>
 <!-- /part:ReqTree -->
-<!-- part:ReqState v202701021108 needs:Dates,ReqTree -->
+<!-- part:ReqState v202701021113 needs:Dates,ReqTree -->
 <script>
 /* ReqState: 木の節の状態(未達・一部達成・達成)と、達成の割合の計算だけの部品。画面・保存は知らない。
    状態は人が決める。下の要件が全部達成でも、親は勝手に達成にしない(ready=「達成にする」を出してよい、だけを返す)。上が達成なら、その下は達成とみる。
@@ -759,7 +759,7 @@ window.Ui = (function () {
 })();
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202701021108 needs:Ui -->
+<!-- part:Btn v202701021113 needs:Ui -->
 <style>
 /* Btn の見た目: ボタンは3種類(主=塗りつぶし・副=枠だけ・注意=赤い枠)×2つの大きさ(普通・小) */
 .btn{background:var(--acc);color:var(--on-acc);border:0;border-radius:var(--r1);padding:0 var(--s3);min-height:var(--tap);font-weight:700;font-size:var(--f2);display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
@@ -877,7 +877,7 @@ window.Gauge = (function () {
 })();
 </script>
 <!-- /part:Gauge -->
-<!-- part:Rule v202701021108 needs:Gauge -->
+<!-- part:Rule v202701021113 needs:Gauge -->
 <script>
 /* Rule: 「どうなったら達成か」の条件の計算だけの部品。画面・保存・記録の中身は知らない(数は src から受け取る)。目標と、1日の松・竹・梅の各段が、同じ形を使う。
    条件 = {m("all"=全部みたす・"any"=どれか1つ), r:[項目…]}
@@ -917,7 +917,7 @@ window.Rule = (function () {
     var v = x.k === "g" ? src.gauge(x) : src[x.k](x), full, pct, val, snap = true, ok, over = false;
     if (!v) return { ok: !!(x.at && x.at.slice(0, 10) <= x.by), pct: 0, val: OFF, off: true, over: false, now: false };
     if (x.k === "g") { full = v.full; pct = v.pct; val = v.val; snap = !!v.snap; }
-    else { var need = x.k === "body" ? x.n : x.q === "all" ? v.of : x.q === "any" ? 1 : x.n; full = need > 0 && v.n >= need - 1e-9; pct = need > 0 ? Math.min(100, v.n / need * 100) : 0; val = fmt(v.n) + "/" + fmt(need) + v.unit; }
+    else { var need = x.k === "body" ? x.n : x.q === "all" ? v.of : x.q === "any" ? 1 : x.n; full = need > 0 && v.n >= need - 1e-9; pct = need > 0 ? Math.min(100, v.n / need * 100) : 0; val = fmt(v.n) + "/" + fmt(need) + v.unit; snap = x.k !== "body"; }
     ok = src.seen ? src.seen(x, i, full) : full;
     /* 期限つき: 期限までに届いたことがあれば、あとで数が戻っても達成。今の合計だけが分かる記録は、期限を過ぎてから届いても数えない */
     if (x.by) { if (x.at) ok = x.at.slice(0, 10) <= x.by; else if (src.today > x.by) { if (snap) ok = false; } over = !ok && (src.today > x.by || !!x.at); }
@@ -940,7 +940,7 @@ window.Rule = (function () {
 })();
 </script>
 <!-- /part:Rule -->
-<!-- part:RuleForm v202701021108 needs:Ui,Btn,Gauge,Rule -->
+<!-- part:RuleForm v202701021113 needs:Ui,Btn,Gauge,Rule -->
 <style>
 /* RuleForm の見た目: 条件1つずつの囲み(見るもの・今の数・外す)と、選ぶ欄の並び。一番下に、足せるもの */
 .rul .it{border-top:1px solid var(--line);padding:var(--s2) 0}
@@ -1024,7 +1024,7 @@ window.RuleForm = (function () {
 })();
 </script>
 <!-- /part:RuleForm -->
-<!-- part:RuleBook v202701021108 needs:Rule -->
+<!-- part:RuleBook v202701021113 needs:Rule -->
 <script>
 /* RuleBook: 条件の出し入れ。目標ごとの条件は gc:{目標の id: 条件}(前の版の形 gx の c で表せるものは、そちらに置くので入らない)、計画ごとの松・竹・梅の「いつまでに」と条件は lr:{計画の id: [松, 竹, 梅]}、段 = {t("HH:MM"。""=その日中), n(量。0=松竹梅の数のまま), r(条件か null)}。画面と保存は知らない。
    RuleBook.fixGoals(値)・fixLines(値) = 記録に残す形 / RuleBook.on(記録を返す関数) = {at(目標の id)→条件か null, put(id, 条件か null), drop([id…]), all(), set(控え), latch(id, 番号, 時刻)=期限つきの項目がはじめて届いた時刻を控える, line(計画の id)→段の並びか null, putLine(id, 段の並びか null)} */
@@ -1050,7 +1050,7 @@ window.RuleBook = (function () {
 })();
 </script>
 <!-- /part:RuleBook -->
-<!-- part:Clock v202701021108 needs:(なし) -->
+<!-- part:Clock v202701021113 needs:(なし) -->
 <script>
 /* Clock: 「その時刻までに、どれだけ済んでいたか」を、その日の実績から出す計算だけの部品。時刻の分からない実績は数えない(その日中かどうかだけが分かる)。画面と保存は知らない。
    Clock.till(実績の並び, 時刻 "HH:MM", {pts:{元: [[時刻, その時刻に届いていた数]…]}, when(科目|年度)→起案を終えた時刻か ""}) = その時刻までの実績の並び(途中まで済んだ行は、量を減らした写し)
@@ -1080,7 +1080,7 @@ window.Clock = (function () {
 })();
 </script>
 <!-- /part:Clock -->
-<!-- part:Lines v202701021108 needs:(なし) -->
+<!-- part:Lines v202701021113 needs:(なし) -->
 <script>
 /* Lines: 1日の「松・竹・梅」の3つのラインの計算だけの部品(画面・保存・計画の中身は知らない)。
    計画ごとに残す形 = {s(見る記録。無ければ計画の量), v:[松, 竹, 梅](自分で決めた数。無ければ量から出す: 松=量・竹=75%・梅=50%)}
@@ -1126,7 +1126,7 @@ window.Lines = (function () {
 })();
 </script>
 <!-- /part:Lines -->
-<!-- part:Stamp v202701021108 needs:Ui -->
+<!-- part:Stamp v202701021113 needs:Ui -->
 <style>
 /* Stamp の見た目: 松竹梅のスタンプと、その日の計画ごとの1行(名前・数・スタンプ・数を入れる欄) */
 .stp{display:inline-block;line-height:1;font-style:normal;margin-left:var(--s1)}
@@ -1162,7 +1162,7 @@ window.Stamp = (function () {
 })();
 </script>
 <!-- /part:Stamp -->
-<!-- part:LineForm v202701021108 needs:Ui,Btn,Lines,RuleForm -->
+<!-- part:LineForm v202701021113 needs:Ui,Btn,Lines,RuleForm -->
 <style>
 /* LineForm の見た目: 見る記録と、松・竹・梅を1段ずつ(数か条件・いつまでに) */
 .lnf .tr{display:grid;grid-template-columns:1.2em minmax(0,1fr) 1.6em minmax(0,1.7fr) 40px;gap:var(--s1);align-items:center;margin-top:var(--s2)}
@@ -1649,7 +1649,7 @@ window.DayList = { html: function (days) {
 } };
 </script>
 <!-- /part:DayList -->
-<!-- part:ReqNode v202701021108 needs:Ui,Btn,Prog,(鉛筆は Pencil) -->
+<!-- part:ReqNode v202701021113 needs:Ui,Btn,Prog,(鉛筆は Pencil) -->
 <style>
 /* ReqNode の見た目: 最終目標=1つの囲み。その中に、要件が線で枝分かれして並ぶ。下に要件のある節は、どの段でも同じ形でたためる */
 .rq{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s2);margin-bottom:var(--s2)}
@@ -2107,7 +2107,7 @@ window.AimBar = (function () {
 })();
 </script>
 <!-- /part:AimBar -->
-<!-- part:GoalAsk v202701021108 needs:Ui,Dates,ReqTree,ReqPick,RuleForm -->
+<!-- part:GoalAsk v202701021113 needs:Ui,Dates,ReqTree,ReqPick,RuleForm -->
 <script>
 /* GoalAsk: 目標を1つ作る・直すときの質問の組(枠は Ask)。保存は知らない。
    GoalAsk.spec({list()→目標の木, nodes(除く id)→[{id, name, depth, st}…], rules(答え)→条件を選ぶ欄に渡すもの(RuleForm の env), done(答え), quit(), key}) = Ask の組
@@ -2197,7 +2197,7 @@ window.Ask = { KEY: "accomplish_ask_v1:", mount: function (box, o) {
 } };
 </script>
 <!-- /part:Ask -->
-<!-- part:ReqForm v202701021108 needs:Ui,Btn,ReqTree,ReqPath,RuleForm,Field -->
+<!-- part:ReqForm v202701021113 needs:Ui,Btn,ReqTree,ReqPath,RuleForm,Field -->
 <style>
 /* ReqForm の見た目: まだ入れていない大事な2つは、枠の色で分かる */
 .gfm textarea.need{border-color:var(--mark);box-shadow:0 0 0 1px var(--mark) inset}
@@ -2230,7 +2230,7 @@ window.ReqForm = { mount: function (box, o) {
 } };
 </script>
 <!-- /part:ReqForm -->
-<!-- part:MenuAsk v202701021108 needs:Ui,Btn,ReqPick,Volume,Cycle,Field,LineForm,(手順の図は FlowUI) -->
+<!-- part:MenuAsk v202701021113 needs:Ui,Btn,ReqPick,Volume,Cycle,Field,LineForm,(手順の図は FlowUI) -->
 <style>
 /* MenuAsk の見た目: 分野ごとの種類の並びと、タスク1つぶんの囲み */
 .mq .on small{margin-left:var(--s1);font-variant-numeric:tabular-nums}
@@ -2354,7 +2354,7 @@ window.MenuAsk = (function () {
 })();
 </script>
 <!-- /part:MenuAsk -->
-<!-- part:PlanForm v202701021108 needs:Ui,Btn,Plans,Field,ReqPick,Volume,Cycle,LineForm,(手順の図は FlowUI) -->
+<!-- part:PlanForm v202701021113 needs:Ui,Btn,Plans,Field,ReqPick,Volume,Cycle,LineForm,(手順の図は FlowUI) -->
 <style>
 .pvr{display:flex;justify-content:space-between;gap:var(--s2);font-size:var(--f1);padding:var(--s1) 0;border-top:1px solid var(--line)}
 .pvr:first-child{border-top:0}
@@ -3207,7 +3207,7 @@ window.BodyLog = (function () {
 })();
 </script>
 <!-- /part:BodyLog -->
-<!-- part:Shape v202701021108 needs:Dates,ReqTree,AimTiers,Plans,BodyLog,PlanMark,Lines,RuleBook,Clock,(選ぶ一覧の直し方 Choices.fix・目標の覚えの直し方 GoalNotes.fix・手順の直し方 FlowUI.fix・席の記録の直し方 SeatBook・状態の記録の直し方 CondBook・控えの直し方 PlanMark) -->
+<!-- part:Shape v202701021113 needs:Dates,ReqTree,AimTiers,Plans,BodyLog,PlanMark,Lines,RuleBook,Clock,(選ぶ一覧の直し方 Choices.fix・目標の覚えの直し方 GoalNotes.fix・手順の直し方 FlowUI.fix・席の記録の直し方 SeatBook・状態の記録の直し方 CondBook・控えの直し方 PlanMark) -->
 <script>
 /* Shape: 記録の形(何がどこに入るか。前の版の TODO は todos:[{id, t, d}](画面は無い。中身は消さずに残す)、1日の目安は dg:{s, m, l}(分。0 は自動)、最終目標と要件は tg、一部達成の印は pt:{id: 日付}、席の記録は 日ごとの seat と seat:{at, pl}、状態の記録は 日ごとの cond:[{t, f, m}]、「これから・途中・達成」の控えは 日ごとの pg:[{k, o, t}]、タスク(els)が役立つ目標は els の rq:[id…]・分野は fd・自分で足した単位は un、自分で決めた一覧は fd(分野)・un(単位)・vm(量の数え方)、目標ごとの覚えと進みの条件は gx(GoalNotes)、始める時刻は 計画と予定の行の tm、計画ごとの松竹梅は lm(Lines)、目標の達成の条件は gc・松竹梅の段ごとの時刻と条件は lr(RuleBook)、その時刻に届いていた数は 日ごとの tk:{元: [[時刻, 数]…]}・自分で入れた数の時刻は lt:{計画の id: [[時刻, 数]…]}・段の条件にはじめて届いた時刻は lh:{"計画|段|番号": 時刻}、自分で入れたその日の数は 日ごとの lc:{計画の id: 数})と、古い形・壊れた形からいまの形への移し替え。画面も保存の場所も知らない。
    Shape.seed()=空の記録 / Shape.valid(d)=記録として読めるか / Shape.fix(d)=欠けた値を足し、古い形を読み替える(d そのものを直す)
@@ -3864,7 +3864,7 @@ window.StageCard = (function () {
 })();
 </script>
 <!-- /part:StageCard -->
-<!-- part:DayLog v202701021108 needs:Dates,Shape,Clock -->
+<!-- part:DayLog v202701021113 needs:Dates,Shape,Clock -->
 <script>
 /* DayLog: 日ごとの記録(予定・実績・着手チェック・気分・疲労・使える時間)の出し入れ。記録の入れ物は get() で受け取る(画面は知らない。保存は呼ぶ側がする)。
    DayLog.on(get) = {at(日付)=その日(無ければ undefined) / make(日付)=無ければ作る / keys()=記録のある日 / each(fn(日, 日付)) / list(日付, "plan"|"act"|"fr")=無ければ [] / past(日付)=その日までの日(新しい順)
@@ -4444,7 +4444,7 @@ window.KpBook = { on: function (get) {
 } };
 </script>
 <!-- /part:KpBook -->
-<!-- part:Slots v202701021108 needs:(なし) -->
+<!-- part:Slots v202701021113 needs:(なし) -->
 <script>
 /* Slots: 記録の中の、ひとつだけの欄の出し入れ(見直した日・カレンダーの番号・段階・取り込みの控え・1日の目安・勉強の流れ・B の疲労の控え)。画面と保存は知らない。
    Slots.on(get) = {reviewedAt() / reviewed(日付) / gcalId() / setGcalId(番号) / stage() / logicNote()=ロジックチャートの取り込みの控え(無ければ null) / dayGoal() / setDayGoal(値)
@@ -4686,7 +4686,7 @@ window.CondBook = (function () {
 })();
 </script>
 <!-- /part:CondBook -->
-<!-- part:QuickBar v202701021108 needs:Ui,Btn,Seg,(本体の CSS: .cl .dock) -->
+<!-- part:QuickBar v202701021113 needs:Ui,Btn,Seg,(本体の CSS: .cl .dock) -->
 <style>
 /* QuickBar の見た目: ホームの下に固定の3つ(着席・終了/疲労・モチベ/ブレスワークへ)。真ん中を押すと、すぐ上に数字が出る */
 .qb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1)}
@@ -4842,7 +4842,7 @@ window.ToolTable = { html: function (rows, head) {
 } };
 </script>
 <!-- /part:ToolTable -->
-<!-- part:ReqBook v202701021108 needs:Dates,ReqTree -->
+<!-- part:ReqBook v202701021113 needs:Dates,ReqTree -->
 <script>
 /* ReqBook: 最終目標と要件(tg)・一部達成の印(pt)の出し入れ。達成の印は WonBook に控える。画面は知らない。保存(saveNow)と描き直しは呼ぶ側。
    ReqBook.on(記録を返す関数, {won: WonBook, notes: GoalNotes(目標ごとの覚え), rules: RuleBook(達成の条件), newId(頭の字)}) = {list(), any(), by(id), roots(), kids(id), under(id), path(id), root(id), flat(id), dueOn(日), parts()=一部達成の印,
@@ -4952,7 +4952,7 @@ window.WonBook = { on: function (get) {
 <!-- /part:WonBook -->
 <script>
 (function () {
-  var VER = "202701021108";
+  var VER = "202701021113";
   var S = null;
   var UNITS = Shape.UNITS, KP_SUBJ = Shape.SUBJ, kpYears = Shape.years, kpYear = Shape.year;
   var CATS = [["", "未設定"], ["desk", "デスク"], ["active", "アクティブ"]];
@@ -6158,11 +6158,14 @@ window.WonBook = { on: function (get) {
     settle: function () {
       var t = dstr(new Date()), ch = false, ev, hits = {}, now = nowAt(), u;
       PLANS.each(function (p) { var x = Aim.prog(p); if (WON.note("p:" + p.id, x.ok, x.name, 0, t)) ch = true; });
-      ev = Aim.ev(); u = lsum() ? upd(lsum()) : "";
+      /* 期限のうちに届いた時刻を先に控えてから(カードは要約が書かれた時刻)、達成を決める */
+      u = lsum() ? upd(lsum()) : "";
       REQ.list().forEach(function (g) {
-        var x = ev[g.id]; if (!x.rule) return; if (WON.note(g.id, x.full, g.name, g.up || g.solo ? 2 : 3, t)) ch = true;
-        var c = RULES.at(g.id); if (c && c.r.some(function (y) { return y.by && !y.at; })) gaugeOf(g.id).items.forEach(function (y, i) { var at = c.r[i].k === "card" && u && u.slice(0, 8) < t.replace(/-/g, "") ? dayOf(u) + "T" + u.slice(8, 10) + ":" + u.slice(10, 12) : now; if (y.now && RULES.latch(g.id, i, at)) ch = true; });
+        var c = RULES.at(g.id); if (!c || !c.r.some(function (y) { return y.by && !y.at; })) return;
+        gaugeOf(g.id).items.forEach(function (y, i) { var at = c.r[i].k === "card" && u && u.slice(0, 8) < t.replace(/-/g, "") ? dayOf(u) + "T" + u.slice(8, 10) + ":" + u.slice(10, 12) : now; if (y.now && at.slice(0, 10) <= c.r[i].by && RULES.latch(g.id, i, at)) ch = true; });
       });
+      if (ch) Rev++; ev = Aim.ev();
+      REQ.list().forEach(function (g) { var x = ev[g.id]; if (x.rule && WON.note(g.id, x.full, g.name, g.up || g.solo ? 2 : 3, t)) ch = true; });
       lineDay(t, dayRows(t), hits); Object.keys(hits).forEach(function (k) { LOG.hit(t, k, hits[k]); ch = true; });
       if (ch) Rev++;
       return ch;
