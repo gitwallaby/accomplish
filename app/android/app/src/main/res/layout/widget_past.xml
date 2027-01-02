@@ -39,12 +39,14 @@
                 android:id="@+id/past_h0"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fallbackLineSpacing="false"
                 android:maxLines="1"
                 android:textColor="#F0A184"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/past_t0"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -64,12 +66,14 @@
                 android:id="@+id/past_h1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fallbackLineSpacing="false"
                 android:maxLines="1"
                 android:textColor="#86CBE6"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/past_t1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
@@ -89,12 +93,14 @@
                 android:id="@+id/past_h2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fallbackLineSpacing="false"
                 android:maxLines="1"
                 android:textColor="#7AD3A2"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/past_t2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"

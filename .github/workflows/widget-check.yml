@@ -46,4 +46,4 @@ jobs:
           for f in glob.glob('app/android/app/build/test-results/testDebugUnitTest/*.xml'):
               s=open(f,encoding='utf-8').read(); print(re.search(r'<testsuite [^>]*>',s).group(0)); print('\n'.join(re.findall(r'<failure message="[^"]*"',s)))
           PY
-          for f in /tmp/widget_shots/past_3*.png /tmp/widget_shots/past_1*.png; do echo "SHOT $(basename "$f") $(base64 -w0 "$f")"; done
+          for f in /tmp/widget_shots/past_330*.png /tmp/widget_shots/past_2*.png /tmp/widget_shots/past_1*.png; do echo "SHOT $(basename "$f") $(base64 -w0 "$f")"; done

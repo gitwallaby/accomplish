@@ -49,7 +49,7 @@ public class WidgetTest {
         float d = context.getResources().getDisplayMetrics().density;
         PastState.report(PastWidget.box(context), dummy());
         FrameLayout host = new FrameLayout(context);
-        View v = PastWidget.views(context, PastState.sheet(PastWidget.box(context), "2026-12-26")).apply(context, host);
+        View v = PastWidget.views(context, PastState.sheet(PastWidget.box(context), "2026-12-26"), h < 250).apply(context, host);
         host.addView(v);
         int pw = Math.round(w * d), ph = Math.round(h * d);
         for (int i = 0; i < 2; i++) {
@@ -81,13 +81,14 @@ public class WidgetTest {
             ViewGroup r = (ViewGroup) rows.getChildAt(i);
             assertEquals("科目の欄と10マス", 11, r.getChildCount());
             fits(r.findViewById(R.id.past_name));
-            fits(r.findViewById(R.id.past_n));
+            if (r.findViewById(R.id.past_n).getVisibility() == View.VISIBLE) fits(r.findViewById(R.id.past_n));
             for (int j = 1; j <= 10; j++) {
                 assertEquals(View.VISIBLE, r.getChildAt(j).getVisibility());
                 fits((TextView) r.getChildAt(j));
             }
         }
         fits(v.findViewById(R.id.past_h0));
+        fits(v.findViewById(R.id.past_h1));
         fits(v.findViewById(R.id.past_h2));
     }
 
@@ -95,13 +96,14 @@ public class WidgetTest {
     public void drawsAtEverySize() throws Exception {
         check(draw(330, 360, "past_330x360"));
         check(draw(280, 280, "past_280x280"));
+        check(draw(250, 250, "past_250x250"));
         check(draw(180, 180, "past_180x180"));
         check(draw(390, 560, "past_390x560"));
     }
 
     @Test
     public void emptyBeforeFirstReport() {
-        View v = PastWidget.views(context, PastState.sheet(PastWidget.box(context), "2026-12-26")).apply(context, new FrameLayout(context));
+        View v = PastWidget.views(context, PastState.sheet(PastWidget.box(context), "2026-12-26"), false).apply(context, new FrameLayout(context));
         assertEquals(View.VISIBLE, v.findViewById(R.id.past_empty).getVisibility());
         assertEquals(View.GONE, v.findViewById(R.id.past_rows).getVisibility());
     }
